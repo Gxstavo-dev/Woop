@@ -1,0 +1,126 @@
+import { getDb } from "./client";
+
+export interface ExportPayload {
+  version: 1;
+  exportedAt: string;
+  opportunities: unknown[];
+  benefits: { id: string; name: string }[];
+  opportunity_benefits: { opportunity_id: string; benefit_id: string }[];
+  requirements: unknown[];
+  events: unknown[];
+  settings: Record<string, string>;
+}
+
+export async function exportAllData(): Promise<ExportPayload> {
+  const db = await getDb();
+  const [opportunities, benefits, opportunity_benefits, requirements, events, settings] =
+    await Promise.all([
+      db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
+      db.select<{ id: string; name: string }[]>("SELECT * FROM benefits"),
+      db.select<{ opportunity_id: string; benefit_id: string }[]>(
+        "SELECT * FROM opportunity_benefits",
+      ),
+      db.select<Record<string, unknown>[]>("SELECT * FROM requirements"),
+      db.select<Record<string, unknown>[]>("SELECT * FROM events"),
+      db.select<{ key: string; value: string }[]>(
+        "SELECT key, value FROM settings",
+      ),
+    ]);
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    opportunities,
+    benefits,
+    opportunity_benefits,
+    requirements,
+    events,
+    settings: Object.fromEntries(
+      (settings as { key: string; value: string }[]).map((r) => [
+        r.key,
+        r.value,
+      ]),
+    ),
+  };
+}
+
+export function opportunitiesToCsv(opportunities: unknown[]): string {
+  const rows = opportunities as Record<string, unknown>[];
+  const cols = [
+    "id",
+    "type",
+    "company_name",
+    "source_url",
+    "location",
+    "salary_amount",
+    "salary_currency",
+    "salary_period",
+    "status",
+    "applied_at",
+    "notes",
+  ];
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return [
+    cols.join(","),
+    ...rows.map((r) => cols.map((c) => esc(r[c])).join(",")),
+  ].join("\n");
+}
+
+export interface ImportSummary {
+  opportunities: number;
+  benefits: number;
+  events: number;
+  settings: number;
+}
+
+export function validateImport(data: unknown): ImportSummary | null {
+  if (typeof data !== "object" || data === null) return null;
+  const d = data as Record<string, unknown>;
+  if (!Array.isArray(d.opportunities)) return null;
+  return {
+    opportunities: d.opportunities.length,
+    benefits: Array.isArray(d.benefits) ? d.benefits.length : 0,
+    events: Array.isArray(d.events) ? d.events.length : 0,
+    settings:
+      typeof d.settings === "object" && d.settings !== null
+        ? Object.keys(d.settings as object).length
+        : 0,
+  };
+}
+
+export async function importAllData(data: ExportPayload): Promise<void> {
+  const db = await getDb();
+  const ins = async (table: string, rows: Record<string, unknown>[]) => {
+    for (const r of rows) {
+      const cols = Object.keys(r);
+      await db.execute(
+        `INSERT OR REPLACE INTO ${table} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`,
+        cols.map((c) => r[c]),
+      );
+    }
+  };
+  await ins("benefits", (data.benefits ?? []) as Record<string, unknown>[]);
+  await ins(
+    "opportunities",
+    (data.opportunities ?? []) as Record<string, unknown>[],
+  );
+  await ins(
+    "opportunity_benefits",
+    (data.opportunity_benefits ?? []) as Record<string, unknown>[],
+  );
+  await ins("requirements", (data.requirements ?? []) as Record<string, unknown>[]);
+  await ins("events", (data.events ?? []) as Record<string, unknown>[]);
+  const settingsRows = Object.entries(data.settings ?? {}).map(([key, value]) => ({
+    key,
+    value: String(value),
+  }));
+  await ins("settings", settingsRows);
+}
+
+export async function clearAllData(): Promise<void> {
+  const db = await getDb();
+  await db.execute("DELETE FROM opportunity_benefits");
+  await db.execute("DELETE FROM requirements");
+  await db.execute("DELETE FROM events");
+  await db.execute("DELETE FROM opportunities");
+  await db.execute("DELETE FROM benefits");
+}

@@ -2,6 +2,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --shadow-drawer: 0 24px 60px -12px rgb(0 0 0 / 0.18);
+}
+
 html,
 body,
 #root {

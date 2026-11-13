@@ -1,6 +1,13 @@
 import { getDb } from "./client";
 import type { AppEvent, EventInput, EventWithOpportunity } from "./types";
 
+export async function listAllEvents(): Promise<AppEvent[]> {
+  const db = await getDb();
+  return db.select<AppEvent[]>(
+    "SELECT * FROM events ORDER BY starts_at",
+  );
+}
+
 export async function listEventsByMonth(
   year: number,
   month: number,

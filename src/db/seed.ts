@@ -156,3 +156,46 @@ export async function seedDevData(): Promise<void> {
     });
   }
 }
+
+export async function seedSameDayPair(): Promise<void> {
+  const db = await getDb();
+  const flag = await db.select<{ value: string }[]>(
+    "SELECT value FROM settings WHERE key = 'seedSameDayPair'",
+  );
+  if (flag[0]) return;
+
+  const day = new Date();
+  day.setHours(10, 0, 0, 0);
+  const appliedAt = day.toISOString();
+
+  await createOpportunity({
+    type: "job",
+    company_name: "Dx Software",
+    source_url: "https://occ.com/job/dx-software-data",
+    location: "Ciudad de México, MX",
+    salary_amount: 24000,
+    salary_period: "monthly",
+    status: "pending",
+    applied_at: appliedAt,
+    benefits: ["IMSS", "Aguinaldo"],
+    requirements: ["SQL", "Python", "Power BI"],
+    salary_currency: "MXN",
+  });
+  await createOpportunity({
+    type: "freelance",
+    company_name: "Pixel Forge",
+    source_url: "https://workana.com/job/pixelforge-dashboard",
+    location: "Remoto",
+    salary_amount: 9000,
+    salary_period: "project",
+    status: "pending",
+    applied_at: appliedAt,
+    benefits: [],
+    requirements: ["Dashboard", "React", "API REST"],
+    salary_currency: "MXN",
+  });
+
+  await db.execute(
+    "INSERT INTO settings (key, value) VALUES ('seedSameDayPair', '1') ON CONFLICT(key) DO UPDATE SET value = '1'",
+  );
+}

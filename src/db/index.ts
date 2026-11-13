@@ -5,4 +5,4 @@ export * from "./events";
 export * from "./benefits";
 export * from "./settings";
 export * from "./maintenance";
-export { seedDevData } from "./seed";
+export { seedDevData, seedSameDayPair } from "./seed";

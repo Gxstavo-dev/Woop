@@ -24,9 +24,9 @@ const data = [
 ];
 export default function Charts() {
   return (
-    <section className="h-full flex-1 flex flex-col p-3 gap-3">
-      <h1>Actividad de oportunidades</h1>
-      <div className="h-64 w-full">
+    <section className="h-full min-w-0 flex-1 flex flex-col p-3 gap-3">
+      <h1 className="text-sm font-medium shrink-0">Actividad de oportunidades</h1>
+      <div className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={data}

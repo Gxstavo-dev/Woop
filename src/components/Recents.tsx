@@ -1,21 +1,35 @@
 import { ArrowRightFromLine, Clock } from "lucide-react";
+import { useOpportunitiesStore } from "../store/useOpportunities";
+import { useDrawerStore } from "../store/useDrawerStore";
+import type { OpportunityStatus } from "../db";
 
 type status = "Pendiente" | "Contratado" | "Rechazado";
+
+const STATUS_LABEL: Record<OpportunityStatus, status> = {
+  pending: "Pendiente",
+  hired: "Contratado",
+  rejected: "Rechazado",
+};
 
 interface RecentItemTypes {
   label: string;
   status: status;
   index: number;
+  onClick?: () => void;
 }
 
-function RecentItem({ label, status, index }: RecentItemTypes) {
+function RecentItem({ label, status, index, onClick }: RecentItemTypes) {
   return (
-    <div className="w-full h-10 flex items-center gap-2" key={index}>
-      <section className="h-full flex-1 flex items-center gap-2">
-        <Clock size={13} color="black" />
-        <p className="text-[13px] select-none">{label}</p>
+    <button
+      className="w-full h-10 flex items-center gap-2 cursor-pointer rounded-lg hover:bg-neutral-100"
+      key={index}
+      onClick={onClick}
+    >
+      <section className="h-full flex-1 flex items-center gap-2 min-w-0">
+        <Clock size={13} color="black" className="shrink-0" />
+        <p className="text-[13px] select-none truncate">{label}</p>
       </section>
-      <section className="w-30 h-full flex items-center justify-center">
+      <section className="w-30 h-full flex items-center justify-center shrink-0">
         <p
           className={`text-[13px] select-none
             ${status == "Pendiente" && "text-yellow-500"}
@@ -26,47 +40,40 @@ function RecentItem({ label, status, index }: RecentItemTypes) {
           {status}
         </p>
       </section>
-      <button className="w-10 h-full flex items-center justify-center cursor-pointer hover:bg-neutral-100 rounded-lg">
+      <span className="w-10 h-full flex items-center justify-center shrink-0">
         <ArrowRightFromLine size={13} color="black" />
-      </button>
-    </div>
+      </span>
+    </button>
   );
 }
 
 export default function Recents() {
+  const opportunities = useOpportunitiesStore((s) => s.opportunities);
+  const openDetail = useDrawerStore((s) => s.openDetail);
+  const recent = opportunities.slice(0, 6);
+
   return (
-    <section className="w-full h-70 flex flex-col gap-1  p-2 overflow-auto ">
-      <div className="flex-1 h-10 flex items-center gap-2 pl-2 shrink-0">
+    <section className="w-full h-48 sm:h-56 shrink-0 bg-white flex flex-col gap-1 p-2 overflow-hidden">
+      <div className="h-10 shrink-0 flex items-center gap-2 pl-2">
         <Clock size={14} color="black" />
         <p className="text-[13px] text-black">Recientes</p>
         <p className="text-[10px] text-black pl-5">De los ultimos 7 dias</p>
       </div>
-      <div className="w-full flex flex-col gap-1 flex-1 pl-2 rounded-lg shrink-0">
-        <RecentItem
-          index={1}
-          status="Pendiente"
-          label="Lorem ipsum dolor sit amet"
-        />
-        <RecentItem
-          index={2}
-          status="Rechazado"
-          label="Lorem ipsum dolor sit amet"
-        />
-        <RecentItem
-          index={3}
-          status="Pendiente"
-          label="Lorem ipsum dolor sit amet"
-        />
-        <RecentItem
-          index={4}
-          status="Contratado"
-          label="Lorem ipsum dolor sit amet"
-        />
-        <RecentItem
-          index={5}
-          status="Rechazado"
-          label="Lorem ipsum dolor sit amet"
-        />
+      <div className="w-full flex flex-col gap-1 flex-1 min-h-0 pl-2 rounded-lg overflow-y-auto">
+        {recent.map((opp, i) => (
+          <RecentItem
+            key={opp.id}
+            index={i}
+            label={opp.company_name}
+            status={STATUS_LABEL[opp.status]}
+            onClick={() => openDetail(opp.id)}
+          />
+        ))}
+        {recent.length === 0 && (
+          <p className="pl-2 pt-2 text-[13px] text-neutral-500">
+            Sin oportunidades recientes
+          </p>
+        )}
       </div>
     </section>
   );

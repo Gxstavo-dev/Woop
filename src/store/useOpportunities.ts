@@ -4,18 +4,23 @@ import {
   activityByDay,
   countByType,
   createOpportunity,
+  listAllEvents,
   listOpportunities,
   removeOpportunity,
   searchOpportunities,
   updateOpportunity,
   type ActivityDay,
 } from "../db";
-import { seedDevData } from "../db/seed";
+import type { AppEvent } from "../db/types";
+import { seedDevData, seedSameDayPair } from "../db/seed";
 
 interface OpportunitiesState {
   opportunities: Opportunity[];
+  events: AppEvent[];
   counts: { job: number; freelance: number };
   activity: ActivityDay[];
+  activityYear: number;
+  activityMonth: number;
   status: "idle" | "loading" | "ready" | "error";
   init: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -26,35 +31,48 @@ interface OpportunitiesState {
   remove: (id: string) => Promise<void>;
 }
 
-async function reload(set: (p: Partial<OpportunitiesState>) => void) {
-  const [opportunities, counts] = await Promise.all([
+async function reload(
+  set: (p: Partial<OpportunitiesState>) => void,
+  get: () => OpportunitiesState,
+) {
+  const now = new Date();
+  const [opportunities, counts, events, activity] = await Promise.all([
     listOpportunities(),
     countByType(),
+    listAllEvents(),
+    activityByDay(get().activityYear || now.getFullYear(), get().activityMonth ?? now.getMonth()),
   ]);
-  set({ opportunities, counts });
+  set({ opportunities, counts, events, activity });
 }
 
 export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   opportunities: [],
+  events: [],
   counts: { job: 0, freelance: 0 },
   activity: [],
+  activityYear: 0,
+  activityMonth: 0,
   status: "idle",
 
   init: async () => {
     if (get().status === "loading" || get().status === "ready") return;
     set({ status: "loading" });
     try {
-      if (import.meta.env.DEV) await seedDevData();
-      await reload(set);
+      if (import.meta.env.DEV) {
+        await seedDevData();
+        await seedSameDayPair();
+      }
+      await reload(set, get);
       set({ status: "ready" });
     } catch {
       set({ status: "error" });
     }
   },
 
-  refresh: () => reload(set),
+  refresh: () => reload(set, get),
 
   loadActivity: async (year, month) => {
+    set({ activityYear: year, activityMonth: month });
     set({ activity: await activityByDay(year, month) });
   },
 
@@ -62,17 +80,17 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
 
   create: async (input) => {
     const id = await createOpportunity(input);
-    await reload(set);
+    await reload(set, get);
     return id;
   },
 
   update: async (input) => {
     await updateOpportunity(input);
-    await reload(set);
+    await reload(set, get);
   },
 
   remove: async (id) => {
     await removeOpportunity(id);
-    await reload(set);
+    await reload(set, get);
   },
 }));

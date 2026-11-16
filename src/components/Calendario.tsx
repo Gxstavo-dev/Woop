@@ -7,12 +7,14 @@ const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 type Props = {
   eventos?: Date[];
+  citas?: Date[];
   inicial?: Date;
   onSelect?: (fecha: Date) => void;
 };
 
 export default function Calendario({
   eventos = [],
+  citas = [],
   inicial = new Date(2026, 10, 1),
   onSelect,
 }: Props) {
@@ -22,6 +24,7 @@ export default function Calendario({
   const [seleccion, setSeleccion] = useState<Date>(inicial);
 
   const conEvento = new Set(eventos.map(key));
+  const conCita = new Set(citas.map(key));
 
   // Primer domingo visible (puede ser del mes anterior) + 42 días (6 filas)
   const inicio = new Date(mes);
@@ -75,6 +78,7 @@ export default function Calendario({
         {dias.map((d) => {
           const delMes = d.getMonth() === mes.getMonth();
           const tieneEvento = conEvento.has(key(d));
+          const tieneCita = conCita.has(key(d));
           const activo = key(d) === key(seleccion);
 
           return (
@@ -88,9 +92,11 @@ export default function Calendario({
                 "mx-auto flex size-9 cursor-pointer items-center justify-center rounded-lg text-[13px] transition-colors",
                 activo
                   ? "bg-neutral-900 text-white"
-                  : tieneEvento
-                    ? "bg-neutral-200 hover:bg-neutral-300"
-                    : "hover:bg-neutral-100",
+                  : tieneCita
+                    ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                    : tieneEvento
+                      ? "bg-neutral-200 hover:bg-neutral-300"
+                      : "hover:bg-neutral-100",
                 !delMes && !activo ? "text-neutral-400" : "",
               ].join(" ")}
             >
@@ -98,6 +104,18 @@ export default function Calendario({
             </button>
           );
         })}
+      </div>
+
+      {/* Leyenda */}
+      <div className="mt-3 flex items-center gap-4 text-[11px] text-neutral-500">
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-sm bg-neutral-200" />
+          Oferta registrada
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="size-2.5 rounded-sm bg-blue-100" />
+          Cita / evento
+        </span>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import Nav from "./ui/Nav";
 import CreateOfferDrawer from "./components/drawers/CreateOfferDrawer";
 import OpportunityDetailDrawer from "./components/drawers/OpportunityDetailDrawer";
 import SearchCommand from "./components/drawers/SearchCommand";
+import OpportunitiesListDrawer from "./components/drawers/OpportunitiesListDrawer";
 import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
@@ -29,6 +30,7 @@ export default function App() {
       <CreateOfferDrawer />
       <OpportunityDetailDrawer />
       <SearchCommand />
+      <OpportunitiesListDrawer />
       <SettingsDrawer />
     </main>
   );

@@ -1,6 +1,12 @@
 import { create } from "zustand";
 
-export type DrawerView = "none" | "create" | "detail" | "search" | "settings";
+export type DrawerView =
+  | "none"
+  | "create"
+  | "detail"
+  | "search"
+  | "settings"
+  | "list";
 
 interface DrawerState {
   view: DrawerView;
@@ -9,6 +15,7 @@ interface DrawerState {
   openDetail: (opportunityId: string) => void;
   openSearch: () => void;
   openSettings: () => void;
+  openList: () => void;
   close: () => void;
 }
 
@@ -21,5 +28,6 @@ export const useDrawerStore = create<DrawerState>((set) => ({
     set({ view: "detail", selectedOpportunityId: opportunityId }),
   openSearch: () => set({ view: "search", selectedOpportunityId: null }),
   openSettings: () => set({ view: "settings", selectedOpportunityId: null }),
+  openList: () => set({ view: "list", selectedOpportunityId: null }),
   close: () => set({ view: "none", selectedOpportunityId: null }),
 }));

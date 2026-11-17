@@ -50,7 +50,10 @@ function RecentItem({ label, status, index, onClick }: RecentItemTypes) {
 export default function Recents() {
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
   const openDetail = useDrawerStore((s) => s.openDetail);
-  const recent = opportunities.slice(0, 6);
+  const limit = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const recent = opportunities
+    .filter((o) => new Date(o.applied_at).getTime() >= limit)
+    .slice(0, 6);
 
   return (
     <section className="w-full h-48 sm:h-56 shrink-0 bg-white flex flex-col gap-1 p-2 overflow-hidden">

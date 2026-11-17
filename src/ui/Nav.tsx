@@ -1,8 +1,8 @@
-import { Plus, Search, Settings } from "lucide-react";
+import { List, Plus, Search, Settings } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
 
 export default function Nav() {
-  const { view, openCreate, openSearch, openSettings, close } =
+  const { view, openCreate, openSearch, openSettings, openList, close } =
     useDrawerStore();
 
   const navList = [
@@ -17,6 +17,12 @@ export default function Nav() {
       index: 3,
       icon: Search,
       onClick: () => (view === "search" ? close() : openSearch()),
+    },
+    {
+      label: "Todas",
+      index: 5,
+      icon: List,
+      onClick: () => (view === "list" ? close() : openList()),
     },
     {
       label: "Opciones",

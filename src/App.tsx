@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import Content from "./components/Content";
+import TitleBar from "./components/TitleBar";
 import Nav from "./ui/Nav";
 import CreateOfferDrawer from "./components/drawers/CreateOfferDrawer";
 import OpportunityDetailDrawer from "./components/drawers/OpportunityDetailDrawer";
@@ -22,6 +23,7 @@ export default function App() {
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">
+      <TitleBar />
       <Content />
       <Nav />
       <CreateOfferDrawer />

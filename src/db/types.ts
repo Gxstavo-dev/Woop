@@ -51,15 +51,23 @@ export interface EventWithOpportunity extends AppEvent {
   status: OpportunityStatus;
 }
 
+export type ThemePreference = "light" | "dark" | "system";
+
 export interface Settings {
   currency: string;
+  theme: ThemePreference;
   salaryPeriod: SalaryPeriod;
   firstDayOfWeek: "0" | "1";
   dateFormat: "long" | "short";
   locale: string;
   reminderMinutes: "0" | "10" | "30" | "60";
   userName: string;
+  avatar: string;
   showEventTime: boolean;
+  backgroundImage: string;
+  backgroundOpacity: number;
+  backgroundBlur: number;
+  accentColor: string;
 }
 
 export interface OpportunityFull extends Opportunity {

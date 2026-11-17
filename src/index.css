@@ -2,12 +2,153 @@
 
 @custom-variant dark (&:is(.dark *));
 
+* button {
+    outline: none;
+}
+
+/* Paleta light — valores base (equivalentes a Tailwind neutral/blue/...) */
+:root {
+    color-scheme: light;
+
+    --c-app: #ffffff;
+    --c-white: #ffffff;
+    --c-black: #000000;
+
+    --c-neutral-50: #fafafa;
+    --c-neutral-100: #f5f5f5;
+    --c-neutral-200: #e5e5e5;
+    --c-neutral-300: #d4d4d4;
+    --c-neutral-400: #a3a3a3;
+    --c-neutral-500: #737373;
+    --c-neutral-600: #525252;
+    --c-neutral-700: #404040;
+    --c-neutral-900: #171717;
+    --c-neutral-950: #0a0a0a;
+
+    --c-blue-50: #eff6ff;
+    --c-blue-100: #dbeafe;
+    --c-blue-200: #bfdbfe;
+    --c-blue-600: #2563eb;
+    --c-blue-700: #1d4ed8;
+    --c-blue-800: #1e40af;
+    --c-blue-900: #1e3a8a;
+
+    --c-amber-50: #fffbeb;
+    --c-amber-200: #fde68a;
+    --c-amber-500: #f59e0b;
+    --c-amber-600: #d97706;
+    --c-amber-700: #b45309;
+
+    --c-red-50: #fef2f2;
+    --c-red-200: #fecaca;
+    --c-red-400: #f87171;
+    --c-red-500: #ef4444;
+
+    --c-green-500: #22c55e;
+    --c-green-600: #16a34a;
+
+    --c-yellow-500: #eab308;
+}
+
+/* Paleta dark — negros premium (estilo Linear/Vercel) */
+.dark {
+    color-scheme: dark;
+
+    --c-app: #000000;
+    --c-white: #0e0e0e;
+    --c-black: #f2f2f2;
+
+    --c-neutral-50: #0e0e0e;
+    --c-neutral-100: #1a1a1a;
+    --c-neutral-200: #262626;
+    --c-neutral-300: #3a3a3a;
+    --c-neutral-400: #737373;
+    --c-neutral-500: #a3a3a3;
+    --c-neutral-600: #cfcfcf;
+    --c-neutral-700: #dcdcdc;
+    --c-neutral-900: #f2f2f2;
+    --c-neutral-950: #ffffff;
+
+    --c-blue-50: #0e1a30;
+    --c-blue-100: #16294a;
+    --c-blue-200: #25406e;
+    --c-blue-600: #60a5fa;
+    --c-blue-700: #93c5fd;
+    --c-blue-800: #bfdbfe;
+    --c-blue-900: #dbeafe;
+
+    --c-amber-50: #241a0c;
+    --c-amber-200: #4d3a12;
+    --c-amber-500: #fbbf24;
+    --c-amber-600: #f59e0b;
+    --c-amber-700: #fde68a;
+
+    --c-red-50: #2a1215;
+    --c-red-200: #4d1f26;
+    --c-red-400: #fca5a5;
+    --c-red-500: #f87171;
+
+    --c-green-500: #4ade80;
+    --c-green-600: #22c55e;
+
+    --c-yellow-500: #facc15;
+}
+
+@theme inline {
+    --color-app: var(--c-app);
+    --color-white: var(--c-white);
+    --color-black: var(--c-black);
+    --color-paper: #ffffff;
+
+    --color-neutral-50: var(--c-neutral-50);
+    --color-neutral-100: var(--c-neutral-100);
+    --color-neutral-200: var(--c-neutral-200);
+    --color-neutral-300: var(--c-neutral-300);
+    --color-neutral-400: var(--c-neutral-400);
+    --color-neutral-500: var(--c-neutral-500);
+    --color-neutral-600: var(--c-neutral-600);
+    --color-neutral-700: var(--c-neutral-700);
+    --color-neutral-900: var(--c-neutral-900);
+    --color-neutral-950: var(--c-neutral-950);
+
+    --color-blue-50: var(--c-blue-50);
+    --color-blue-100: var(--c-blue-100);
+    --color-blue-200: var(--c-blue-200);
+    --color-blue-600: var(--c-blue-600);
+    --color-blue-700: var(--c-blue-700);
+    --color-blue-800: var(--c-blue-800);
+    --color-blue-900: var(--c-blue-900);
+
+    --color-amber-50: var(--c-amber-50);
+    --color-amber-200: var(--c-amber-200);
+    --color-amber-500: var(--c-amber-500);
+    --color-amber-600: var(--c-amber-600);
+    --color-amber-700: var(--c-amber-700);
+
+    --color-red-50: var(--c-red-50);
+    --color-red-200: var(--c-red-200);
+    --color-red-400: var(--c-red-400);
+    --color-red-500: var(--c-red-500);
+
+    --color-green-500: var(--c-green-500);
+    --color-green-600: var(--c-green-600);
+
+    --color-yellow-500: var(--c-yellow-500);
+}
+
 @theme {
-  --shadow-drawer: 0 24px 60px -12px rgb(0 0 0 / 0.18);
+    --shadow-drawer: 0 24px 60px -12px rgb(0 0 0 / 0.18);
 }
 
 html,
 body,
 #root {
     height: 100%;
+}
+
+@layer base {
+    body {
+        background: var(--c-app);
+        color: var(--c-neutral-900);
+    }
 }

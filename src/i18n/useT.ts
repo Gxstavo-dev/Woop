@@ -1,24 +1,34 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSettingsStore } from "../store/useSettings";
 import { translations, type TranslationKey } from "./translations";
+import { packForLocale, usePlugins } from "../plugins";
 
 export type TFunction = (
   key: TranslationKey,
   vars?: Record<string, string | number>,
 ) => string;
 
+function baseLang(locale: string | undefined): "es" | "en" {
+  return locale?.startsWith("en") ? "en" : "es";
+}
+
 export function useT(): TFunction {
   const locale = useSettingsStore((s) => s.settings?.locale);
-  const lang = locale?.startsWith("en") ? "en" : "es";
-  return (key, vars) => {
-    let text = translations[lang][key] ?? key;
-    if (vars) {
-      for (const [k, v] of Object.entries(vars)) {
-        text = text.split(`{${k}}`).join(String(v));
+  const packs = usePlugins((s) => s.packs);
+  const base = baseLang(locale);
+  const pack = packForLocale(packs, locale);
+  return useCallback(
+    (key, vars) => {
+      let text = pack?.[key] ?? translations[base][key] ?? key;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          text = text.split(`{${k}}`).join(String(v));
+        }
       }
-    }
-    return text;
-  };
+      return text;
+    },
+    [pack, base],
+  );
 }
 
 export function useLocale(): string {

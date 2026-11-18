@@ -144,6 +144,9 @@ const es = {
   "appearance.accentDesc": "Enlaces, chips y elementos destacados.",
   "appearance.accentDefault": "Predeterminado",
   "appearance.accentCustom": "Color personalizado",
+  "appearance.colorTheme": "Tema de color",
+  "appearance.colorThemeDesc": "Temas instalados desde plugins.",
+  "appearance.themeDefault": "Predeterminado",
 
   "salary.currency": "Moneda por defecto",
   "salary.currencyDesc": "Se usa en nuevos sueldos.",
@@ -336,6 +339,9 @@ const en: Record<TranslationKey, string> = {
   "appearance.accentDesc": "Links, chips and highlights.",
   "appearance.accentDefault": "Default",
   "appearance.accentCustom": "Custom color",
+  "appearance.colorTheme": "Color theme",
+  "appearance.colorThemeDesc": "Themes installed from plugins.",
+  "appearance.themeDefault": "Default",
 
   "salary.currency": "Default currency",
   "salary.currencyDesc": "Used in new salaries.",

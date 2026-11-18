@@ -68,6 +68,7 @@ export interface Settings {
   backgroundOpacity: number;
   backgroundBlur: number;
   accentColor: string;
+  colorTheme: string;
 }
 
 export interface OpportunityFull extends Opportunity {

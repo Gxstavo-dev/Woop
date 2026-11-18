@@ -21,6 +21,7 @@ import { useSettingsStore } from "../../store/useSettings";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
 import { pickImageDataUrl } from "../../utils/image";
+import { usePlugins } from "../../plugins";
 import {
   clearAllData,
   exportAllData,
@@ -217,7 +218,14 @@ function AvatarPreview({
 
 function GeneralSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
+  const langPlugins = usePlugins((s) => s.langPlugins);
   const [picking, setPicking] = useState(false);
+  const localeOptions = [
+    ...LOCALES,
+    ...langPlugins
+      .filter((p) => !LOCALES.some((l) => l.value === p.locale))
+      .map((p) => ({ value: p.locale, label: p.name })),
+  ];
 
   const pickAvatar = async () => {
     setPicking(true);
@@ -280,7 +288,7 @@ function GeneralSection({ settings, saved, flash, update }: Ctx) {
         <Select
           value={settings.locale}
           onChange={(v) => flash(() => update("locale", v))}
-          options={LOCALES}
+          options={localeOptions}
         />
       </Row>
       <Row label={t("general.firstDay")} description={t("general.firstDayDesc")}>
@@ -350,6 +358,9 @@ function Slider({
 function AppearanceSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
   const [picking, setPicking] = useState(false);
+  const themePlugins = usePlugins((s) =>
+    Object.values(s.themes).map((th) => ({ value: th.id, label: th.name })),
+  );
 
   const pickBackground = async () => {
     setPicking(true);
@@ -432,6 +443,19 @@ function AppearanceSection({ settings, saved, flash, update }: Ctx) {
             {settings.backgroundBlur}px
           </span>
         </div>
+      </Row>
+      <Row
+        label={t("appearance.colorTheme")}
+        description={t("appearance.colorThemeDesc")}
+      >
+        <Select
+          value={settings.colorTheme}
+          onChange={(v) => flash(() => update("colorTheme", v))}
+          options={[
+            { value: "", label: t("appearance.themeDefault") },
+            ...themePlugins,
+          ]}
+        />
       </Row>
       <Row label={t("appearance.accent")} description={t("appearance.accentDesc")}>
         <div className="flex flex-wrap items-center gap-2">

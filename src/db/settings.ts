@@ -16,6 +16,7 @@ const DEFAULTS: Settings = {
   backgroundOpacity: 100,
   backgroundBlur: 0,
   accentColor: "",
+  colorTheme: "",
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -84,5 +85,6 @@ export async function getAllSettings(): Promise<Settings> {
     backgroundOpacity: get("backgroundOpacity"),
     backgroundBlur: get("backgroundBlur"),
     accentColor: get("accentColor"),
+    colorTheme: get("colorTheme"),
   };
 }

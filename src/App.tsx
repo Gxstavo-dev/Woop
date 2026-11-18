@@ -11,8 +11,30 @@ import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
 import { accentScale } from "./utils/color";
+import { usePlugins, type ThemePlugin } from "./plugins";
 
 const ACCENT_KEYS = ["50", "100", "200", "600", "700", "800", "900"] as const;
+const THEME_STYLE_ID = "woop-plugin-theme";
+
+function decls(vars: Record<string, string>): string {
+  return Object.entries(vars)
+    .map(([k, v]) => `${k}:${v};`)
+    .join("");
+}
+
+function applyThemePlugin(theme: ThemePlugin | undefined) {
+  let el = document.getElementById(THEME_STYLE_ID) as HTMLStyleElement | null;
+  if (!theme) {
+    el?.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement("style");
+    el.id = THEME_STYLE_ID;
+    document.head.appendChild(el);
+  }
+  el.textContent = `:root{${decls(theme.vars)}}.dark{${decls(theme.vars)}${decls(theme.dark)}}`;
+}
 
 function BackgroundLayer() {
   const image = useSettingsStore((s) => s.settings?.backgroundImage);
@@ -41,13 +63,17 @@ export default function App() {
   const initSettings = useSettingsStore((s) => s.init);
   const theme = useSettingsStore((s) => s.settings?.theme);
   const accent = useSettingsStore((s) => s.settings?.accentColor);
+  const colorTheme = useSettingsStore((s) => s.settings?.colorTheme);
+  const loadPlugins = usePlugins((s) => s.load);
+  const themes = usePlugins((s) => s.themes);
 
   useGlobalShortcuts();
 
   useEffect(() => {
     initOpportunities();
     initSettings();
-  }, [initOpportunities, initSettings]);
+    loadPlugins();
+  }, [initOpportunities, initSettings, loadPlugins]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -72,6 +98,13 @@ export default function App() {
       root.style.setProperty(`--c-blue-${k}`, scale[k]);
     }
   }, [accent]);
+
+  useEffect(() => {
+    applyThemePlugin(colorTheme ? themes[colorTheme] : undefined);
+    return () => {
+      if (!colorTheme) document.getElementById(THEME_STYLE_ID)?.remove();
+    };
+  }, [colorTheme, themes]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

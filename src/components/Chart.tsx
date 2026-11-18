@@ -10,8 +10,12 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useOpportunitiesStore } from "../store/useOpportunities";
+import { useT, useLocale, useCssVar } from "../i18n/useT";
 
 export default function Charts() {
+  const t = useT();
+  const locale = useLocale();
+  const cv = useCssVar();
   const [view, setView] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -31,7 +35,7 @@ export default function Charts() {
   }));
 
   const nombreMes = new Date(view.year, view.month, 1).toLocaleDateString(
-    "es",
+    locale,
     { month: "long" },
   );
   const ticks = Array.from({ length: daysInMonth }, (_, i) => i + 1).filter(
@@ -48,7 +52,7 @@ export default function Charts() {
     <section className="h-full min-w-0 flex-1 flex flex-col p-3 gap-3">
       <div className="flex items-center justify-between shrink-0">
         <h1 className="text-sm font-medium capitalize">
-          Actividad de oportunidades{" "}
+          {t("chart.title")}{" "}
           <span className="font-normal text-neutral-500">
             · {nombreMes} {view.year}
           </span>
@@ -56,14 +60,14 @@ export default function Charts() {
         <div className="flex items-center gap-1 text-neutral-400">
           <button
             onClick={() => shiftMonth(-1)}
-            aria-label="Mes anterior"
+            aria-label={t("chart.prevMonth")}
             className="cursor-pointer rounded-lg p-1 hover:bg-neutral-100 hover:text-neutral-900"
           >
             <ChevronLeft size={14} />
           </button>
           <button
             onClick={() => shiftMonth(1)}
-            aria-label="Mes siguiente"
+            aria-label={t("chart.nextMonth")}
             className="cursor-pointer rounded-lg p-1 hover:bg-neutral-100 hover:text-neutral-900"
           >
             <ChevronRight size={14} />
@@ -79,7 +83,7 @@ export default function Charts() {
             <CartesianGrid
               vertical={false}
               strokeDasharray="3 6"
-              stroke="#3a3a3a"
+              stroke={cv("--c-neutral-300")}
             />
 
             <XAxis
@@ -88,7 +92,7 @@ export default function Charts() {
               tickFormatter={(d) => `${d}`}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#737373", fontSize: 11 }}
+              tick={{ fill: cv("--c-neutral-500"), fontSize: 11 }}
             />
 
             <YAxis
@@ -99,29 +103,31 @@ export default function Charts() {
             />
 
             <Tooltip
-              cursor={{ stroke: "#d4d4d4", strokeDasharray: "3 3" }}
+              cursor={{ stroke: cv("--c-neutral-300"), strokeDasharray: "3 3" }}
               contentStyle={{
-                background: "#ffffff",
-                border: "1px solid #e5e5e5",
+                background: cv("--c-white"),
+                border: `1px solid ${cv("--c-neutral-200")}`,
                 borderRadius: 8,
                 fontSize: 12,
-                color: "#171717",
+                color: cv("--c-neutral-900"),
                 boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
               }}
-              labelFormatter={(d) => `${d} de ${nombreMes}`}
-              formatter={(v) => [v, "Oportunidades"]}
+              labelFormatter={(d) =>
+                t("chart.tooltipDay", { day: String(d), month: nombreMes })
+              }
+              formatter={(v) => [v, t("chart.tooltipSeries")]}
             />
 
             <Line
               type="monotone"
               dataKey="value"
-              stroke="#171717"
+              stroke={cv("--c-neutral-900")}
               strokeWidth={2}
               dot={false}
               activeDot={{
                 r: 4,
-                fill: "#171717",
-                stroke: "#ffffff",
+                fill: cv("--c-neutral-900"),
+                stroke: cv("--c-app"),
                 strokeWidth: 2,
               }}
             />

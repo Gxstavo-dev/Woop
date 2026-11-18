@@ -11,14 +11,16 @@ import {
   Database,
   Info,
   Keyboard,
+  Palette,
   User,
-  type LucideIcon,
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
 import InlineField from "../fields/InlineField";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useSettingsStore } from "../../store/useSettings";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
+import { useT } from "../../i18n/useT";
+import { pickImageDataUrl } from "../../utils/image";
 import {
   clearAllData,
   exportAllData,
@@ -40,39 +42,32 @@ import {
 const REPO_URL = "https://github.com/ale/woop";
 const DB_FILE = "woop.db";
 
-const SECTIONS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "general", label: "General", icon: User },
-  { id: "salary", label: "Sueldos", icon: CircleDollarSign },
-  { id: "benefits", label: "Beneficios", icon: Boxes },
-  { id: "reminders", label: "Recordatorios", icon: Bell },
-  { id: "data", label: "Datos", icon: Database },
-  { id: "shortcuts", label: "Atajos", icon: Keyboard },
-  { id: "about", label: "Acerca de", icon: Info },
-];
+const SECTIONS = [
+  { id: "general", icon: User },
+  { id: "appearance", icon: Palette },
+  { id: "salary", icon: CircleDollarSign },
+  { id: "benefits", icon: Boxes },
+  { id: "reminders", icon: Bell },
+  { id: "data", icon: Database },
+  { id: "shortcuts", icon: Keyboard },
+  { id: "about", icon: Info },
+] as const;
 
 const CURRENCIES = ["MXN", "USD", "COP", "EUR", "ARS", "CLP"];
-const PERIODS: { value: SalaryPeriod; label: string }[] = [
-  { value: "hourly", label: "Hora" },
-  { value: "daily", label: "Día" },
-  { value: "weekly", label: "Semana" },
-  { value: "biweekly", label: "Quincena" },
-  { value: "monthly", label: "Mes" },
-  { value: "project", label: "Proyecto" },
+const PERIODS: SalaryPeriod[] = [
+  "hourly",
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly",
+  "project",
 ];
-const REMINDERS = [
-  { value: "0", label: "Desactivado" },
-  { value: "10", label: "10 minutos" },
-  { value: "30", label: "30 minutos" },
-  { value: "60", label: "60 minutos" },
-];
+const REMINDER_VALUES = ["0", "10", "30", "60"] as const;
 const LOCALES = [
   { value: "es-MX", label: "Español (México)" },
   { value: "en-US", label: "English (US)" },
 ];
-const DATE_FORMATS = [
-  { value: "long", label: "31 de Noviembre del 2026" },
-  { value: "short", label: "31/11/2026" },
-];
+const DATE_FORMAT_VALUES = ["long", "short"] as const;
 
 const isMac = navigator.userAgent.includes("Mac");
 const MOD = isMac ? "⌘" : "Ctrl";
@@ -183,43 +178,133 @@ type Ctx = {
   update: <K extends keyof Settings>(k: K, v: Settings[K]) => Promise<void>;
 };
 
+function AvatarPreview({
+  avatar,
+  userName,
+  size = "md",
+}: {
+  avatar: string;
+  userName: string;
+  size?: "md" | "lg";
+}) {
+  const dim = size === "lg" ? "h-10 w-10 text-sm" : "h-6 w-6 text-[10px]";
+  if (avatar.startsWith("data:image")) {
+    return (
+      <img
+        src={avatar}
+        alt=""
+        className={`${dim} shrink-0 rounded-full object-cover`}
+      />
+    );
+  }
+  if (avatar.trim()) {
+    return (
+      <span
+        className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-700`}
+      >
+        {avatar}
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-neutral-200 font-medium text-neutral-600`}
+    >
+      {(userName.trim() || "W").slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
 function GeneralSection({ settings, saved, flash, update }: Ctx) {
+  const t = useT();
+  const [picking, setPicking] = useState(false);
+
+  const pickAvatar = async () => {
+    setPicking(true);
+    try {
+      const dataUrl = await pickImageDataUrl({ maxSize: 256 });
+      if (dataUrl) await flash(() => update("avatar", dataUrl));
+    } catch {
+      // cancelado o imagen inválida
+    } finally {
+      setPicking(false);
+    }
+  };
+
   return (
     <div>
-      <Row label="Nombre de usuario" description="Se muestra en el panel principal.">
+      <Row label={t("general.userName")} description={t("general.userNameDesc")}>
         <InlineField
           value={settings.userName}
           onChange={(v) => flash(() => update("userName", v))}
-          placeholder="Tu nombre"
+          placeholder={t("general.userNamePlaceholder")}
           className="w-full max-w-56"
         />
       </Row>
-      <Row label="Idioma" description="Idioma de la interfaz.">
+      <Row label={t("general.avatar")} description={t("general.avatarDesc")}>
+        <div className="flex items-center gap-3">
+          <AvatarPreview avatar={settings.avatar} userName={settings.userName} size="lg" />
+          <button
+            type="button"
+            onClick={pickAvatar}
+            disabled={picking}
+            className="h-8 cursor-pointer rounded-lg border border-neutral-200 px-3 text-[13px] text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-50"
+          >
+            {picking ? t("general.picking") : t("general.selectImage")}
+          </button>
+          {settings.avatar.trim() !== "" && (
+            <button
+              type="button"
+              onClick={() => flash(() => update("avatar", ""))}
+              className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-red-500"
+            >
+              {t("general.remove")}
+            </button>
+          )}
+        </div>
+      </Row>
+      <Row label={t("general.theme")} description={t("general.themeDesc")}>
+        <Select
+          value={settings.theme}
+          onChange={(v) =>
+            flash(() => update("theme", v as Settings["theme"]))
+          }
+          options={[
+            { value: "system", label: t("theme.system") },
+            { value: "light", label: t("theme.light") },
+            { value: "dark", label: t("theme.dark") },
+          ]}
+        />
+      </Row>
+      <Row label={t("general.language")} description={t("general.languageDesc")}>
         <Select
           value={settings.locale}
           onChange={(v) => flash(() => update("locale", v))}
           options={LOCALES}
         />
       </Row>
-      <Row label="Primer día de la semana" description="Afecta al calendario.">
+      <Row label={t("general.firstDay")} description={t("general.firstDayDesc")}>
         <Select
           value={settings.firstDayOfWeek}
           onChange={(v) =>
             flash(() => update("firstDayOfWeek", v as Settings["firstDayOfWeek"]))
           }
           options={[
-            { value: "0", label: "Domingo" },
-            { value: "1", label: "Lunes" },
+            { value: "0", label: t("general.sunday") },
+            { value: "1", label: t("general.monday") },
           ]}
         />
       </Row>
-      <Row label="Formato de fecha" description="Cómo se muestran las fechas.">
+      <Row label={t("general.dateFormat")} description={t("general.dateFormatDesc")}>
         <Select
           value={settings.dateFormat}
           onChange={(v) =>
             flash(() => update("dateFormat", v as Settings["dateFormat"]))
           }
-          options={DATE_FORMATS}
+          options={DATE_FORMAT_VALUES.map((v) => ({
+            value: v,
+            label: t(v === "long" ? "general.dateFormatLong" : "general.dateFormatShort"),
+          }))}
         />
       </Row>
       <SavedIndicator show={saved} />
@@ -227,23 +312,182 @@ function GeneralSection({ settings, saved, flash, update }: Ctx) {
   );
 }
 
-function SalarySection({ settings, saved, flash, update }: Ctx) {
+const ACCENT_PRESETS = [
+  { value: "", color: "#2563eb" },
+  { value: "#7c3aed", color: "#7c3aed" },
+  { value: "#059669", color: "#059669" },
+  { value: "#e11d48", color: "#e11d48" },
+  { value: "#d97706", color: "#d97706" },
+  { value: "#0891b2", color: "#0891b2" },
+];
+
+function Slider({
+  value,
+  min,
+  max,
+  onChange,
+  label,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+  label: string;
+}) {
+  return (
+    <input
+      type="range"
+      min={min}
+      max={max}
+      value={value}
+      aria-label={label}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="h-1.5 w-40 cursor-pointer accent-neutral-900"
+    />
+  );
+}
+
+function AppearanceSection({ settings, saved, flash, update }: Ctx) {
+  const t = useT();
+  const [picking, setPicking] = useState(false);
+
+  const pickBackground = async () => {
+    setPicking(true);
+    try {
+      const dataUrl = await pickImageDataUrl({
+        maxSize: 1600,
+        mime: "image/webp",
+        quality: 0.85,
+      });
+      if (dataUrl) await flash(() => update("backgroundImage", dataUrl));
+    } catch {
+      // cancelado o imagen inválida
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const currentAccent = settings.accentColor || "#2563eb";
+
   return (
     <div>
-      <Row label="Moneda por defecto" description="Se usa en nuevos sueldos.">
+      <Row
+        label={t("appearance.background")}
+        description={t("appearance.backgroundDesc")}
+      >
+        <div className="flex items-center gap-3">
+          {settings.backgroundImage && (
+            <img
+              src={settings.backgroundImage}
+              alt=""
+              className="h-10 w-14 rounded-lg border border-neutral-200 object-cover"
+            />
+          )}
+          <button
+            type="button"
+            onClick={pickBackground}
+            disabled={picking}
+            className="h-8 cursor-pointer rounded-lg border border-neutral-200 px-3 text-[13px] text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-50"
+          >
+            {picking ? t("general.picking") : t("general.selectImage")}
+          </button>
+          {settings.backgroundImage && (
+            <button
+              type="button"
+              onClick={() => flash(() => update("backgroundImage", ""))}
+              className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-red-500"
+            >
+              {t("general.remove")}
+            </button>
+          )}
+        </div>
+      </Row>
+      <Row
+        label={t("appearance.opacity")}
+        description={t("appearance.opacityDesc")}
+      >
+        <div className="flex items-center gap-3">
+          <Slider
+            value={settings.backgroundOpacity}
+            min={10}
+            max={100}
+            label={t("appearance.opacity")}
+            onChange={(v) => update("backgroundOpacity", v)}
+          />
+          <span className="w-8 text-[12px] text-neutral-500">
+            {settings.backgroundOpacity}%
+          </span>
+        </div>
+      </Row>
+      <Row label={t("appearance.blur")} description={t("appearance.blurDesc")}>
+        <div className="flex items-center gap-3">
+          <Slider
+            value={settings.backgroundBlur}
+            min={0}
+            max={40}
+            label={t("appearance.blur")}
+            onChange={(v) => update("backgroundBlur", v)}
+          />
+          <span className="w-8 text-[12px] text-neutral-500">
+            {settings.backgroundBlur}px
+          </span>
+        </div>
+      </Row>
+      <Row label={t("appearance.accent")} description={t("appearance.accentDesc")}>
+        <div className="flex flex-wrap items-center gap-2">
+          {ACCENT_PRESETS.map((p) => (
+            <button
+              key={p.value || "default"}
+              type="button"
+              title={p.value ? p.value : t("appearance.accentDefault")}
+              aria-label={p.value || t("appearance.accentDefault")}
+              onClick={() => flash(() => update("accentColor", p.value))}
+              className={`h-6 w-6 cursor-pointer rounded-full transition-transform hover:scale-110 ${
+                (settings.accentColor || "") === p.value
+                  ? "ring-2 ring-neutral-900 ring-offset-2 ring-offset-white"
+                  : ""
+              }`}
+              style={{ backgroundColor: p.color }}
+            />
+          ))}
+          <label
+            className="relative flex h-6 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-neutral-200"
+            title={t("appearance.accentCustom")}
+            style={{ backgroundColor: currentAccent }}
+          >
+            <input
+              type="color"
+              value={currentAccent}
+              onChange={(e) => update("accentColor", e.target.value)}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+              aria-label={t("appearance.accentCustom")}
+            />
+          </label>
+        </div>
+      </Row>
+      <SavedIndicator show={saved} />
+    </div>
+  );
+}
+
+function SalarySection({ settings, saved, flash, update }: Ctx) {
+  const t = useT();
+  return (
+    <div>
+      <Row label={t("salary.currency")} description={t("salary.currencyDesc")}>
         <Select
           value={settings.currency}
           onChange={(v) => flash(() => update("currency", v))}
           options={CURRENCIES.map((c) => ({ value: c, label: c }))}
         />
       </Row>
-      <Row label="Periodo de sueldo" description="Periodicidad por defecto.">
+      <Row label={t("salary.period")} description={t("salary.periodDesc")}>
         <Select
           value={settings.salaryPeriod}
           onChange={(v) =>
             flash(() => update("salaryPeriod", v as SalaryPeriod))
           }
-          options={PERIODS}
+          options={PERIODS.map((p) => ({ value: p, label: t(`periodName.${p}`) }))}
         />
       </Row>
       <SavedIndicator show={saved} />
@@ -252,6 +496,7 @@ function SalarySection({ settings, saved, flash, update }: Ctx) {
 }
 
 function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
+  const t = useT();
   const [items, setItems] = useState<Benefit[]>([]);
   const [input, setInput] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Benefit | null>(null);
@@ -294,7 +539,7 @@ function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
   return (
     <div>
       <p className="mb-3 text-[12px] text-neutral-500">
-        Catálogo de beneficios reutilizables en las ofertas.
+        {t("benefits.desc")}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">
         {items.map((b) => (
@@ -306,7 +551,7 @@ function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
             <button
               type="button"
               onClick={() => requestDelete(b)}
-              aria-label={`Quitar ${b.name}`}
+              aria-label={t("create.removeItem", { name: b.name })}
               className="cursor-pointer hover:text-blue-800"
             >
               ×
@@ -317,26 +562,26 @@ function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="+ Agregar"
+          placeholder={t("benefits.addPlaceholder")}
           className="w-28 bg-transparent text-[13px] outline-none placeholder:text-neutral-400"
         />
       </div>
       {pendingDelete && (
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
           <p className="flex-1 text-[12px] text-amber-700">
-            «{pendingDelete.name}» está en uso. ¿Eliminar de todas formas?
+            {t("benefits.inUse", { name: pendingDelete.name })}
           </p>
           <button
             onClick={confirmDelete}
-            className="cursor-pointer rounded-md bg-amber-600 px-2 py-1 text-[12px] text-white"
+            className="cursor-pointer rounded-md bg-amber-600 px-2 py-1 text-[12px] text-paper"
           >
-            Eliminar
+            {t("benefits.confirmDelete")}
           </button>
           <button
             onClick={() => setPendingDelete(null)}
             className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100"
           >
-            Cancelar
+            {t("common.cancel")}
           </button>
         </div>
       )}
@@ -348,9 +593,14 @@ function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
 }
 
 function RemindersSection({ settings, saved, flash, update }: Ctx) {
+  const t = useT();
+  const reminderOptions = REMINDER_VALUES.map((v) => ({
+    value: v,
+    label: v === "0" ? t("reminder.off") : t("reminder.minutes", { n: v }),
+  }));
   return (
     <div>
-      <Row label="Avisar antes de un evento" description="Notificación previa.">
+      <Row label={t("reminders.remind")} description={t("reminders.remindDesc")}>
         <Select
           value={settings.reminderMinutes}
           onChange={(v) =>
@@ -358,14 +608,14 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
               update("reminderMinutes", v as Settings["reminderMinutes"]),
             )
           }
-          options={REMINDERS}
+          options={reminderOptions}
         />
       </Row>
-      <Row label="Mostrar hora del evento" description="En el panel «Esta semana».">
+      <Row label={t("reminders.showTime")} description={t("reminders.showTimeDesc")}>
         <Toggle
           checked={settings.showEventTime}
           onChange={(v) => flash(() => update("showEventTime", v))}
-          label="Mostrar hora del evento"
+          label={t("reminders.showTime")}
         />
       </Row>
       <SavedIndicator show={saved} />
@@ -374,6 +624,7 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
 }
 
 function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
+  const t = useT();
   const refreshAll = useOpportunitiesStore((s) => s.refresh);
   const refreshSettings = useSettingsStore((s) => s.refresh);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -420,13 +671,13 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
       const parsed: unknown = JSON.parse(text);
       const summary = validateImport(parsed);
       if (!summary) {
-        setImportError("El archivo no tiene el formato de respaldo de woop.");
+        setImportError(t("data.importBadFormat"));
         return;
       }
       setImportError("");
       setPendingImport({ data: parsed as ExportPayload, summary });
     } catch {
-      setImportError("No se pudo leer el archivo JSON.");
+      setImportError(t("data.importBadRead"));
     }
   };
 
@@ -447,7 +698,7 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
 
   return (
     <div>
-      <Row label="Exportar" description="Copia de seguridad de todos los datos.">
+      <Row label={t("data.export")} description={t("data.exportDesc")}>
         <div className="flex gap-2">
           <button
             onClick={exportJson}
@@ -463,7 +714,7 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
           </button>
         </div>
       </Row>
-      <Row label="Importar" description="Restaura un respaldo JSON.">
+      <Row label={t("data.import")} description={t("data.importDesc")}>
         <div className="flex flex-col gap-2">
           <input
             ref={fileRef}
@@ -479,7 +730,7 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
             onClick={() => fileRef.current?.click()}
             className="w-fit cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
           >
-            Elegir archivo…
+            {t("data.chooseFile")}
           </button>
           {importError && (
             <p className="text-[12px] text-red-500">{importError}</p>
@@ -487,22 +738,24 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
           {pendingImport && (
             <div className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2">
               <p className="flex-1 text-[12px] text-neutral-600">
-                Se importarán {pendingImport.summary.opportunities} ofertas,{" "}
-                {pendingImport.summary.benefits} beneficios,{" "}
-                {pendingImport.summary.events} eventos y{" "}
-                {pendingImport.summary.settings} ajustes.
+                {t("data.importSummary", {
+                  opportunities: pendingImport.summary.opportunities,
+                  benefits: pendingImport.summary.benefits,
+                  events: pendingImport.summary.events,
+                  settings: pendingImport.summary.settings,
+                })}
               </p>
               <button
                 onClick={runImport}
                 className="cursor-pointer rounded-md bg-neutral-900 px-2 py-1 text-[12px] text-white"
               >
-                Importar
+                {t("data.importConfirm")}
               </button>
               <button
                 onClick={() => setPendingImport(null)}
                 className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100"
               >
-                Cancelar
+                {t("common.cancel")}
               </button>
             </div>
           )}
@@ -511,25 +764,24 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
 
       <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4">
         <p className="text-[13px] font-medium text-red-500">
-          Zona de peligro
+          {t("data.dangerZone")}
         </p>
         <p className="mt-1 text-[12px] text-neutral-500">
-          Borra todas las ofertas, beneficios, eventos y ajustes. Escribe
-          «BORRAR» para confirmar.
+          {t("data.dangerDesc", { word: t("data.dangerWord") })}
         </p>
         <div className="mt-3 flex items-center gap-2">
           <input
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder="BORRAR"
+            placeholder={t("data.dangerWord")}
             className="h-8 w-40 rounded-lg border border-red-200 bg-white px-2 text-[13px] outline-none focus:border-red-400"
           />
           <button
-            disabled={confirmText !== "BORRAR"}
+            disabled={confirmText !== t("data.dangerWord")}
             onClick={deleteAll}
-            className="cursor-pointer rounded-lg bg-red-500 px-3 py-1.5 text-[13px] text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-lg bg-red-500 px-3 py-1.5 text-[13px] text-paper disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Borrar todos los datos
+            {t("data.dangerButton")}
           </button>
         </div>
       </div>
@@ -542,11 +794,12 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
 }
 
 function ShortcutsSection() {
+  const t = useT();
   const rows: [string, string][] = [
-    ["Búsqueda", `${MOD} K`],
-    ["Nueva oferta", `${MOD} N`],
-    ["Opciones", `${MOD} ,`],
-    ["Cerrar", "Esc"],
+    [t("shortcuts.search"), `${MOD} K`],
+    [t("shortcuts.newOffer"), `${MOD} N`],
+    [t("shortcuts.settings"), `${MOD} ,`],
+    [t("common.close"), "Esc"],
   ];
   return (
     <table className="w-full max-w-md text-[13px]">
@@ -567,6 +820,7 @@ function ShortcutsSection() {
 }
 
 function AboutSection() {
+  const t = useT();
   const [version, setVersion] = useState("");
   const [dbPath, setDbPath] = useState("");
 
@@ -578,11 +832,11 @@ function AboutSection() {
   return (
     <div className="flex flex-col gap-3 text-[13px]">
       <div className="flex items-center gap-2">
-        <span className="w-40 text-neutral-500">Versión</span>
+        <span className="w-40 text-neutral-500">{t("about.version")}</span>
         <span className="text-neutral-900">{version || "…"}</span>
       </div>
       <div className="flex items-center gap-2">
-        <span className="w-40 text-neutral-500">Repositorio</span>
+        <span className="w-40 text-neutral-500">{t("about.repo")}</span>
         <button
           onClick={() => openUrl(REPO_URL)}
           className="cursor-pointer text-blue-600 hover:text-blue-700 hover:underline"
@@ -591,13 +845,13 @@ function AboutSection() {
         </button>
       </div>
       <div className="flex items-center gap-2">
-        <span className="w-40 shrink-0 text-neutral-500">Base de datos</span>
+        <span className="w-40 shrink-0 text-neutral-500">{t("about.database")}</span>
         <span className="min-w-0 flex-1 truncate text-neutral-900">{dbPath}</span>
         <button
           onClick={() => dbPath && revealItemInDir(dbPath)}
           className="shrink-0 cursor-pointer rounded-lg border border-neutral-200 px-2.5 py-1 text-[12px] hover:bg-neutral-100"
         >
-          Mostrar en carpeta
+          {t("about.showInFolder")}
         </button>
       </div>
     </div>
@@ -605,9 +859,10 @@ function AboutSection() {
 }
 
 export default function SettingsDrawer() {
+  const t = useT();
   const { view, close } = useDrawerStore();
   const open = view === "settings";
-  const { settings, update } = useSettingsStore();
+  const { settings, update, status, error } = useSettingsStore();
   const { saved, flash } = useSavedFlash();
   const [section, setSection] = useState("general");
 
@@ -625,15 +880,15 @@ export default function SettingsDrawer() {
       onClose={close}
       variant="center"
       width={860}
-      title="Opciones"
+      title={t("settings.title")}
       className="h-[556px]"
     >
       <div className="flex h-full min-h-0 flex-col sm:flex-row">
         <nav
-          aria-label="Secciones de opciones"
+          aria-label={t("settings.navAria")}
           className="flex w-full shrink-0 gap-0.5 overflow-x-auto border-b border-neutral-100 p-2 sm:w-[200px] sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r"
         >
-          {SECTIONS.map(({ id, label, icon: Icon }) => (
+          {SECTIONS.map(({ id, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setSection(id)}
@@ -645,16 +900,24 @@ export default function SettingsDrawer() {
               }`}
             >
               <Icon size={14} />
-              {label}
+              {t(`section.${id}`)}
             </button>
           ))}
         </nav>
         <div className="min-h-0 flex-1 overflow-y-auto p-6">
           {!ctx ? (
-            <p className="text-[13px] text-neutral-400">Cargando…</p>
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] text-neutral-400">{t("settings.loading")}</p>
+              {status === "error" && (
+                <p className="text-[12px] text-red-500">
+                  {t("settings.loadError", { error: error ?? "" })}
+                </p>
+              )}
+            </div>
           ) : (
             <>
               {section === "general" && <GeneralSection {...ctx} />}
+              {section === "appearance" && <AppearanceSection {...ctx} />}
               {section === "salary" && <SalarySection {...ctx} />}
               {section === "benefits" && <BenefitsSection {...ctx} />}
               {section === "reminders" && <RemindersSection {...ctx} />}

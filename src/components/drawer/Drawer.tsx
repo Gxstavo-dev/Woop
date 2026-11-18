@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { ArrowLeftToLine, X } from "lucide-react";
+import { useT } from "../../i18n/useT";
 
 type Variant = "center" | "bottom" | "top";
 
@@ -56,6 +57,7 @@ export default function Drawer({
   className = "",
   children,
 }: DrawerProps) {
+  const t = useT();
   const titleId = useId();
   const panelRef = useRef<HTMLElement>(null);
 
@@ -118,7 +120,7 @@ export default function Drawer({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         style={style}
-        className={`fixed z-50 flex max-h-[calc(100vh-32px)] flex-col bg-white shadow-drawer outline-none transition-all duration-200 ease-out motion-reduce:transition-none ${ROUNDED[variant]} ${
+        className={`fixed z-50 flex max-h-[calc(100vh-32px)] flex-col bg-white shadow-drawer outline-none transition-all duration-200 ease-out motion-reduce:transition-none dark:shadow-[0_24px_60px_-12px_rgb(0_0_0/0.55)] ${ROUNDED[variant]} ${
           open ? OPEN_CLASS[variant] : CLOSED_CLASS[variant]
         } ${className}`}
       >
@@ -126,7 +128,7 @@ export default function Drawer({
           {onBack && (
             <button
               onClick={onBack}
-              aria-label="Volver"
+              aria-label={t("common.back")}
               className="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
             >
               <ArrowLeftToLine size={16} />
@@ -141,7 +143,7 @@ export default function Drawer({
           )}
           <button
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("common.close")}
             className="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
           >
             <X size={16} />

@@ -1,21 +1,11 @@
 import Drawer from "../drawer/Drawer";
-import type { Opportunity, OpportunityStatus, OpportunityType } from "../../db";
-
-const STATUS_LABEL: Record<OpportunityStatus, string> = {
-  pending: "Pendiente",
-  rejected: "Rechazado",
-  hired: "Contratado",
-};
+import { useT, useLocale } from "../../i18n/useT";
+import type { Opportunity, OpportunityStatus } from "../../db";
 
 const STATUS_COLOR: Record<OpportunityStatus, string> = {
   pending: "text-amber-600",
   rejected: "text-red-500",
   hired: "text-green-600",
-};
-
-const TYPE_LABEL: Record<OpportunityType, string> = {
-  job: "Trabajo",
-  freelance: "Freelance",
 };
 
 interface DayPickerDrawerProps {
@@ -33,8 +23,10 @@ export default function DayPickerDrawer({
   opportunities,
   onSelect,
 }: DayPickerDrawerProps) {
+  const t = useT();
+  const locale = useLocale();
   const title = date
-    ? date.toLocaleDateString("es-MX", {
+    ? date.toLocaleDateString(locale, {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -61,14 +53,14 @@ export default function DayPickerDrawer({
                   {opp.company_name}
                 </p>
                 <p className="truncate text-[12px] text-neutral-500">
-                  {TYPE_LABEL[opp.type]}
+                  {t(`type.${opp.type}` as const)}
                   {opp.location ? ` · ${opp.location}` : ""}
                 </p>
               </div>
               <span
                 className={`shrink-0 text-[12px] ${STATUS_COLOR[opp.status]}`}
               >
-                {STATUS_LABEL[opp.status]}
+                {t(`status.${opp.status}`)}
               </span>
             </button>
           </li>

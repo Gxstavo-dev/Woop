@@ -12,6 +12,7 @@ import InlineField from "../fields/InlineField";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useSettingsStore } from "../../store/useSettings";
+import { useT } from "../../i18n/useT";
 import {
   getOpportunityById,
   listBenefits,
@@ -21,13 +22,13 @@ import {
   type SalaryPeriod,
 } from "../../db";
 
-const PERIODS: { value: SalaryPeriod; label: string }[] = [
-  { value: "hourly", label: "hora" },
-  { value: "daily", label: "día" },
-  { value: "weekly", label: "semana" },
-  { value: "biweekly", label: "quincena" },
-  { value: "monthly", label: "mes" },
-  { value: "project", label: "proyecto" },
+const PERIODS: SalaryPeriod[] = [
+  "hourly",
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly",
+  "project",
 ];
 
 const isValidUrl = (v: string) => {
@@ -76,6 +77,7 @@ function fromOpportunity(opp: OpportunityFull): FormState {
 }
 
 export default function CreateOfferDrawer() {
+  const t = useT();
   const { view, selectedOpportunityId, close } = useDrawerStore();
   const open = view === "create";
   const editingId = selectedOpportunityId;
@@ -140,10 +142,10 @@ export default function CreateOfferDrawer() {
 
   const validate = (): boolean => {
     const e: Record<string, string> = {};
-    if (!form.company_name.trim()) e.company_name = "Requerido";
-    if (!isValidUrl(form.source_url)) e.source_url = "URL inválida";
+    if (!form.company_name.trim()) e.company_name = t("create.required");
+    if (!isValidUrl(form.source_url)) e.source_url = t("create.urlInvalid");
     if (form.salary_amount && Number.isNaN(Number(form.salary_amount)))
-      e.salary_amount = "Debe ser numérico";
+      e.salary_amount = t("create.notNumeric");
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -174,7 +176,7 @@ export default function CreateOfferDrawer() {
       onClose={close}
       variant="bottom"
       width={734}
-      title={editingId ? "Editar oferta" : "Nueva oferta"}
+      title={editingId ? t("create.editTitle") : t("create.newTitle")}
       className="max-h-[85vh]"
     >
       <div
@@ -192,9 +194,9 @@ export default function CreateOfferDrawer() {
           className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] text-neutral-500 hover:bg-neutral-100"
         >
           <Briefcase size={13} />
-          Tipo:{" "}
+          {t("create.typePrefix")}{" "}
           <span className="font-medium text-neutral-900">
-            {form.type === "job" ? "Oferta de trabajo" : "Freelance"}
+            {t(form.type === "job" ? "type.jobOffer" : "type.freelance")}
           </span>
         </button>
 
@@ -202,7 +204,7 @@ export default function CreateOfferDrawer() {
           <InlineField
             value={form.company_name}
             onChange={(v) => set("company_name", v)}
-            placeholder="Nombre de la empresa"
+            placeholder={t("create.companyPlaceholder")}
             inputClassName="text-2xl font-medium"
             className="border-b-0 focus-within:border-b focus-within:border-neutral-300"
           />
@@ -214,7 +216,7 @@ export default function CreateOfferDrawer() {
         <div className="flex items-center gap-3">
           <Link size={14} className="shrink-0 text-neutral-400" />
           <span className="w-28 sm:w-40 shrink-0 text-[13px] text-neutral-500">
-            Link de donde viste la oferta
+            {t("create.linkLabel")}
           </span>
           <InlineField
             value={form.source_url}
@@ -231,12 +233,12 @@ export default function CreateOfferDrawer() {
         <div className="flex items-center gap-3">
           <MapPin size={14} className="shrink-0 text-neutral-400" />
           <span className="w-28 sm:w-40 shrink-0 text-[13px] text-neutral-500">
-            Ubicación
+            {t("create.locationLabel")}
           </span>
           <InlineField
             value={form.location}
             onChange={(v) => set("location", v)}
-            placeholder="Ciudad, país"
+            placeholder={t("create.locationPlaceholder")}
             className="flex-1"
           />
         </div>
@@ -244,7 +246,7 @@ export default function CreateOfferDrawer() {
         <div className="flex items-center gap-3">
           <CircleDollarSign size={14} className="shrink-0 text-neutral-400" />
           <span className="w-28 sm:w-40 shrink-0 text-[13px] text-neutral-500">
-            Sueldo
+            {t("create.salaryLabel")}
           </span>
           <InlineField
             value={form.salary_amount}
@@ -261,8 +263,8 @@ export default function CreateOfferDrawer() {
             className="h-8 cursor-pointer rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-300"
           >
             {PERIODS.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
+              <option key={p} value={p}>
+                {t(`period.${p}`)}
               </option>
             ))}
           </select>
@@ -275,7 +277,7 @@ export default function CreateOfferDrawer() {
           <div className="flex items-center gap-3">
             <Boxes size={14} className="shrink-0 text-neutral-400" />
             <span className="w-28 sm:w-40 shrink-0 text-[13px] text-neutral-500">
-              Beneficios/Prestaciones
+              {t("create.benefitsLabel")}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 pl-8">
@@ -293,7 +295,7 @@ export default function CreateOfferDrawer() {
                       benefits: f.benefits.filter((x) => x !== b),
                     }))
                   }
-                  aria-label={`Quitar ${b}`}
+                  aria-label={t("create.removeItem", { name: b })}
                   className="cursor-pointer hover:text-blue-800"
                 >
                   <X size={11} />
@@ -310,7 +312,7 @@ export default function CreateOfferDrawer() {
                 }
               }}
               list="benefits-catalog"
-              placeholder="+ Agregar"
+              placeholder={t("create.addBenefit")}
               className="w-24 bg-transparent text-[13px] outline-none placeholder:text-neutral-400"
             />
             <datalist id="benefits-catalog">
@@ -323,7 +325,7 @@ export default function CreateOfferDrawer() {
 
         <div className="flex flex-col gap-2">
           <span className="pl-8 text-[13px] text-neutral-500">
-            Requisitos
+            {t("create.requirementsLabel")}
           </span>
           <ol className="flex flex-col gap-1.5 pl-8">
             {form.requirements.map((req, i) => (
@@ -370,7 +372,7 @@ export default function CreateOfferDrawer() {
                     addRequirement(reqInput);
                   }
                 }}
-                placeholder="Agregar requisito"
+                placeholder={t("create.addRequirement")}
                 className="w-full border-b border-transparent pb-0.5 text-[13px] outline-none placeholder:text-neutral-400 focus:border-neutral-300"
               />
             </li>
@@ -383,14 +385,14 @@ export default function CreateOfferDrawer() {
             onClick={close}
             className="cursor-pointer rounded-[10px] px-4 py-2 text-[13px] text-neutral-600 hover:bg-neutral-100"
           >
-            Cancelar
+            {t("common.cancel")}
           </button>
           <button
             type="button"
             onClick={save}
             className="cursor-pointer rounded-[10px] bg-neutral-900 px-4 py-2 text-[13px] text-white hover:bg-neutral-700"
           >
-            Guardar
+            {t("common.save")}
           </button>
         </div>
       </div>

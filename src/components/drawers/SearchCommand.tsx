@@ -7,13 +7,8 @@ import {
 import Drawer from "../drawer/Drawer";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
+import { useT } from "../../i18n/useT";
 import type { Opportunity, OpportunityStatus } from "../../db";
-
-const STATUS_LABEL: Record<OpportunityStatus, string> = {
-  pending: "Pendiente",
-  rejected: "Rechazado",
-  hired: "Contratado",
-};
 
 const STATUS_COLOR: Record<OpportunityStatus, string> = {
   pending: "text-amber-600",
@@ -22,6 +17,7 @@ const STATUS_COLOR: Record<OpportunityStatus, string> = {
 };
 
 export default function SearchCommand() {
+  const t = useT();
   const { view, openDetail, close } = useDrawerStore();
   const open = view === "search";
   const { search, opportunities } = useOpportunitiesStore();
@@ -83,7 +79,7 @@ export default function SearchCommand() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onInputKeyDown}
-            placeholder="Búsqueda"
+            placeholder={t("search.placeholder")}
             className="w-full bg-transparent text-sm outline-none placeholder:text-neutral-400"
           />
         </div>
@@ -91,8 +87,8 @@ export default function SearchCommand() {
           {results.length === 0 && (
             <li className="px-4 py-3 text-[13px] text-neutral-400">
               {query.trim()
-                ? `Sin resultados para «${query.trim()}»`
-                : "Sin elementos"}
+                ? t("search.noResults", { q: query.trim() })
+                : t("search.empty")}
             </li>
           )}
           {results.map((opp, i) => (
@@ -117,7 +113,7 @@ export default function SearchCommand() {
                 <span
                   className={`shrink-0 text-[12px] ${STATUS_COLOR[opp.status]}`}
                 >
-                  {STATUS_LABEL[opp.status]}
+                  {t(`status.${opp.status}`)}
                 </span>
                 <ArrowRightToLine size={14} className="shrink-0 text-neutral-400" />
               </button>

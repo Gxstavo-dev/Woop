@@ -3,17 +3,8 @@ import { ArrowRightToLine, BriefcaseBusiness } from "lucide-react";
 import Drawer from "../drawer/Drawer";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
-import type {
-  Opportunity,
-  OpportunityStatus,
-  OpportunityType,
-} from "../../db";
-
-const STATUS_LABEL: Record<OpportunityStatus, string> = {
-  pending: "Pendiente",
-  rejected: "Rechazado",
-  hired: "Contratado",
-};
+import { useT, useLocale } from "../../i18n/useT";
+import type { Opportunity, OpportunityStatus, SalaryPeriod } from "../../db";
 
 const STATUS_COLOR: Record<OpportunityStatus, string> = {
   pending: "text-amber-600",
@@ -21,36 +12,16 @@ const STATUS_COLOR: Record<OpportunityStatus, string> = {
   hired: "text-green-600",
 };
 
-const TYPE_LABEL: Record<OpportunityType, string> = {
-  job: "Trabajo",
-  freelance: "Freelance",
-};
-
-const PERIOD_LABEL = {
-  hourly: "hora",
-  daily: "día",
-  weekly: "semana",
-  biweekly: "quincena",
-  monthly: "mes",
-  project: "proyecto",
-} as const;
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-MX", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-const FILTERS: { value: OpportunityStatus | "all"; label: string }[] = [
-  { value: "all", label: "Todas" },
-  { value: "pending", label: "Pendientes" },
-  { value: "hired", label: "Contratadas" },
-  { value: "rejected", label: "Rechazadas" },
+const FILTERS: { value: OpportunityStatus | "all" }[] = [
+  { value: "all" },
+  { value: "pending" },
+  { value: "hired" },
+  { value: "rejected" },
 ];
 
 export default function OpportunitiesListDrawer() {
+  const t = useT();
+  const locale = useLocale();
   const { view, openDetail, close } = useDrawerStore();
   const open = view === "list";
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
@@ -64,6 +35,13 @@ export default function OpportunitiesListDrawer() {
     [opportunities, filter],
   );
 
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
   return (
     <Drawer
       open={open}
@@ -71,7 +49,7 @@ export default function OpportunitiesListDrawer() {
       variant="center"
       width={640}
       className="h-[70vh]"
-      title={`Todas las oportunidades (${filtered.length})`}
+      title={t("list.title", { count: filtered.length })}
     >
       <div className="flex shrink-0 items-center gap-1 border-b border-neutral-100 px-4 py-2">
         {FILTERS.map((f) => (
@@ -84,14 +62,14 @@ export default function OpportunitiesListDrawer() {
                 : "text-neutral-500 hover:bg-neutral-100"
             }`}
           >
-            {f.label}
+            {t(`statusPlural.${f.value}`)}
           </button>
         ))}
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto p-2">
         {filtered.length === 0 && (
           <li className="px-3 py-6 text-center text-[13px] text-neutral-400">
-            No hay oportunidades
+            {t("list.empty")}
           </li>
         )}
         {filtered.map((opp: Opportunity) => (
@@ -109,10 +87,10 @@ export default function OpportunitiesListDrawer() {
                   {opp.company_name}
                 </p>
                 <p className="truncate text-[12px] text-neutral-500">
-                  {TYPE_LABEL[opp.type]}
+                  {t(`type.${opp.type}`)}
                   {opp.location ? ` · ${opp.location}` : ""}
                   {opp.salary_amount != null &&
-                    ` · $${opp.salary_amount.toLocaleString("es-MX")} ${PERIOD_LABEL[opp.salary_period]}`}
+                    ` · $${opp.salary_amount.toLocaleString(locale)} ${t(`period.${opp.salary_period}` as `period.${SalaryPeriod}`)}`}
                 </p>
               </div>
               <span className="shrink-0 text-[12px] text-neutral-400">
@@ -121,7 +99,7 @@ export default function OpportunitiesListDrawer() {
               <span
                 className={`w-20 shrink-0 text-right text-[12px] ${STATUS_COLOR[opp.status]}`}
               >
-                {STATUS_LABEL[opp.status]}
+                {t(`status.${opp.status}`)}
               </span>
               <ArrowRightToLine
                 size={14}

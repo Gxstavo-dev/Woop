@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Pencil, type LucideIcon } from "lucide-react";
+import { useT } from "../../i18n/useT";
 
 interface InlineFieldProps {
   value: string;
@@ -26,6 +27,7 @@ export default function InlineField({
   onEnter,
   onBlur,
 }: InlineFieldProps) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -48,7 +50,7 @@ export default function InlineField({
         type="button"
         tabIndex={-1}
         onClick={() => inputRef.current?.focus()}
-        aria-label="Editar"
+        aria-label={t("common.edit")}
         className="shrink-0 cursor-pointer text-neutral-400 hover:text-neutral-600"
       >
         <Pencil size={12} />

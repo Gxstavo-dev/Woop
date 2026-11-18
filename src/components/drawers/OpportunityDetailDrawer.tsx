@@ -4,18 +4,13 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import Drawer from "../drawer/Drawer";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
+import { useT } from "../../i18n/useT";
 import {
   getOpportunityById,
   type OpportunityFull,
   type OpportunityStatus,
   type SalaryPeriod,
 } from "../../db";
-
-const STATUS_LABEL: Record<OpportunityStatus, string> = {
-  pending: "Pendiente",
-  rejected: "Rechazado",
-  hired: "Contratado",
-};
 
 const STATUS_COLOR: Record<OpportunityStatus, string> = {
   pending: "text-amber-600",
@@ -29,18 +24,10 @@ const STATUS_DOT: Record<OpportunityStatus, string> = {
   hired: "bg-green-600",
 };
 
-const PERIOD_LABEL: Record<SalaryPeriod, string> = {
-  hourly: "por hora",
-  daily: "al día",
-  weekly: "semanales",
-  biweekly: "quincenales",
-  monthly: "mensuales",
-  project: "por proyecto",
-};
-
-const TYPE_LABEL = { job: "Oferta de trabajo", freelance: "Freelance" } as const;
+const STATUSES: OpportunityStatus[] = ["pending", "rejected", "hired"];
 
 export default function OpportunityDetailDrawer() {
+  const t = useT();
   const { view, selectedOpportunityId, openCreate, close } = useDrawerStore();
   const open = view === "detail";
   const { update, remove } = useOpportunitiesStore();
@@ -79,7 +66,9 @@ export default function OpportunityDetailDrawer() {
       onClose={close}
       variant="center"
       width={860}
-      title={opp ? `Información de la ${TYPE_LABEL[opp.type]}` : ""}
+      title={
+        opp ? t("detail.title", { type: t(`type.${opp.type === "job" ? "jobOffer" : "freelance"}`) }) : ""
+      }
     >
       {opp && (
         <div className="flex flex-col p-6">
@@ -98,7 +87,7 @@ export default function OpportunityDetailDrawer() {
             {opp.salary_amount != null && (
               <p className="text-[13px] text-neutral-500">
                 ${opp.salary_amount.toFixed(2)}{" "}
-                {PERIOD_LABEL[opp.salary_period]}
+                {t(`periodDetail.${opp.salary_period}` as `periodDetail.${SalaryPeriod}`)}
               </p>
             )}
           </div>
@@ -116,7 +105,7 @@ export default function OpportunityDetailDrawer() {
           {opp.requirements.length > 0 && (
             <div className="mt-5 pl-6 lg:pl-24">
               <p className="mb-2 text-[12px] font-medium text-neutral-500">
-                Requisitos
+                {t("detail.requirements")}
               </p>
               <ol className="list-decimal space-y-1 pl-4 text-[13px] leading-relaxed text-neutral-900 marker:text-neutral-400">
                 {opp.requirements.map((r) => (
@@ -133,12 +122,12 @@ export default function OpportunityDetailDrawer() {
                 onChange={(e) =>
                   changeStatus(e.target.value as OpportunityStatus)
                 }
-                aria-label="Estado de la oferta"
+                aria-label={t("detail.statusAria")}
                 className={`h-8 w-36 cursor-pointer appearance-none rounded-lg border border-neutral-200 bg-white pl-6 pr-8 text-[13px] font-medium outline-none transition-colors hover:border-neutral-300 focus:border-neutral-400 ${STATUS_COLOR[opp.status]}`}
               >
-                {(Object.keys(STATUS_LABEL) as OpportunityStatus[]).map((s) => (
+                {STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {STATUS_LABEL[s]}
+                    {t(`status.${s}`)}
                   </option>
                 ))}
               </select>
@@ -154,7 +143,7 @@ export default function OpportunityDetailDrawer() {
               onClick={() => openCreate(opp.id)}
               className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-neutral-100"
             >
-              Editar
+              {t("detail.edit")}
             </button>
             <button
               onClick={handleDelete}
@@ -164,7 +153,7 @@ export default function OpportunityDetailDrawer() {
                   : "text-neutral-500 hover:bg-neutral-100 hover:text-red-500"
               }`}
             >
-              {confirming ? "¿Confirmar eliminación?" : "Eliminar"}
+              {confirming ? t("detail.confirmDelete") : t("detail.delete")}
             </button>
           </div>
         </div>

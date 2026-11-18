@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { useT, useLocale } from "../i18n/useT";
+import { useSettingsStore } from "../store/useSettings";
 
-const SEMANA = ["DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB"];
+const DOW_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
@@ -15,9 +17,13 @@ type Props = {
 export default function Calendario({
   eventos = [],
   citas = [],
-  inicial = new Date(2026, 10, 1),
+  inicial = new Date(),
   onSelect,
 }: Props) {
+  const t = useT();
+  const locale = useLocale();
+  const firstDay = useSettingsStore((s) => s.settings?.firstDayOfWeek) === "1" ? 1 : 0;
+
   const [mes, setMes] = useState(
     new Date(inicial.getFullYear(), inicial.getMonth(), 1),
   );
@@ -26,9 +32,12 @@ export default function Calendario({
   const conEvento = new Set(eventos.map(key));
   const conCita = new Set(citas.map(key));
 
-  // Primer domingo visible (puede ser del mes anterior) + 42 días (6 filas)
+  const semana = [...DOW_KEYS.slice(firstDay), ...DOW_KEYS.slice(0, firstDay)];
+
+  // Primer día visible según firstDayOfWeek (puede ser del mes anterior) + 42 días (6 filas)
+  const offset = (mes.getDay() - firstDay + 7) % 7;
   const inicio = new Date(mes);
-  inicio.setDate(1 - mes.getDay());
+  inicio.setDate(1 - offset);
   const dias = Array.from({ length: 42 }, (_, i) => {
     const d = new Date(inicio);
     d.setDate(inicio.getDate() + i);
@@ -38,7 +47,7 @@ export default function Calendario({
   const cambiarMes = (delta: number) =>
     setMes(new Date(mes.getFullYear(), mes.getMonth() + delta, 1));
 
-  const nombreMes = mes.toLocaleDateString("es", { month: "long" });
+  const nombreMes = mes.toLocaleDateString(locale, { month: "long" });
 
   return (
     <div className="w-full max-w-sm text-sm text-neutral-900">
@@ -51,14 +60,14 @@ export default function Calendario({
         <div className="flex flex-col text-neutral-400">
           <button
             onClick={() => cambiarMes(-1)}
-            aria-label="Mes anterior"
+            aria-label={t("chart.prevMonth")}
             className="hover:text-neutral-900 cursor-pointer"
           >
             <ChevronUp size={12} />
           </button>
           <button
             onClick={() => cambiarMes(1)}
-            aria-label="Mes siguiente"
+            aria-label={t("chart.nextMonth")}
             className="hover:text-neutral-900 cursor-pointer"
           >
             <ChevronDown size={12} />
@@ -68,8 +77,8 @@ export default function Calendario({
 
       {/* Días de la semana */}
       <div className="mb-2 grid grid-cols-7 text-center text-xs text-neutral-500">
-        {SEMANA.map((d) => (
-          <span key={d}>{d}</span>
+        {semana.map((d) => (
+          <span key={d}>{t(`calendar.dow.${d}`)}</span>
         ))}
       </div>
 
@@ -110,11 +119,11 @@ export default function Calendario({
       <div className="mt-3 flex items-center gap-4 text-[11px] text-neutral-500">
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-neutral-200" />
-          Oferta registrada
+          {t("calendar.legendOffer")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-blue-100" />
-          Cita / evento
+          {t("calendar.legendEvent")}
         </span>
       </div>
     </div>

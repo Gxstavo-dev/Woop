@@ -1,31 +1,33 @@
 import { List, Plus, Search, Settings } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
+import { useT } from "../i18n/useT";
 
 export default function Nav() {
+  const t = useT();
   const { view, openCreate, openSearch, openSettings, openList, close } =
     useDrawerStore();
 
   const navList = [
     {
-      label: "Nueva oferta",
+      label: t("nav.newOffer"),
       index: 2,
       icon: Plus,
       onClick: () => (view === "create" ? close() : openCreate()),
     },
     {
-      label: "Buscar",
+      label: t("nav.search"),
       index: 3,
       icon: Search,
       onClick: () => (view === "search" ? close() : openSearch()),
     },
     {
-      label: "Todas",
+      label: t("nav.all"),
       index: 5,
       icon: List,
       onClick: () => (view === "list" ? close() : openList()),
     },
     {
-      label: "Opciones",
+      label: t("nav.settings"),
       index: 4,
       icon: Settings,
       onClick: () => (view === "settings" ? close() : openSettings()),
@@ -40,7 +42,7 @@ export default function Nav() {
           onClick={onClick}
           className="group flex items-center gap-1 p-2 rounded-2xl cursor-pointer hover:bg-neutral-100"
         >
-          <IconComponent size={14} color="black" />
+          <IconComponent size={14}  />
           <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 text-[12px] text-black transition-all duration-300 ease-out group-hover:max-w-28 group-hover:opacity-100 group-hover:ml-1.5">
             {label}
           </span>

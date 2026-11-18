@@ -5,6 +5,7 @@ import { getAllSettings, setSetting } from "../db";
 interface SettingsState {
   settings: Settings | null;
   status: "idle" | "loading" | "ready" | "error";
+  error: string | null;
   init: () => Promise<void>;
   refresh: () => Promise<void>;
   update: <K extends keyof Settings>(key: K, value: Settings[K]) => Promise<void>;
@@ -13,14 +14,16 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>((set, get) => ({
   settings: null,
   status: "idle",
+  error: null,
 
   init: async () => {
     if (get().status !== "idle") return;
-    set({ status: "loading" });
+    set({ status: "loading", error: null });
     try {
       set({ settings: await getAllSettings(), status: "ready" });
-    } catch {
-      set({ status: "error" });
+    } catch (e) {
+      console.error("useSettingsStore.init failed:", e);
+      set({ status: "error", error: String(e) });
     }
   },
 

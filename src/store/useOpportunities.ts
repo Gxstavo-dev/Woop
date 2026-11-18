@@ -36,11 +36,15 @@ async function reload(
   get: () => OpportunitiesState,
 ) {
   const now = new Date();
+  const storedYear = get().activityYear;
+  const storedMonth = get().activityMonth;
+  const year = storedYear >= 0 ? storedYear : now.getFullYear();
+  const month = storedMonth >= 0 ? storedMonth : now.getMonth();
   const [opportunities, counts, events, activity] = await Promise.all([
     listOpportunities(),
     countByType(),
     listAllEvents(),
-    activityByDay(get().activityYear || now.getFullYear(), get().activityMonth ?? now.getMonth()),
+    activityByDay(year, month),
   ]);
   set({ opportunities, counts, events, activity });
 }
@@ -50,8 +54,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   events: [],
   counts: { job: 0, freelance: 0 },
   activity: [],
-  activityYear: 0,
-  activityMonth: 0,
+  activityYear: -1,
+  activityMonth: -1,
   status: "idle",
 
   init: async () => {
@@ -64,7 +68,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
       }
       await reload(set, get);
       set({ status: "ready" });
-    } catch {
+    } catch (e) {
+      console.error("useOpportunitiesStore.init failed:", e);
       set({ status: "error" });
     }
   },

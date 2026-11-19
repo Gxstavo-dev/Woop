@@ -358,8 +358,8 @@ function Slider({
 function AppearanceSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
   const [picking, setPicking] = useState(false);
-  const themePlugins = usePlugins((s) =>
-    Object.values(s.themes).map((th) => ({ value: th.id, label: th.name })),
+  const themePlugins = Object.values(usePlugins((s) => s.themes)).map(
+    (th) => ({ value: th.id, label: th.name }),
   );
 
   const pickBackground = async () => {

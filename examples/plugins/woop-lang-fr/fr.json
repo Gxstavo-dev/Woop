@@ -1,0 +1,54 @@
+{
+  "nav.newOffer": "Nouvelle offre",
+  "nav.search": "Rechercher",
+  "nav.all": "Toutes",
+  "nav.settings": "Réglages",
+
+  "common.cancel": "Annuler",
+  "common.save": "Enregistrer",
+  "common.loading": "Chargement…",
+  "common.back": "Retour",
+  "common.close": "Fermer",
+  "common.edit": "Modifier",
+
+  "status.pending": "En attente",
+  "status.hired": "Embauché",
+  "status.rejected": "Refusé",
+
+  "type.job": "Emploi",
+  "type.freelance": "Freelance",
+  "type.jobOffer": "Offre d'emploi",
+
+  "recents.title": "Récentes",
+  "recents.subtitle": "Des 7 derniers jours",
+  "recents.empty": "Aucune opportunité récente",
+
+  "chart.title": "Activité des opportunités",
+  "search.placeholder": "Recherche",
+  "search.noResults": "Aucun résultat pour « {q} »",
+  "list.title": "Toutes les opportunités ({count})",
+  "list.empty": "Aucune opportunité",
+
+  "detail.title": "Informations — {type}",
+  "detail.requirements": "Exigences",
+  "detail.edit": "Modifier",
+  "detail.delete": "Supprimer",
+
+  "create.newTitle": "Nouvelle offre",
+  "create.editTitle": "Modifier l'offre",
+  "create.companyPlaceholder": "Nom de l'entreprise",
+  "create.locationLabel": "Lieu",
+  "create.salaryLabel": "Salaire",
+
+  "settings.title": "Réglages",
+  "settings.loading": "Chargement…",
+
+  "section.general": "Général",
+  "section.appearance": "Apparence",
+  "section.salary": "Salaires",
+  "section.benefits": "Avantages",
+  "section.reminders": "Rappels",
+  "section.data": "Données",
+  "section.shortcuts": "Raccourcis",
+  "section.about": "À propos"
+}

@@ -10,6 +10,7 @@ const es = {
   "common.back": "Volver",
   "common.close": "Cerrar",
   "common.edit": "Editar",
+  "common.delete": "Eliminar",
 
   "status.pending": "Pendiente",
   "status.hired": "Contratado",
@@ -103,6 +104,7 @@ const es = {
 
   "section.general": "General",
   "section.appearance": "Apariencia",
+  "section.plugins": "Plugins",
   "section.salary": "Sueldos",
   "section.benefits": "Beneficios",
   "section.reminders": "Recordatorios",
@@ -134,12 +136,6 @@ const es = {
   "general.dateFormatLong": "31 de Noviembre del 2026",
   "general.dateFormatShort": "31/11/2026",
 
-  "appearance.background": "Imagen de fondo",
-  "appearance.backgroundDesc": "Se muestra detrás de la aplicación.",
-  "appearance.opacity": "Opacidad",
-  "appearance.opacityDesc": "Qué tanto se nota la imagen.",
-  "appearance.blur": "Desenfoque",
-  "appearance.blurDesc": "Suaviza la imagen de fondo.",
   "appearance.accent": "Color de acento",
   "appearance.accentDesc": "Enlaces, chips y elementos destacados.",
   "appearance.accentDefault": "Predeterminado",
@@ -147,6 +143,17 @@ const es = {
   "appearance.colorTheme": "Tema de color",
   "appearance.colorThemeDesc": "Temas instalados desde plugins.",
   "appearance.themeDefault": "Predeterminado",
+
+  "plugin.type.lang": "Idioma",
+  "plugin.type.theme": "Tema",
+  "plugins.desc":
+    "Plugins instalados en la carpeta de datos. Los deshabilitados no se aplican.",
+  "plugins.empty": "No hay plugins instalados.",
+  "plugins.enable": "Activar {name}",
+  "plugins.disable": "Desactivar {name}",
+  "plugins.delete": "Eliminar {name}",
+  "plugins.confirmDelete":
+    "¿Eliminar «{name}»? Se borrará su carpeta permanentemente.",
 
   "salary.currency": "Moneda por defecto",
   "salary.currencyDesc": "Se usa en nuevos sueldos.",
@@ -205,6 +212,7 @@ const en: Record<TranslationKey, string> = {
   "common.back": "Back",
   "common.close": "Close",
   "common.edit": "Edit",
+  "common.delete": "Delete",
 
   "status.pending": "Pending",
   "status.hired": "Hired",
@@ -298,6 +306,7 @@ const en: Record<TranslationKey, string> = {
 
   "section.general": "General",
   "section.appearance": "Appearance",
+  "section.plugins": "Plugins",
   "section.salary": "Salary",
   "section.benefits": "Benefits",
   "section.reminders": "Reminders",
@@ -329,12 +338,6 @@ const en: Record<TranslationKey, string> = {
   "general.dateFormatLong": "November 31, 2026",
   "general.dateFormatShort": "11/31/2026",
 
-  "appearance.background": "Background image",
-  "appearance.backgroundDesc": "Shown behind the app.",
-  "appearance.opacity": "Opacity",
-  "appearance.opacityDesc": "How visible the image is.",
-  "appearance.blur": "Blur",
-  "appearance.blurDesc": "Softens the background image.",
   "appearance.accent": "Accent color",
   "appearance.accentDesc": "Links, chips and highlights.",
   "appearance.accentDefault": "Default",
@@ -342,6 +345,17 @@ const en: Record<TranslationKey, string> = {
   "appearance.colorTheme": "Color theme",
   "appearance.colorThemeDesc": "Themes installed from plugins.",
   "appearance.themeDefault": "Default",
+
+  "plugin.type.lang": "Language",
+  "plugin.type.theme": "Theme",
+  "plugins.desc":
+    "Plugins installed in the data folder. Disabled ones are not applied.",
+  "plugins.empty": "No plugins installed.",
+  "plugins.enable": "Enable {name}",
+  "plugins.disable": "Disable {name}",
+  "plugins.delete": "Delete {name}",
+  "plugins.confirmDelete":
+    "Delete «{name}»? Its folder will be permanently removed.",
 
   "salary.currency": "Default currency",
   "salary.currencyDesc": "Used in new salaries.",

@@ -15,6 +15,28 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //                 "dark": { "--c-blue-600": "#..." } } — overrides de las
 //               variables CSS del tema; "dark" solo aplica en modo oscuro.
 
+interface PluginBase {
+  id: string;
+  name: string;
+  version?: string;
+  /** nombre de la carpeta dentro de plugins/ (para borrar) */
+  folder: string;
+}
+
+export type LangPluginEntry = PluginBase & {
+  kind: "lang";
+  locale: string;
+  strings: Record<string, string>;
+};
+
+export type ThemePluginEntry = PluginBase & {
+  kind: "theme";
+  vars: Record<string, string>;
+  dark: Record<string, string>;
+};
+
+export type PluginEntry = LangPluginEntry | ThemePluginEntry;
+
 export interface LangPluginInfo {
   id: string;
   name: string;
@@ -29,11 +51,7 @@ export interface ThemePlugin {
 }
 
 interface PluginState {
-  /** locale (ej. "fr" o "fr-FR") → strings parciales o completos */
-  packs: Record<string, Record<string, string>>;
-  langPlugins: LangPluginInfo[];
-  /** id de plugin → definición de tema */
-  themes: Record<string, ThemePlugin>;
+  entries: PluginEntry[];
   load: () => Promise<void>;
 }
 
@@ -51,18 +69,14 @@ async function readJson(path: string): Promise<unknown> {
 }
 
 export const usePlugins = create<PluginState>((set) => ({
-  packs: {},
-  langPlugins: [],
-  themes: {},
+  entries: [],
 
   load: async () => {
     try {
       const dir = await appDataDir();
       const pluginsDir = await join(dir, "plugins");
       const entries = await readDir(pluginsDir);
-      const packs: Record<string, Record<string, string>> = {};
-      const langPlugins: LangPluginInfo[] = [];
-      const themes: Record<string, ThemePlugin> = {};
+      const plugins: PluginEntry[] = [];
 
       for (const entry of entries) {
         if (!entry.isDirectory) continue;
@@ -76,39 +90,92 @@ export const usePlugins = create<PluginState>((set) => ({
           const id = typeof manifest.id === "string" ? manifest.id : entry.name;
           const name =
             typeof manifest.name === "string" ? manifest.name : id;
+          const version =
+            typeof manifest.version === "string" ? manifest.version : undefined;
+          const folder = entry.name;
 
           if (manifest.type === "lang" && typeof manifest.locale === "string") {
-            const strings = toStringMap(
-              await readJson(await join(base, manifest.file)),
-            );
-            packs[manifest.locale] = {
-              ...(packs[manifest.locale] ?? {}),
-              ...strings,
-            };
-            langPlugins.push({ id, name, locale: manifest.locale });
+            plugins.push({
+              kind: "lang",
+              id,
+              name,
+              version,
+              folder,
+              locale: manifest.locale,
+              strings: toStringMap(
+                await readJson(await join(base, manifest.file)),
+              ),
+            });
           } else if (manifest.type === "theme") {
             const data = (await readJson(await join(base, manifest.file))) as {
               vars?: unknown;
               dark?: unknown;
             } | null;
-            themes[id] = {
+            plugins.push({
+              kind: "theme",
               id,
               name,
+              version,
+              folder,
               vars: toStringMap(data?.vars),
               dark: toStringMap(data?.dark),
-            };
+            });
           }
         } catch {
           // plugin inválido o ilegible: se omite
         }
       }
-      set({ packs, langPlugins, themes });
+      set({ entries: plugins });
     } catch {
       // sin carpeta plugins o sin permisos: no hay plugins
-      set({ packs: {}, langPlugins: [], themes: {} });
+      set({ entries: [] });
     }
   },
 }));
+
+/** CSV de ids deshabilitados (settings.disabledPlugins). */
+export function parseDisabled(csv: string | undefined): Set<string> {
+  return new Set((csv ?? "").split(",").filter(Boolean));
+}
+
+/** locale → strings mergeadas de los lang plugins habilitados. */
+export function effectivePacks(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): Record<string, Record<string, string>> {
+  const disabled = parseDisabled(disabledCsv);
+  const packs: Record<string, Record<string, string>> = {};
+  for (const e of entries) {
+    if (e.kind !== "lang" || disabled.has(e.id)) continue;
+    packs[e.locale] = { ...(packs[e.locale] ?? {}), ...e.strings };
+  }
+  return packs;
+}
+
+/** id → tema, solo plugins habilitados. */
+export function themeMap(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): Record<string, ThemePlugin> {
+  const disabled = parseDisabled(disabledCsv);
+  const themes: Record<string, ThemePlugin> = {};
+  for (const e of entries) {
+    if (e.kind !== "theme" || disabled.has(e.id)) continue;
+    themes[e.id] = { id: e.id, name: e.name, vars: e.vars, dark: e.dark };
+  }
+  return themes;
+}
+
+/** lang plugins habilitados, para el select de idioma. */
+export function langPluginList(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): LangPluginInfo[] {
+  const disabled = parseDisabled(disabledCsv);
+  return entries
+    .filter((e): e is LangPluginEntry => e.kind === "lang" && !disabled.has(e.id))
+    .map((e) => ({ id: e.id, name: e.name, locale: e.locale }));
+}
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */
 export function packForLocale(

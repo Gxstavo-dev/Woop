@@ -12,11 +12,9 @@ const DEFAULTS: Settings = {
   userName: "",
   avatar: "",
   showEventTime: true,
-  backgroundImage: "",
-  backgroundOpacity: 100,
-  backgroundBlur: 0,
   accentColor: "",
   colorTheme: "",
+  disabledPlugins: "",
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -27,10 +25,6 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "reminderMinutes")
     return (["0", "10", "30", "60"].includes(raw) ? raw : "30") as Settings[K];
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
-  if (key === "backgroundOpacity")
-    return Math.min(100, Math.max(10, parseInt(raw, 10) || 100)) as Settings[K];
-  if (key === "backgroundBlur")
-    return Math.min(40, Math.max(0, parseInt(raw, 10) || 0)) as Settings[K];
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
   return raw as Settings[K];
@@ -81,10 +75,8 @@ export async function getAllSettings(): Promise<Settings> {
     userName: get("userName"),
     avatar: get("avatar"),
     showEventTime: get("showEventTime"),
-    backgroundImage: get("backgroundImage"),
-    backgroundOpacity: get("backgroundOpacity"),
-    backgroundBlur: get("backgroundBlur"),
     accentColor: get("accentColor"),
     colorTheme: get("colorTheme"),
+    disabledPlugins: get("disabledPlugins"),
   };
 }

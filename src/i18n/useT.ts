@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSettingsStore } from "../store/useSettings";
 import { translations, type TranslationKey } from "./translations";
-import { packForLocale, usePlugins } from "../plugins";
+import { effectivePacks, packForLocale, usePlugins } from "../plugins";
 
 export type TFunction = (
   key: TranslationKey,
@@ -14,7 +14,12 @@ function baseLang(locale: string | undefined): "es" | "en" {
 
 export function useT(): TFunction {
   const locale = useSettingsStore((s) => s.settings?.locale);
-  const packs = usePlugins((s) => s.packs);
+  const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
+  const entries = usePlugins((s) => s.entries);
+  const packs = useMemo(
+    () => effectivePacks(entries, disabledPlugins),
+    [entries, disabledPlugins],
+  );
   const base = baseLang(locale);
   const pack = packForLocale(packs, locale);
   return useCallback(

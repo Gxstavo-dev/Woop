@@ -43,6 +43,12 @@ pub fn run() {
                             sql: include_str!("../migrations/005_color_theme.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 6,
+                            description: "disabled plugins, drop background settings",
+                            sql: include_str!("../migrations/006_plugins.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

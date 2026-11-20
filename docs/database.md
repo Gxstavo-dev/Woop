@@ -34,6 +34,6 @@ Migraciones existentes: `001_init`, `002_settings_avatar`, `003_theme`, `004_app
 
 ## Settings disponibles
 
-`currency`, `theme` (light/dark/system), `salaryPeriod`, `firstDayOfWeek`, `dateFormat`, `locale`, `reminderMinutes`, `userName`, `avatar` (emoji o data URL de imagen), `showEventTime`, `backgroundImage` (data URL), `backgroundOpacity`, `backgroundBlur`, `accentColor` (hex o ""), `colorTheme` (id de plugin de tema o "").
+`currency`, `theme` (light/dark/system), `salaryPeriod`, `firstDayOfWeek`, `dateFormat`, `locale`, `reminderMinutes`, `userName`, `avatar` (emoji o data URL de imagen), `showEventTime`, `accentColor` (hex o ""), `colorTheme` (id de plugin de tema o ""), `disabledPlugins` (CSV de ids de plugins deshabilitados).
 
-Nota: `avatar` y `backgroundImage` guardan data URLs — crecen la BD (~100-500 KB). Si se vuelve problema, migrar a archivos en disco + ruta.
+Nota: `avatar` guarda una data URL — crece la BD (~100-300 KB). Si se vuelve problema, migrar a archivo en disco + ruta.

@@ -13,7 +13,7 @@
 
 ```
 src/
-  App.tsx                  # composición, tema dark, accent, BackgroundLayer, plugin themes
+  App.tsx                  # composición, tema dark, accent, plugin themes
   main.tsx                 # entry
   index.css                # tokens del tema (--c-*) + @theme inline de Tailwind
   plugins.ts               # loader de plugins (lang packs + themes)

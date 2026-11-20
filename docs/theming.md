@@ -22,17 +22,13 @@ Regla: en componentes usar solo utilidades de Tailwind; nunca hex ni `rgb()` dir
 
 `App.tsx` alterna la clase `.dark` en `<html>` según `settings.theme` + `prefers-color-scheme`. El select está en Opciones → General → Tema.
 
-## Capa de fondo
-
-`BackgroundLayer` (en `App.tsx`) pinta `settings.backgroundImage` en un `div` fijo con `-z-10` detrás de todo, con `opacity` y `blur` desde settings. Solo se ve en zonas sin superficie opaca.
-
 ## Color de acento
 
 `settings.accentColor` (hex o `""`) → `accentScale()` en `src/utils/color.ts` deriva la escala `blue-50…900` mezclando hacia blanco/negro → `App.tsx` la inyecta como `--c-blue-*` inline en `<html>` (gana sobre `:root` y `.dark`, aplica a ambos temas). Vacío = azul del tema.
 
 ## Temas de plugin
 
-Ver [plugins.md](plugins.md) — un plugin `type: "theme"` inyecta overrides de `--c-*` vía `<style id="woop-plugin-theme">` con reglas `:root` y `.dark`. Se elige en Apariencia → Tema de color (`settings.colorTheme`).
+Ver [plugins.md](plugins.md) — un plugin `type: "theme"` inyecta overrides de `--c-*` vía `<style id="woop-plugin-theme">` con reglas `:root` y `.dark`. Se elige en Apariencia → Tema de color (`settings.colorTheme`) y se activa/desactiva desde la sección Plugins.
 
 Prioridad para `--c-blue-*`: **acento inline > tema de plugin > tema base**.
 

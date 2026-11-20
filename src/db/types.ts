@@ -64,11 +64,9 @@ export interface Settings {
   userName: string;
   avatar: string;
   showEventTime: boolean;
-  backgroundImage: string;
-  backgroundOpacity: number;
-  backgroundBlur: number;
   accentColor: string;
   colorTheme: string;
+  disabledPlugins: string;
 }
 
 export interface OpportunityFull extends Opportunity {

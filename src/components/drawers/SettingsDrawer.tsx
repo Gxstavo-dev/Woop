@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { join } from "@tauri-apps/api/path";
+import { remove } from "@tauri-apps/plugin-fs";
 import { save } from "@tauri-apps/plugin-dialog";
 import { writeTextFile } from "@tauri-apps/plugin-fs";
 import { getVersion } from "@tauri-apps/api/app";
@@ -12,6 +14,7 @@ import {
   Info,
   Keyboard,
   Palette,
+  Puzzle,
   User,
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
@@ -21,7 +24,13 @@ import { useSettingsStore } from "../../store/useSettings";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
 import { pickImageDataUrl } from "../../utils/image";
-import { usePlugins } from "../../plugins";
+import {
+  langPluginList,
+  parseDisabled,
+  themeMap,
+  usePlugins,
+  type PluginEntry,
+} from "../../plugins";
 import {
   clearAllData,
   exportAllData,
@@ -46,6 +55,7 @@ const DB_FILE = "woop.db";
 const SECTIONS = [
   { id: "general", icon: User },
   { id: "appearance", icon: Palette },
+  { id: "plugins", icon: Puzzle },
   { id: "salary", icon: CircleDollarSign },
   { id: "benefits", icon: Boxes },
   { id: "reminders", icon: Bell },
@@ -218,14 +228,17 @@ function AvatarPreview({
 
 function GeneralSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
-  const langPlugins = usePlugins((s) => s.langPlugins);
+  const pluginEntries = usePlugins((s) => s.entries);
   const [picking, setPicking] = useState(false);
-  const localeOptions = [
-    ...LOCALES,
-    ...langPlugins
-      .filter((p) => !LOCALES.some((l) => l.value === p.locale))
-      .map((p) => ({ value: p.locale, label: p.name })),
-  ];
+  const localeOptions = useMemo(() => {
+    const plugins = langPluginList(pluginEntries, settings.disabledPlugins);
+    return [
+      ...LOCALES,
+      ...plugins
+        .filter((p) => !LOCALES.some((l) => l.value === p.locale))
+        .map((p) => ({ value: p.locale, label: p.name })),
+    ];
+  }, [pluginEntries, settings.disabledPlugins]);
 
   const pickAvatar = async () => {
     setPicking(true);
@@ -329,121 +342,21 @@ const ACCENT_PRESETS = [
   { value: "#0891b2", color: "#0891b2" },
 ];
 
-function Slider({
-  value,
-  min,
-  max,
-  onChange,
-  label,
-}: {
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-  label: string;
-}) {
-  return (
-    <input
-      type="range"
-      min={min}
-      max={max}
-      value={value}
-      aria-label={label}
-      onChange={(e) => onChange(Number(e.target.value))}
-      className="h-1.5 w-40 cursor-pointer accent-neutral-900"
-    />
-  );
-}
-
 function AppearanceSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
-  const [picking, setPicking] = useState(false);
-  const themePlugins = Object.values(usePlugins((s) => s.themes)).map(
-    (th) => ({ value: th.id, label: th.name }),
+  const pluginEntries = usePlugins((s) => s.entries);
+  const themePlugins = useMemo(
+    () =>
+      Object.values(themeMap(pluginEntries, settings.disabledPlugins)).map(
+        (th) => ({ value: th.id, label: th.name }),
+      ),
+    [pluginEntries, settings.disabledPlugins],
   );
-
-  const pickBackground = async () => {
-    setPicking(true);
-    try {
-      const dataUrl = await pickImageDataUrl({
-        maxSize: 1600,
-        mime: "image/webp",
-        quality: 0.85,
-      });
-      if (dataUrl) await flash(() => update("backgroundImage", dataUrl));
-    } catch {
-      // cancelado o imagen inválida
-    } finally {
-      setPicking(false);
-    }
-  };
 
   const currentAccent = settings.accentColor || "#2563eb";
 
   return (
     <div>
-      <Row
-        label={t("appearance.background")}
-        description={t("appearance.backgroundDesc")}
-      >
-        <div className="flex items-center gap-3">
-          {settings.backgroundImage && (
-            <img
-              src={settings.backgroundImage}
-              alt=""
-              className="h-10 w-14 rounded-lg border border-neutral-200 object-cover"
-            />
-          )}
-          <button
-            type="button"
-            onClick={pickBackground}
-            disabled={picking}
-            className="h-8 cursor-pointer rounded-lg border border-neutral-200 px-3 text-[13px] text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-50"
-          >
-            {picking ? t("general.picking") : t("general.selectImage")}
-          </button>
-          {settings.backgroundImage && (
-            <button
-              type="button"
-              onClick={() => flash(() => update("backgroundImage", ""))}
-              className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-red-500"
-            >
-              {t("general.remove")}
-            </button>
-          )}
-        </div>
-      </Row>
-      <Row
-        label={t("appearance.opacity")}
-        description={t("appearance.opacityDesc")}
-      >
-        <div className="flex items-center gap-3">
-          <Slider
-            value={settings.backgroundOpacity}
-            min={10}
-            max={100}
-            label={t("appearance.opacity")}
-            onChange={(v) => update("backgroundOpacity", v)}
-          />
-          <span className="w-8 text-[12px] text-neutral-500">
-            {settings.backgroundOpacity}%
-          </span>
-        </div>
-      </Row>
-      <Row label={t("appearance.blur")} description={t("appearance.blurDesc")}>
-        <div className="flex items-center gap-3">
-          <Slider
-            value={settings.backgroundBlur}
-            min={0}
-            max={40}
-            label={t("appearance.blur")}
-            onChange={(v) => update("backgroundBlur", v)}
-          />
-          <span className="w-8 text-[12px] text-neutral-500">
-            {settings.backgroundBlur}px
-          </span>
-        </div>
-      </Row>
       <Row
         label={t("appearance.colorTheme")}
         description={t("appearance.colorThemeDesc")}
@@ -490,6 +403,137 @@ function AppearanceSection({ settings, saved, flash, update }: Ctx) {
         </div>
       </Row>
       <SavedIndicator show={saved} />
+    </div>
+  );
+}
+
+function PluginsSection({ settings, saved, flash, update }: Ctx) {
+  const t = useT();
+  const entries = usePlugins((s) => s.entries);
+  const loadPlugins = usePlugins((s) => s.load);
+  const [pendingDelete, setPendingDelete] = useState<PluginEntry | null>(null);
+  const [pluginsDir, setPluginsDir] = useState("");
+  const disabled = parseDisabled(settings.disabledPlugins);
+
+  useEffect(() => {
+    appDataDir().then(async (dir) => setPluginsDir(await join(dir, "plugins")));
+  }, []);
+
+  const togglePlugin = (id: string, enabled: boolean) =>
+    flash(async () => {
+      const next = new Set(disabled);
+      if (enabled) next.delete(id);
+      else next.add(id);
+      await update("disabledPlugins", [...next].join(","));
+    });
+
+  const confirmDelete = () =>
+    flash(async () => {
+      if (!pendingDelete) return;
+      const dir = await appDataDir();
+      await remove(await join(dir, "plugins", pendingDelete.folder), {
+        recursive: true,
+      });
+      if (
+        pendingDelete.kind === "lang" &&
+        settings.locale.split("-")[0] === pendingDelete.locale.split("-")[0]
+      ) {
+        await update("locale", "es-MX");
+      }
+      if (
+        pendingDelete.kind === "theme" &&
+        settings.colorTheme === pendingDelete.id
+      ) {
+        await update("colorTheme", "");
+      }
+      setPendingDelete(null);
+      await loadPlugins();
+    });
+
+  return (
+    <div>
+      <p className="mb-3 text-[12px] text-neutral-500">
+        {t("plugins.desc")}
+      </p>
+      {entries.length === 0 ? (
+        <p className="text-[13px] text-neutral-400">{t("plugins.empty")}</p>
+      ) : (
+        <div className="flex flex-col">
+          {entries.map((p) => {
+            const enabled = !disabled.has(p.id);
+            return (
+              <div
+                key={p.id}
+                className="flex items-center gap-3 border-b border-neutral-200 py-3 last:border-b-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-[13px] text-neutral-900">
+                      {p.name}
+                    </p>
+                    <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] text-neutral-600">
+                      {t(`plugin.type.${p.kind}`)}
+                    </span>
+                    {p.kind === "lang" && (
+                      <span className="shrink-0 text-[11px] text-neutral-400">
+                        {p.locale}
+                      </span>
+                    )}
+                    {p.version && (
+                      <span className="shrink-0 text-[11px] text-neutral-400">
+                        v{p.version}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-neutral-400">
+                    {p.folder}
+                  </p>
+                </div>
+                <Toggle
+                  checked={enabled}
+                  onChange={(v) => togglePlugin(p.id, v)}
+                  label={t(enabled ? "plugins.disable" : "plugins.enable", {
+                    name: p.name,
+                  })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(p)}
+                  aria-label={t("plugins.delete", { name: p.name })}
+                  className="shrink-0 cursor-pointer rounded-md px-2 py-1 text-[12px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-red-500"
+                >
+                  {t("common.delete")}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {pendingDelete && (
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+          <p className="flex-1 text-[12px] text-amber-700">
+            {t("plugins.confirmDelete", { name: pendingDelete.name })}
+          </p>
+          <button
+            onClick={confirmDelete}
+            className="cursor-pointer rounded-md bg-amber-600 px-2 py-1 text-[12px] text-paper"
+          >
+            {t("benefits.confirmDelete")}
+          </button>
+          <button
+            onClick={() => setPendingDelete(null)}
+            className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100"
+          >
+            {t("common.cancel")}
+          </button>
+        </div>
+      )}
+      {pluginsDir && (
+        <p className="mt-4 text-[12px] text-neutral-400">{pluginsDir}</p>
+      )}
+      <div className="pt-4">
+        <SavedIndicator show={saved} />
+      </div>
     </div>
   );
 }
@@ -942,6 +986,7 @@ export default function SettingsDrawer() {
             <>
               {section === "general" && <GeneralSection {...ctx} />}
               {section === "appearance" && <AppearanceSection {...ctx} />}
+              {section === "plugins" && <PluginsSection {...ctx} />}
               {section === "salary" && <SalarySection {...ctx} />}
               {section === "benefits" && <BenefitsSection {...ctx} />}
               {section === "reminders" && <RemindersSection {...ctx} />}

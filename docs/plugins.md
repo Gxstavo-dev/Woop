@@ -89,8 +89,11 @@ Todo plugin necesita `manifest.json`:
 | `examples/plugins/woop-lang-fr` | lang | Francés parcial (~40 claves visibles) |
 | `examples/plugins/woop-theme-ocean` | theme | Acentos azul océano + fondo azulado, con variante dark |
 
-## Limitaciones actuales
+## Gestión desde la app
 
-- Los plugins se cargan **solo al iniciar** la app (no hay hot-reload ni botón "recargar").
-- No hay UI de gestión (activar/desactivar/borrar) — se activan vía los selects de Ajustes; para quitar uno, borrar su carpeta.
-- No se admite código ejecutable (JS/WASM) — si en el futuro hace falta, requeriría un sistema de permisos.
+**Opciones → Plugins** lista todos los plugins detectados con su tipo, versión y carpeta. Desde ahí se puede:
+
+- **Activar/desactivar** cada plugin (persiste en `settings.disabledPlugins` como CSV de ids). Un plugin deshabilitado no aporta traducciones ni aparece en los selects de idioma/tema.
+- **Eliminar** un plugin (borra su carpeta de forma permanente, con confirmación). Si era el idioma o tema activo, el ajuste se restablece.
+
+Los plugins se cargan al iniciar la app; activar/desactivar/eliminar surte efecto al instante porque el store se recarga y los consumidores filtran por `disabledPlugins`.

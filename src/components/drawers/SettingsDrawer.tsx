@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { join } from "@tauri-apps/api/path";
-import { remove } from "@tauri-apps/plugin-fs";
-import { save } from "@tauri-apps/plugin-dialog";
-import { writeTextFile } from "@tauri-apps/plugin-fs";
+import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
+import { mkdir, remove, writeTextFile } from "@tauri-apps/plugin-fs";
 import { getVersion } from "@tauri-apps/api/app";
 import { appDataDir } from "@tauri-apps/api/path";
 import { revealItemInDir, openUrl } from "@tauri-apps/plugin-opener";
@@ -25,8 +24,10 @@ import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
 import { pickImageDataUrl } from "../../utils/image";
 import {
+  installPlugin,
   langPluginList,
   parseDisabled,
+  pluginsDirPath,
   themeMap,
   usePlugins,
   type PluginEntry,
@@ -412,12 +413,30 @@ function PluginsSection({ settings, saved, flash, update }: Ctx) {
   const entries = usePlugins((s) => s.entries);
   const loadPlugins = usePlugins((s) => s.load);
   const [pendingDelete, setPendingDelete] = useState<PluginEntry | null>(null);
-  const [pluginsDir, setPluginsDir] = useState("");
+  const [installing, setInstalling] = useState(false);
+  const [installError, setInstallError] = useState("");
   const disabled = parseDisabled(settings.disabledPlugins);
 
-  useEffect(() => {
-    appDataDir().then(async (dir) => setPluginsDir(await join(dir, "plugins")));
-  }, []);
+  const install = async () => {
+    setInstalling(true);
+    setInstallError("");
+    try {
+      const src = await openDialog({ directory: true });
+      if (!src || Array.isArray(src)) return;
+      await installPlugin(src);
+      await loadPlugins();
+    } catch {
+      setInstallError(t("plugins.installFailed"));
+    } finally {
+      setInstalling(false);
+    }
+  };
+
+  const openFolder = async () => {
+    const dir = await pluginsDirPath();
+    await mkdir(dir, { recursive: true });
+    await revealItemInDir(dir);
+  };
 
   const togglePlugin = (id: string, enabled: boolean) =>
     flash(async () => {
@@ -455,6 +474,26 @@ function PluginsSection({ settings, saved, flash, update }: Ctx) {
       <p className="mb-3 text-[12px] text-neutral-500">
         {t("plugins.desc")}
       </p>
+      <div className="mb-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={install}
+          disabled={installing}
+          className="h-8 cursor-pointer rounded-lg border border-neutral-200 px-3 text-[13px] text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-50"
+        >
+          {installing ? t("general.picking") : t("plugins.install")}
+        </button>
+        <button
+          type="button"
+          onClick={openFolder}
+          className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+        >
+          {t("plugins.openFolder")}
+        </button>
+        {installError && (
+          <p className="text-[12px] text-red-500">{installError}</p>
+        )}
+      </div>
       {entries.length === 0 ? (
         <p className="text-[13px] text-neutral-400">{t("plugins.empty")}</p>
       ) : (
@@ -527,9 +566,6 @@ function PluginsSection({ settings, saved, flash, update }: Ctx) {
             {t("common.cancel")}
           </button>
         </div>
-      )}
-      {pluginsDir && (
-        <p className="mt-4 text-[12px] text-neutral-400">{pluginsDir}</p>
       )}
       <div className="pt-4">
         <SavedIndicator show={saved} />

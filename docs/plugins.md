@@ -93,7 +93,9 @@ Todo plugin necesita `manifest.json`:
 
 **Opciones → Plugins** lista todos los plugins detectados con su tipo, versión y carpeta. Desde ahí se puede:
 
+- **Instalar plugin…** — abre un selector de carpetas, valida el `manifest.json` y copia el plugin al directorio de datos (sin que el usuario tenga que buscar rutas). La carpeta elegida debe contener un plugin válido.
+- **Abrir carpeta** — abre el directorio de plugins en el explorador de archivos (para instalación manual).
 - **Activar/desactivar** cada plugin (persiste en `settings.disabledPlugins` como CSV de ids). Un plugin deshabilitado no aporta traducciones ni aparece en los selects de idioma/tema.
 - **Eliminar** un plugin (borra su carpeta de forma permanente, con confirmación). Si era el idioma o tema activo, el ajuste se restablece.
 
-Los plugins se cargan al iniciar la app; activar/desactivar/eliminar surte efecto al instante porque el store se recarga y los consumidores filtran por `disabledPlugins`.
+Los plugins se cargan al iniciar la app; instalar/activar/desactivar/eliminar surte efecto al instante porque el store se recarga y los consumidores filtran por `disabledPlugins`.

@@ -147,13 +147,17 @@ const es = {
   "plugin.type.lang": "Idioma",
   "plugin.type.theme": "Tema",
   "plugins.desc":
-    "Plugins instalados en la carpeta de datos. Los deshabilitados no se aplican.",
+    "Plugins de idioma y tema. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
   "plugins.empty": "No hay plugins instalados.",
   "plugins.enable": "Activar {name}",
   "plugins.disable": "Desactivar {name}",
   "plugins.delete": "Eliminar {name}",
   "plugins.confirmDelete":
     "¿Eliminar «{name}»? Se borrará su carpeta permanentemente.",
+  "plugins.install": "Instalar plugin…",
+  "plugins.openFolder": "Abrir carpeta",
+  "plugins.installFailed":
+    "No se pudo instalar. Verifica que la carpeta tenga un manifest.json válido.",
 
   "salary.currency": "Moneda por defecto",
   "salary.currencyDesc": "Se usa en nuevos sueldos.",
@@ -349,13 +353,17 @@ const en: Record<TranslationKey, string> = {
   "plugin.type.lang": "Language",
   "plugin.type.theme": "Theme",
   "plugins.desc":
-    "Plugins installed in the data folder. Disabled ones are not applied.",
+    "Language and theme plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
   "plugins.empty": "No plugins installed.",
   "plugins.enable": "Enable {name}",
   "plugins.disable": "Disable {name}",
   "plugins.delete": "Delete {name}",
   "plugins.confirmDelete":
     "Delete «{name}»? Its folder will be permanently removed.",
+  "plugins.install": "Install plugin…",
+  "plugins.openFolder": "Open folder",
+  "plugins.installFailed":
+    "Could not install. Make sure the folder has a valid manifest.json.",
 
   "salary.currency": "Default currency",
   "salary.currencyDesc": "Used in new salaries.",

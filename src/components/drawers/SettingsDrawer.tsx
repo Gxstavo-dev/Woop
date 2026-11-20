@@ -425,8 +425,12 @@ function PluginsSection({ settings, saved, flash, update }: Ctx) {
       if (!src || Array.isArray(src)) return;
       await installPlugin(src);
       await loadPlugins();
-    } catch {
-      setInstallError(t("plugins.installFailed"));
+    } catch (e) {
+      setInstallError(
+        t("plugins.installFailed", {
+          error: e instanceof Error ? e.message : String(e),
+        }),
+      );
     } finally {
       setInstalling(false);
     }

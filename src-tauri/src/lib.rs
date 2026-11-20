@@ -4,6 +4,80 @@ fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
 }
 
+fn copy_dir_recursive(src: &std::path::Path, dest: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dest)?;
+    for entry in std::fs::read_dir(src)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let to = dest.join(entry.file_name());
+        if file_type.is_dir() {
+            copy_dir_recursive(&entry.path(), &to)?;
+        } else if file_type.is_file() {
+            std::fs::copy(entry.path(), &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// Copies a user-picked plugin folder into <appData>/plugins/<id>.
+/// Runs in Rust so it is not limited by the fs plugin's path scope.
+#[tauri::command]
+fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, String> {
+    use tauri::Manager;
+
+    let src_path = std::path::PathBuf::from(&src);
+    let manifest_raw = std::fs::read_to_string(src_path.join("manifest.json"))
+        .map_err(|e| format!("no se pudo leer manifest.json: {e}"))?;
+    let manifest: serde_json::Value = serde_json::from_str(&manifest_raw)
+        .map_err(|e| format!("manifest.json inválido: {e}"))?;
+
+    let ty = manifest.get("type").and_then(|v| v.as_str()).unwrap_or("");
+    if ty != "lang" && ty != "theme" {
+        return Err("type debe ser \"lang\" o \"theme\"".into());
+    }
+    if manifest.get("file").and_then(|v| v.as_str()).is_none() {
+        return Err("falta el campo \"file\"".into());
+    }
+    if ty == "lang" && manifest.get("locale").and_then(|v| v.as_str()).is_none() {
+        return Err("un plugin lang requiere \"locale\"".into());
+    }
+
+    let raw_id = manifest
+        .get("id")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.trim().is_empty())
+        .map(String::from)
+        .or_else(|| {
+            src_path
+                .file_name()
+                .map(|s| s.to_string_lossy().to_string())
+        })
+        .unwrap_or_else(|| "plugin".into());
+    let id: String = raw_id
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let id = if id.is_empty() { "plugin".into() } else { id };
+
+    let dest = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("plugins")
+        .join(&id);
+    if dest.exists() {
+        std::fs::remove_dir_all(&dest).map_err(|e| e.to_string())?;
+    }
+    copy_dir_recursive(&src_path, &dest).map_err(|e| format!("no se pudo copiar: {e}"))?;
+    Ok(id)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -55,7 +129,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![greet, install_plugin_dir])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

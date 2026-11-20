@@ -1,13 +1,7 @@
 import { create } from "zustand";
 import { appDataDir, join } from "@tauri-apps/api/path";
-import {
-  mkdir,
-  readDir,
-  readFile,
-  readTextFile,
-  remove,
-  writeFile,
-} from "@tauri-apps/plugin-fs";
+import { invoke } from "@tauri-apps/api/core";
+import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 
 // Sistema de plugins: cada plugin es una carpeta dentro de
 // <appData>/plugins/ con un manifest.json y archivos de datos.
@@ -80,52 +74,14 @@ export async function pluginsDirPath(): Promise<string> {
   return join(await appDataDir(), "plugins");
 }
 
-async function copyDirRecursive(src: string, dest: string): Promise<void> {
-  await mkdir(dest, { recursive: true });
-  const entries = await readDir(src);
-  for (const e of entries) {
-    const s = await join(src, e.name);
-    const d = await join(dest, e.name);
-    if (e.isDirectory) {
-      await copyDirRecursive(s, d);
-    } else if (e.isFile) {
-      await writeFile(d, await readFile(s));
-    }
-  }
-}
-
 /**
  * Instala un plugin copiando una carpeta elegida por el usuario a
- * <appData>/plugins/<id>. Devuelve el id instalado.
- * Lanza error si la carpeta no tiene un manifest válido.
+ * <appData>/plugins/<id>. La copia la hace el comando Rust
+ * `install_plugin_dir` para no depender del scope del plugin fs.
+ * Devuelve el id instalado; lanza error si el manifest es inválido.
  */
 export async function installPlugin(srcDir: string): Promise<string> {
-  const manifest = (await readJson(
-    await join(srcDir, "manifest.json"),
-  )) as Record<string, unknown> | null;
-  if (
-    !manifest ||
-    typeof manifest !== "object" ||
-    (manifest.type !== "lang" && manifest.type !== "theme") ||
-    typeof manifest.file !== "string"
-  ) {
-    throw new Error("invalid manifest");
-  }
-  if (manifest.type === "lang" && typeof manifest.locale !== "string") {
-    throw new Error("lang plugin requires locale");
-  }
-
-  const folderName = srcDir.replace(/\/+$/, "").split("/").pop() ?? "plugin";
-  const rawId =
-    typeof manifest.id === "string" && manifest.id.trim()
-      ? manifest.id
-      : folderName;
-  const id = rawId.replace(/[^a-zA-Z0-9_-]/g, "-") || "plugin";
-
-  const dest = await join(await pluginsDirPath(), id);
-  await remove(dest, { recursive: true }).catch(() => {});
-  await copyDirRecursive(srcDir, dest);
-  return id;
+  return invoke<string>("install_plugin_dir", { src: srcDir });
 }
 
 export const usePlugins = create<PluginState>((set) => ({

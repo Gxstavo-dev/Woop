@@ -157,7 +157,7 @@ const es = {
   "plugins.install": "Instalar plugin…",
   "plugins.openFolder": "Abrir carpeta",
   "plugins.installFailed":
-    "No se pudo instalar. Verifica que la carpeta tenga un manifest.json válido.",
+    "No se pudo instalar: {error}",
 
   "salary.currency": "Moneda por defecto",
   "salary.currencyDesc": "Se usa en nuevos sueldos.",
@@ -363,7 +363,7 @@ const en: Record<TranslationKey, string> = {
   "plugins.install": "Install plugin…",
   "plugins.openFolder": "Open folder",
   "plugins.installFailed":
-    "Could not install. Make sure the folder has a valid manifest.json.",
+    "Could not install: {error}",
 
   "salary.currency": "Default currency",
   "salary.currencyDesc": "Used in new salaries.",

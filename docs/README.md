@@ -9,4 +9,5 @@ App de escritorio para dar seguimiento a oportunidades laborales (Tauri 2 + Reac
 - [Temas y apariencia](theming.md) — variables CSS `--c-*`, modo oscuro, fondo, acento, temas por plugin.
 - [Internacionalización](i18n.md) — diccionario es/en, hook `useT`, fechas/números por locale.
 - [Plugins](plugins.md) — sistema de plugins externos: lang packs y temas de color.
+- [Claves de traducción](i18n-keys.md) — lista completa de claves para lang packs.
 - [Componentes UI](ui.md) — Drawer base, campos inline, drawers y stores.

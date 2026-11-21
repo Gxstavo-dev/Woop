@@ -1,0 +1,262 @@
+# Claves de traducción (171)
+
+Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
+
+## nav (4)
+
+- `nav.newOffer`
+- `nav.search`
+- `nav.all`
+- `nav.settings`
+
+## common (7)
+
+- `common.cancel`
+- `common.save`
+- `common.loading`
+- `common.back`
+- `common.close`
+- `common.edit`
+- `common.delete`
+
+## status (3)
+
+- `status.pending`
+- `status.hired`
+- `status.rejected`
+
+## statusPlural (4)
+
+- `statusPlural.all`
+- `statusPlural.pending`
+- `statusPlural.hired`
+- `statusPlural.rejected`
+
+## type (3)
+
+- `type.job`
+- `type.freelance`
+- `type.jobOffer`
+
+## period (6)
+
+- `period.hourly`
+- `period.daily`
+- `period.weekly`
+- `period.biweekly`
+- `period.monthly`
+- `period.project`
+
+## periodName (6)
+
+- `periodName.hourly`
+- `periodName.daily`
+- `periodName.weekly`
+- `periodName.biweekly`
+- `periodName.monthly`
+- `periodName.project`
+
+## periodDetail (6)
+
+- `periodDetail.hourly`
+- `periodDetail.daily`
+- `periodDetail.weekly`
+- `periodDetail.biweekly`
+- `periodDetail.monthly`
+- `periodDetail.project`
+
+## recents (3)
+
+- `recents.title`
+- `recents.subtitle`
+- `recents.empty`
+
+## chart (5)
+
+- `chart.title`
+- `chart.prevMonth`
+- `chart.nextMonth`
+- `chart.tooltipDay`
+- `chart.tooltipSeries`
+
+## calendar (9)
+
+- `calendar.dow.sun`
+- `calendar.dow.mon`
+- `calendar.dow.tue`
+- `calendar.dow.wed`
+- `calendar.dow.thu`
+- `calendar.dow.fri`
+- `calendar.dow.sat`
+- `calendar.legendOffer`
+- `calendar.legendEvent`
+
+## search (3)
+
+- `search.placeholder`
+- `search.noResults`
+- `search.empty`
+
+## list (2)
+
+- `list.title`
+- `list.empty`
+
+## detail (6)
+
+- `detail.title`
+- `detail.requirements`
+- `detail.edit`
+- `detail.delete`
+- `detail.confirmDelete`
+- `detail.statusAria`
+
+## create (16)
+
+- `create.newTitle`
+- `create.editTitle`
+- `create.typePrefix`
+- `create.companyPlaceholder`
+- `create.linkLabel`
+- `create.locationLabel`
+- `create.locationPlaceholder`
+- `create.salaryLabel`
+- `create.benefitsLabel`
+- `create.requirementsLabel`
+- `create.addBenefit`
+- `create.addRequirement`
+- `create.removeItem`
+- `create.required`
+- `create.urlInvalid`
+- `create.notNumeric`
+
+## settings (4)
+
+- `settings.title`
+- `settings.loading`
+- `settings.loadError`
+- `settings.navAria`
+
+## section (9)
+
+- `section.general`
+- `section.appearance`
+- `section.plugins`
+- `section.salary`
+- `section.benefits`
+- `section.reminders`
+- `section.data`
+- `section.shortcuts`
+- `section.about`
+
+## general (20)
+
+- `general.userName`
+- `general.userNameDesc`
+- `general.userNamePlaceholder`
+- `general.avatar`
+- `general.avatarDesc`
+- `general.selectImage`
+- `general.picking`
+- `general.remove`
+- `general.language`
+- `general.languageDesc`
+- `general.theme`
+- `general.themeDesc`
+- `general.firstDay`
+- `general.firstDayDesc`
+- `general.sunday`
+- `general.monday`
+- `general.dateFormat`
+- `general.dateFormatDesc`
+- `general.dateFormatLong`
+- `general.dateFormatShort`
+
+## theme (3)
+
+- `theme.system`
+- `theme.light`
+- `theme.dark`
+
+## appearance (7)
+
+- `appearance.accent`
+- `appearance.accentDesc`
+- `appearance.accentDefault`
+- `appearance.accentCustom`
+- `appearance.colorTheme`
+- `appearance.colorThemeDesc`
+- `appearance.themeDefault`
+
+## plugin (2)
+
+- `plugin.type.lang`
+- `plugin.type.theme`
+
+## plugins (9)
+
+- `plugins.desc`
+- `plugins.empty`
+- `plugins.enable`
+- `plugins.disable`
+- `plugins.delete`
+- `plugins.confirmDelete`
+- `plugins.install`
+- `plugins.openFolder`
+- `plugins.installFailed`
+
+## salary (4)
+
+- `salary.currency`
+- `salary.currencyDesc`
+- `salary.period`
+- `salary.periodDesc`
+
+## benefits (4)
+
+- `benefits.desc`
+- `benefits.addPlaceholder`
+- `benefits.inUse`
+- `benefits.confirmDelete`
+
+## reminders (4)
+
+- `reminders.remind`
+- `reminders.remindDesc`
+- `reminders.showTime`
+- `reminders.showTimeDesc`
+
+## reminder (2)
+
+- `reminder.off`
+- `reminder.minutes`
+
+## data (13)
+
+- `data.export`
+- `data.exportDesc`
+- `data.import`
+- `data.importDesc`
+- `data.chooseFile`
+- `data.importBadFormat`
+- `data.importBadRead`
+- `data.importSummary`
+- `data.importConfirm`
+- `data.dangerZone`
+- `data.dangerDesc`
+- `data.dangerWord`
+- `data.dangerButton`
+
+## shortcuts (3)
+
+- `shortcuts.search`
+- `shortcuts.newOffer`
+- `shortcuts.settings`
+
+## about (4)
+
+- `about.version`
+- `about.repo`
+- `about.database`
+- `about.showInFolder`
+

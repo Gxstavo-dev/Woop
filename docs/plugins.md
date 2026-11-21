@@ -53,7 +53,7 @@ Todo plugin necesita `manifest.json`:
 }
 ```
 
-- Las claves son las mismas de `src/i18n/translations.ts` (`seccion.clave`).
+- Las claves son las mismas de `src/i18n/translations.ts` (`seccion.clave`) — la lista completa está en [i18n-keys.md](i18n-keys.md).
 - **Parcial permitido**: las claves ausentes caen al idioma base (es/en) — un pack al 30% ya funciona.
 - Resolución de locale: match exacto (`fr-FR`) → prefijo (`fr`) → base.
 - El idioma aparece automáticamente en **Opciones → General → Idioma** con el `name` del manifest.

@@ -37,8 +37,8 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"` o `"theme"` |
-| `file` | sí | archivo de datos JSON dentro de la carpeta |
+| `type` | sí | `"lang"`, `"theme"`, `"css"` o `"snippets"` |
+| `file` | sí | archivo de datos dentro de la carpeta |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
 ## Tipo `lang` — paquete de idioma
@@ -82,12 +82,46 @@ Todo plugin necesita `manifest.json`:
 - Pueden sobrescribirse cualquier variable `--c-*` (colores de paleta, `--c-app`…), no solo azules.
 - Prioridad: **acento personalizado** (inline style) > **tema de plugin** > **tema base**.
 
+## Tipo `css` — CSS personalizado
+
+`file` apunta a un archivo con **CSS libre**:
+
+```css
+.rounded-xl { border-radius: 20px; }
+button { transition: all 0.15s ease; }
+```
+
+- Se concatena el CSS de todos los plugins `css` habilitados y se inyecta en `<style id="woop-plugin-css">`.
+- Se coloca **al final del `<head>`**, después del tema de plugin → gana empates de especificidad. Es la vía para personalizar lo que las variables no cubren (bordes, animaciones, sombras, layout).
+- Sigue siendo solo CSS: no puede ejecutar JS ni acceder a datos.
+- Útil junto a `theme`: el theme cambia colores por variables, el css ajusta detalles finos.
+
+## Tipo `snippets` — plantillas de texto
+
+`file` apunta a un JSON con sugerencias para el formulario de nueva oferta:
+
+```json
+{
+  "requirements": ["3+ años con React", "Inglés intermedio"],
+  "benefits": ["Home office", "Horario flexible"]
+}
+```
+
+- `requirements` y `benefits` son arreglos de strings (ambos opcionales).
+- Las sugerencias aparecen como **autocompletado** (datalist) en los campos de beneficios y requisitos de CreateOfferDrawer, filtradas por lo que el usuario escribe y sin repetir las ya agregadas.
+- Varios plugins snippets se **fusionan** (deduplicados por texto, case-insensitive).
+- Caso de uso: packs por industria/rol (tech, diseño, datos) o por empresa.
+
 ## Ejemplos incluidos
 
 | Plugin | Tipo | Qué hace |
 |---|---|---|
 | `examples/plugins/woop-lang-fr` | lang | Francés parcial (~40 claves visibles) |
+| `examples/plugins/woop-lang-de` | lang | Alemán completo (171 claves) |
 | `examples/plugins/woop-theme-ocean` | theme | Acentos azul océano + fondo azulado, con variante dark |
+| `examples/plugins/woop-theme-sunset` | theme | Paleta cálida completa (crema/café + terracota) |
+| `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
+| `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
 
 ## Gestión desde la app
 

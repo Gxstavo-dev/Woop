@@ -7,14 +7,18 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // <appData>/plugins/ con un manifest.json y archivos de datos.
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
-//                     "type": "lang" | "theme", "locale"?: "fr",
-//                     "file": "<archivo de datos>.json" }
+//                     "type": "lang" | "theme" | "css" | "snippets",
+//                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
 //               opcionales, las faltantes caen al idioma base (es/en).
 // type "theme": el archivo es { "vars": { "--c-blue-600": "#..." },
 //                 "dark": { "--c-blue-600": "#..." } } — overrides de las
 //               variables CSS del tema; "dark" solo aplica en modo oscuro.
+// type "css":      CSS libre inyectado en un <style> (se aplica después
+//                  de los themes, gana en empates de especificidad).
+// type "snippets": { "requirements": ["..."], "benefits": ["..."] } —
+//                  sugerencias para el formulario de nueva oferta.
 
 interface PluginBase {
   id: string;
@@ -36,7 +40,22 @@ export type ThemePluginEntry = PluginBase & {
   dark: Record<string, string>;
 };
 
-export type PluginEntry = LangPluginEntry | ThemePluginEntry;
+export type CssPluginEntry = PluginBase & {
+  kind: "css";
+  css: string;
+};
+
+export type SnippetsPluginEntry = PluginBase & {
+  kind: "snippets";
+  requirements: string[];
+  benefits: string[];
+};
+
+export type PluginEntry =
+  | LangPluginEntry
+  | ThemePluginEntry
+  | CssPluginEntry
+  | SnippetsPluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -63,6 +82,11 @@ function toStringMap(value: unknown): Record<string, string> {
     if (typeof v === "string") out[k] = v;
   }
   return out;
+}
+
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is string => typeof v === "string");
 }
 
 async function readJson(path: string): Promise<unknown> {
@@ -136,6 +160,29 @@ export const usePlugins = create<PluginState>((set) => ({
               vars: toStringMap(data?.vars),
               dark: toStringMap(data?.dark),
             });
+          } else if (manifest.type === "css") {
+            plugins.push({
+              kind: "css",
+              id,
+              name,
+              version,
+              folder,
+              css: await readTextFile(await join(base, manifest.file)),
+            });
+          } else if (manifest.type === "snippets") {
+            const data = (await readJson(await join(base, manifest.file))) as {
+              requirements?: unknown;
+              benefits?: unknown;
+            } | null;
+            plugins.push({
+              kind: "snippets",
+              id,
+              name,
+              version,
+              folder,
+              requirements: toStringArray(data?.requirements),
+              benefits: toStringArray(data?.benefits),
+            });
           }
         } catch {
           // plugin inválido o ilegible: se omite
@@ -191,6 +238,48 @@ export function langPluginList(
   return entries
     .filter((e): e is LangPluginEntry => e.kind === "lang" && !disabled.has(e.id))
     .map((e) => ({ id: e.id, name: e.name, locale: e.locale }));
+}
+
+/** CSS concatenado de los plugins css habilitados. */
+export function effectiveCss(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): string {
+  const disabled = parseDisabled(disabledCsv);
+  return entries
+    .filter((e): e is CssPluginEntry => e.kind === "css" && !disabled.has(e.id))
+    .map((e) => e.css)
+    .join("\n");
+}
+
+/** Sugerencias de requisitos/beneficios mergeadas de plugins habilitados. */
+export function snippetSuggestions(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): { requirements: string[]; benefits: string[] } {
+  const disabled = parseDisabled(disabledCsv);
+  const requirements: string[] = [];
+  const benefits: string[] = [];
+  const seenReq = new Set<string>();
+  const seenBen = new Set<string>();
+  for (const e of entries) {
+    if (e.kind !== "snippets" || disabled.has(e.id)) continue;
+    for (const r of e.requirements) {
+      const k = r.toLowerCase();
+      if (!seenReq.has(k)) {
+        seenReq.add(k);
+        requirements.push(r);
+      }
+    }
+    for (const b of e.benefits) {
+      const k = b.toLowerCase();
+      if (!seenBen.has(k)) {
+        seenBen.add(k);
+        benefits.push(b);
+      }
+    }
+  }
+  return { requirements, benefits };
 }
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */

@@ -13,6 +13,7 @@ import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useSettingsStore } from "../../store/useSettings";
 import { useT } from "../../i18n/useT";
+import { snippetSuggestions, usePlugins } from "../../plugins";
 import {
   getOpportunityById,
   listBenefits,
@@ -83,6 +84,8 @@ export default function CreateOfferDrawer() {
   const editingId = selectedOpportunityId;
   const { create, update } = useOpportunitiesStore();
   const settings = useSettingsStore((s) => s.settings);
+  const pluginEntries = usePlugins((s) => s.entries);
+  const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
 
   const [form, setForm] = useState<FormState>(EMPTY);
   const [benefitInput, setBenefitInput] = useState("");
@@ -130,15 +133,37 @@ export default function CreateOfferDrawer() {
     setReqInput("");
   };
 
+  const snippets = useMemo(
+    () => snippetSuggestions(pluginEntries, disabledPlugins),
+    [pluginEntries, disabledPlugins],
+  );
+
+  const benefitQuery = benefitInput.trim().toLowerCase();
+  const selectedBenefits = useMemo(
+    () => new Set(form.benefits.map((b) => b.toLowerCase())),
+    [form.benefits],
+  );
+
   const filteredCatalog = useMemo(() => {
-    const q = benefitInput.trim().toLowerCase();
-    const selected = new Set(form.benefits.map((b) => b.toLowerCase()));
     return catalog.filter(
       (b) =>
-        !selected.has(b.name.toLowerCase()) &&
-        (!q || b.name.toLowerCase().includes(q)),
+        !selectedBenefits.has(b.name.toLowerCase()) &&
+        (!benefitQuery || b.name.toLowerCase().includes(benefitQuery)),
     );
-  }, [catalog, benefitInput, form.benefits]);
+  }, [catalog, benefitQuery, selectedBenefits]);
+
+  const snippetBenefitOptions = snippets.benefits.filter(
+    (name) =>
+      !selectedBenefits.has(name.toLowerCase()) &&
+      (!benefitQuery || name.toLowerCase().includes(benefitQuery)),
+  );
+
+  const reqQuery = reqInput.trim().toLowerCase();
+  const snippetReqOptions = snippets.requirements.filter(
+    (text) =>
+      !form.requirements.some((r) => r.toLowerCase() === text.toLowerCase()) &&
+      (!reqQuery || text.toLowerCase().includes(reqQuery)),
+  );
 
   const validate = (): boolean => {
     const e: Record<string, string> = {};
@@ -319,6 +344,9 @@ export default function CreateOfferDrawer() {
               {filteredCatalog.map((b) => (
                 <option key={b.id} value={b.name} />
               ))}
+              {snippetBenefitOptions.map((name) => (
+                <option key={name} value={name} />
+              ))}
             </datalist>
           </div>
         </div>
@@ -373,8 +401,14 @@ export default function CreateOfferDrawer() {
                   }
                 }}
                 placeholder={t("create.addRequirement")}
+                list="req-snippets"
                 className="w-full border-b border-transparent pb-0.5 text-[13px] outline-none placeholder:text-neutral-400 focus:border-neutral-300"
               />
+              <datalist id="req-snippets">
+                {snippetReqOptions.map((text) => (
+                  <option key={text} value={text} />
+                ))}
+              </datalist>
             </li>
           </ol>
         </div>

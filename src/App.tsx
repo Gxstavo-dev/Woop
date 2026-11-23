@@ -12,6 +12,7 @@ import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
 import { accentScale } from "./utils/color";
 import {
+  effectiveCss,
   themeMap,
   usePlugins,
   type ThemePlugin,
@@ -19,6 +20,7 @@ import {
 
 const ACCENT_KEYS = ["50", "100", "200", "600", "700", "800", "900"] as const;
 const THEME_STYLE_ID = "woop-plugin-theme";
+const CSS_STYLE_ID = "woop-plugin-css";
 
 function decls(vars: Record<string, string>): string {
   return Object.entries(vars)
@@ -51,6 +53,10 @@ export default function App() {
   const pluginEntries = usePlugins((s) => s.entries);
   const themes = useMemo(
     () => themeMap(pluginEntries, disabledPlugins),
+    [pluginEntries, disabledPlugins],
+  );
+  const pluginCss = useMemo(
+    () => effectiveCss(pluginEntries, disabledPlugins),
     [pluginEntries, disabledPlugins],
   );
 
@@ -92,6 +98,21 @@ export default function App() {
       if (!colorTheme) document.getElementById(THEME_STYLE_ID)?.remove();
     };
   }, [colorTheme, themes]);
+
+  useEffect(() => {
+    let el = document.getElementById(CSS_STYLE_ID) as HTMLStyleElement | null;
+    if (!pluginCss.trim()) {
+      el?.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("style");
+      el.id = CSS_STYLE_ID;
+    }
+    el.textContent = pluginCss;
+    // siempre al final del <head>: gana empates de especificidad
+    document.head.appendChild(el);
+  }, [pluginCss]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

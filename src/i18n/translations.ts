@@ -146,8 +146,10 @@ const es = {
 
   "plugin.type.lang": "Idioma",
   "plugin.type.theme": "Tema",
+  "plugin.type.css": "CSS",
+  "plugin.type.snippets": "Plantillas",
   "plugins.desc":
-    "Plugins de idioma y tema. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
+    "Plugins de idioma, tema, CSS y plantillas. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
   "plugins.empty": "No hay plugins instalados.",
   "plugins.enable": "Activar {name}",
   "plugins.disable": "Desactivar {name}",
@@ -352,8 +354,10 @@ const en: Record<TranslationKey, string> = {
 
   "plugin.type.lang": "Language",
   "plugin.type.theme": "Theme",
+  "plugin.type.css": "CSS",
+  "plugin.type.snippets": "Snippets",
   "plugins.desc":
-    "Language and theme plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
+    "Language, theme, CSS and snippet plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
   "plugins.empty": "No plugins installed.",
   "plugins.enable": "Enable {name}",
   "plugins.disable": "Disable {name}",

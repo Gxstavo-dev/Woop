@@ -346,6 +346,8 @@ const ACCENT_PRESETS = [
 function AppearanceSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
   const pluginEntries = usePlugins((s) => s.entries);
+  const [cssDraft, setCssDraft] = useState(settings.customCss);
+  useEffect(() => setCssDraft(settings.customCss), [settings.customCss]);
   const themePlugins = useMemo(
     () =>
       Object.values(themeMap(pluginEntries, settings.disabledPlugins)).map(
@@ -401,6 +403,38 @@ function AppearanceSection({ settings, saved, flash, update }: Ctx) {
               aria-label={t("appearance.accentCustom")}
             />
           </label>
+        </div>
+      </Row>
+      <Row
+        label={t("appearance.customCss")}
+        description={t("appearance.customCssDesc")}
+      >
+        <div className="flex w-full flex-col gap-2">
+          <textarea
+            value={cssDraft}
+            onChange={(e) => setCssDraft(e.target.value)}
+            onBlur={() => {
+              if (cssDraft !== settings.customCss) {
+                flash(() => update("customCss", cssDraft));
+              }
+            }}
+            placeholder={t("appearance.customCssPlaceholder")}
+            spellCheck={false}
+            className="h-28 w-full resize-y rounded-lg border border-neutral-200 bg-white p-2.5 font-mono text-[12px] leading-relaxed text-neutral-800 outline-none focus:border-neutral-300"
+          />
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={!settings.customCss}
+              onClick={() => {
+                setCssDraft("");
+                flash(() => update("customCss", ""));
+              }}
+              className="h-8 cursor-pointer rounded-lg px-3 text-[13px] text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              {t("appearance.customCssReset")}
+            </button>
+          </div>
         </div>
       </Row>
       <SavedIndicator show={saved} />

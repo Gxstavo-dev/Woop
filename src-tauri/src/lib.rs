@@ -126,6 +126,12 @@ pub fn run() {
                             sql: include_str!("../migrations/006_plugins.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 7,
+                            description: "custom css setting",
+                            sql: include_str!("../migrations/007_custom_css.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

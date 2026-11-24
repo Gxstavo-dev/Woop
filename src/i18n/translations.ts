@@ -11,6 +11,7 @@ const es = {
   "common.close": "Cerrar",
   "common.edit": "Editar",
   "common.delete": "Eliminar",
+  "common.reset": "Restablecer",
 
   "status.pending": "Pendiente",
   "status.hired": "Contratado",
@@ -143,6 +144,10 @@ const es = {
   "appearance.colorTheme": "Tema de color",
   "appearance.colorThemeDesc": "Temas instalados desde plugins.",
   "appearance.themeDefault": "Predeterminado",
+  "appearance.customCss": "CSS personalizado",
+  "appearance.customCssDesc": "Se aplica al final; tiene prioridad sobre el CSS de los plugins.",
+  "appearance.customCssPlaceholder": ".mi-clase { color: red; }",
+  "appearance.customCssReset": "Borrar CSS",
 
   "plugin.type.lang": "Idioma",
   "plugin.type.theme": "Tema",
@@ -220,6 +225,7 @@ const en: Record<TranslationKey, string> = {
   "common.close": "Close",
   "common.edit": "Edit",
   "common.delete": "Delete",
+  "common.reset": "Reset",
 
   "status.pending": "Pending",
   "status.hired": "Hired",
@@ -352,6 +358,10 @@ const en: Record<TranslationKey, string> = {
   "appearance.colorTheme": "Color theme",
   "appearance.colorThemeDesc": "Themes installed from plugins.",
   "appearance.themeDefault": "Default",
+  "appearance.customCss": "Custom CSS",
+  "appearance.customCssDesc": "Applied last; takes precedence over plugin CSS.",
+  "appearance.customCssPlaceholder": ".my-class { color: red; }",
+  "appearance.customCssReset": "Clear CSS",
 
   "plugin.type.lang": "Language",
   "plugin.type.theme": "Theme",

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
 import InlineField from "../fields/InlineField";
+import SuggestInput from "../fields/SuggestInput";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useSettingsStore } from "../../store/useSettings";
@@ -157,6 +158,14 @@ export default function CreateOfferDrawer() {
       !selectedBenefits.has(name.toLowerCase()) &&
       (!benefitQuery || name.toLowerCase().includes(benefitQuery)),
   );
+
+  const benefitOptions = useMemo(() => {
+    const names = [
+      ...filteredCatalog.map((b) => b.name),
+      ...snippetBenefitOptions,
+    ];
+    return [...new Set(names)];
+  }, [filteredCatalog, snippetBenefitOptions]);
 
   const reqQuery = reqInput.trim().toLowerCase();
   const snippetReqOptions = snippets.requirements.filter(
@@ -309,8 +318,9 @@ export default function CreateOfferDrawer() {
             {form.benefits.map((b) => (
               <span
                 key={b}
-                className="flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[12px] text-blue-600"
+                className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 py-1 pl-2.5 pr-1.5 text-[12px] text-blue-700"
               >
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                 {b}
                 <button
                   type="button"
@@ -321,33 +331,21 @@ export default function CreateOfferDrawer() {
                     }))
                   }
                   aria-label={t("create.removeItem", { name: b })}
-                  className="cursor-pointer hover:text-blue-800"
+                  className="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-blue-400 transition-colors hover:bg-blue-100 hover:text-blue-700"
                 >
-                  <X size={11} />
+                  <X size={10} />
                 </button>
               </span>
             ))}
-            <input
+            <SuggestInput
               value={benefitInput}
-              onChange={(e) => setBenefitInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  addBenefit(benefitInput);
-                }
-              }}
-              list="benefits-catalog"
+              onChange={setBenefitInput}
+              options={benefitOptions}
+              onPick={addBenefit}
+              onSubmit={() => addBenefit(benefitInput)}
               placeholder={t("create.addBenefit")}
-              className="w-24 bg-transparent text-[13px] outline-none placeholder:text-neutral-400"
+              inputClassName="w-24 bg-transparent text-[13px] outline-none placeholder:text-neutral-400"
             />
-            <datalist id="benefits-catalog">
-              {filteredCatalog.map((b) => (
-                <option key={b.id} value={b.name} />
-              ))}
-              {snippetBenefitOptions.map((name) => (
-                <option key={name} value={name} />
-              ))}
-            </datalist>
           </div>
         </div>
 
@@ -391,24 +389,16 @@ export default function CreateOfferDrawer() {
               <span className="w-4 text-right text-[13px] text-neutral-400">
                 {form.requirements.length + 1}.
               </span>
-              <input
+              <SuggestInput
                 value={reqInput}
-                onChange={(e) => setReqInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addRequirement(reqInput);
-                  }
-                }}
+                onChange={setReqInput}
+                options={snippetReqOptions}
+                onPick={addRequirement}
+                onSubmit={() => addRequirement(reqInput)}
                 placeholder={t("create.addRequirement")}
-                list="req-snippets"
-                className="w-full border-b border-transparent pb-0.5 text-[13px] outline-none placeholder:text-neutral-400 focus:border-neutral-300"
+                className="w-full"
+                inputClassName="w-full border-b border-transparent pb-0.5 text-[13px] outline-none placeholder:text-neutral-400 focus:border-neutral-300"
               />
-              <datalist id="req-snippets">
-                {snippetReqOptions.map((text) => (
-                  <option key={text} value={text} />
-                ))}
-              </datalist>
             </li>
           </ol>
         </div>

@@ -37,7 +37,7 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"` o `"snippets"` |
+| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"` o `"shortcut"` |
 | `file` | sí | archivo de datos dentro de la carpeta |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
@@ -112,6 +112,28 @@ button { transition: all 0.15s ease; }
 - Varios plugins snippets se **fusionan** (deduplicados por texto, case-insensitive).
 - Caso de uso: packs por industria/rol (tech, diseño, datos) o por empresa.
 
+## Tipo `shortcut` — atajos de teclado
+
+`file` apunta a un JSON que **remapea los atajos globales**:
+
+```json
+{
+  "search": "mod+k",
+  "create": "mod+n",
+  "settings": "mod+,"
+}
+```
+
+- Acciones válidas: `search`, `create`, `settings` (los drawers globales).
+- Formato del combo: `mod+alt+shift+<tecla>`, separadores `+`, en cualquier orden y capitalización (`"Mod+Shift+K"` vale).
+  - `mod` = Ctrl (Win/Linux) o Cmd (macOS); también acepta `ctrl`, `cmd`, `meta`, `control`.
+  - `alt`/`option`, `shift`.
+  - Teclas: letras, dígitos, `,` `.` `enter`(`return`) `escape`(`esc`) `space` `tab` `backspace` `delete`(`del`) `insert`(`ins`) `pageup`(`pgup`) `pagedown`(`pgdn`) `home` `end` `arrowup/down/left/right`, `f1`–`f12`.
+- `""` (o combo inválido) **desactiva** el atajo de esa acción.
+- Los plugins se fusionan en orden; el último que defina una acción gana.
+- El match es **exacto** en modificadores: `mod+k` no dispara con `mod+shift+k`.
+- Caso de uso: packs de atajos por layout de teclado (Dvorak, Colemak) o preferencias personales.
+
 ## Ejemplos incluidos
 
 | Plugin | Tipo | Qué hace |
@@ -122,6 +144,7 @@ button { transition: all 0.15s ease; }
 | `examples/plugins/woop-theme-sunset` | theme | Paleta cálida completa (crema/café + terracota) |
 | `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
 | `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
+| `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |
 
 ## Gestión desde la app
 

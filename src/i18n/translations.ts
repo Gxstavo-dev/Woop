@@ -148,8 +148,9 @@ const es = {
   "plugin.type.theme": "Tema",
   "plugin.type.css": "CSS",
   "plugin.type.snippets": "Plantillas",
+  "plugin.type.shortcut": "Atajos",
   "plugins.desc":
-    "Plugins de idioma, tema, CSS y plantillas. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
+    "Plugins de idioma, tema, CSS, plantillas y atajos. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
   "plugins.empty": "No hay plugins instalados.",
   "plugins.enable": "Activar {name}",
   "plugins.disable": "Desactivar {name}",
@@ -356,8 +357,9 @@ const en: Record<TranslationKey, string> = {
   "plugin.type.theme": "Theme",
   "plugin.type.css": "CSS",
   "plugin.type.snippets": "Snippets",
+  "plugin.type.shortcut": "Shortcuts",
   "plugins.desc":
-    "Language, theme, CSS and snippet plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
+    "Language, theme, CSS, snippet and shortcut plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
   "plugins.empty": "No plugins installed.",
   "plugins.enable": "Enable {name}",
   "plugins.disable": "Disable {name}",

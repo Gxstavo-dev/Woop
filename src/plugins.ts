@@ -7,7 +7,7 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // <appData>/plugins/ con un manifest.json y archivos de datos.
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
-//                     "type": "lang" | "theme" | "css" | "snippets",
+//                     "type": "lang" | "theme" | "css" | "snippets" | "shortcut",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
@@ -19,6 +19,9 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //                  de los themes, gana en empates de especificidad).
 // type "snippets": { "requirements": ["..."], "benefits": ["..."] } —
 //                  sugerencias para el formulario de nueva oferta.
+// type "shortcut": { "search": "mod+k", "create": "mod+n",
+//                    "settings": "mod+," } — remapea los atajos globales;
+//                  "" desactiva la acción. "mod" = ctrl o cmd según SO.
 
 interface PluginBase {
   id: string;
@@ -51,11 +54,18 @@ export type SnippetsPluginEntry = PluginBase & {
   benefits: string[];
 };
 
+export type ShortcutPluginEntry = PluginBase & {
+  kind: "shortcut";
+  /** acción → combo, ej. { "search": "mod+k" } */
+  shortcuts: Record<string, string>;
+};
+
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
   | CssPluginEntry
-  | SnippetsPluginEntry;
+  | SnippetsPluginEntry
+  | ShortcutPluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -183,6 +193,17 @@ export const usePlugins = create<PluginState>((set) => ({
               requirements: toStringArray(data?.requirements),
               benefits: toStringArray(data?.benefits),
             });
+          } else if (manifest.type === "shortcut") {
+            plugins.push({
+              kind: "shortcut",
+              id,
+              name,
+              version,
+              folder,
+              shortcuts: toStringMap(
+                await readJson(await join(base, manifest.file)),
+              ),
+            });
           }
         } catch {
           // plugin inválido o ilegible: se omite
@@ -280,6 +301,20 @@ export function snippetSuggestions(
     }
   }
   return { requirements, benefits };
+}
+
+/** acción → combo de atajo, mergeado de plugins shortcut habilitados. */
+export function shortcutBindings(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): Record<string, string> {
+  const disabled = parseDisabled(disabledCsv);
+  const out: Record<string, string> = {};
+  for (const e of entries) {
+    if (e.kind !== "shortcut" || disabled.has(e.id)) continue;
+    Object.assign(out, e.shortcuts);
+  }
+  return out;
 }
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */

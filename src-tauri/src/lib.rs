@@ -32,9 +32,10 @@ fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, Stri
         .map_err(|e| format!("manifest.json inválido: {e}"))?;
 
     let ty = manifest.get("type").and_then(|v| v.as_str()).unwrap_or("");
-    if !matches!(ty, "lang" | "theme" | "css" | "snippets") {
+    if !matches!(ty, "lang" | "theme" | "css" | "snippets" | "shortcut") {
         return Err(
-            "type debe ser \"lang\", \"theme\", \"css\" o \"snippets\"".into(),
+            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\" o \"shortcut\""
+                .into(),
         );
     }
     if manifest.get("file").and_then(|v| v.as_str()).is_none() {

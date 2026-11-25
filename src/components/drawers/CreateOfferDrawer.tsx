@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
 import InlineField from "../fields/InlineField";
+import StyledSelect from "../fields/StyledSelect";
 import SuggestInput from "../fields/SuggestInput";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
@@ -264,18 +265,15 @@ export default function CreateOfferDrawer() {
             </span>
           </button>
           {templates.length > 0 && (
-            <select
+            <StyledSelect
               value={templateId}
-              onChange={(e) => applyTemplate(e.target.value)}
-              className="h-8 cursor-pointer rounded-lg border border-neutral-200 bg-white px-2 text-[13px] text-neutral-600 outline-none focus:border-neutral-300"
-            >
-              <option value="">{t("create.templatePlaceholder")}</option>
-              {templates.map((tp) => (
-                <option key={tp.name} value={tp.name}>
-                  {tp.name}
-                </option>
-              ))}
-            </select>
+              onChange={applyTemplate}
+              options={[
+                { value: "", label: t("create.templatePlaceholder") },
+                ...templates.map((tp) => ({ value: tp.name, label: tp.name })),
+              ]}
+              className="w-44"
+            />
           )}
         </div>
 
@@ -334,19 +332,12 @@ export default function CreateOfferDrawer() {
             type="number"
             className="w-28"
           />
-          <select
+          <StyledSelect
             value={form.salary_period}
-            onChange={(e) =>
-              set("salary_period", e.target.value as SalaryPeriod)
-            }
-            className="h-8 cursor-pointer rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-300"
-          >
-            {PERIODS.map((p) => (
-              <option key={p} value={p}>
-                {t(`period.${p}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => set("salary_period", v as SalaryPeriod)}
+            options={PERIODS.map((p) => ({ value: p, label: t(`period.${p}`) }))}
+            className="w-32 shrink-0"
+          />
           {errors.salary_amount && (
             <p className="text-xs text-red-500">{errors.salary_amount}</p>
           )}

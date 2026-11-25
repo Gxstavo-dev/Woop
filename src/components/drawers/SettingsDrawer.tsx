@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
 import InlineField from "../fields/InlineField";
+import StyledSelect from "../fields/StyledSelect";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useSettingsStore } from "../../store/useSettings";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
@@ -140,17 +141,12 @@ function Select({
   options: { value: string; label: string }[];
 }) {
   return (
-    <select
+    <StyledSelect
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="h-8 w-full max-w-56 cursor-pointer rounded-lg border border-neutral-200 bg-white px-2 text-[13px] text-neutral-900 outline-none focus:border-neutral-300"
-    >
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      onChange={onChange}
+      options={options}
+      className="w-full max-w-56"
+    />
   );
 }
 

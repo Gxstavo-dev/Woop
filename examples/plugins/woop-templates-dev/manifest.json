@@ -1,0 +1,7 @@
+{
+  "id": "woop-templates-dev",
+  "name": "Dev Templates",
+  "version": "1.0.0",
+  "type": "template",
+  "file": "templates.json"
+}

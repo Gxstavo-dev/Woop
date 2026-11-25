@@ -37,7 +37,7 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"` o `"shortcut"` |
+| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"` o `"template"` |
 | `file` | sí | archivo de datos dentro de la carpeta |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
@@ -134,6 +134,44 @@ button { transition: all 0.15s ease; }
 - El match es **exacto** en modificadores: `mod+k` no dispara con `mod+shift+k`.
 - Caso de uso: packs de atajos por layout de teclado (Dvorak, Colemak) o preferencias personales.
 
+## Tipo `font` — tipografía
+
+`file` apunta a un JSON con familias del **sistema** (no empaqueta fuentes):
+
+```json
+{ "sans": "Inter", "mono": "JetBrains Mono" }
+```
+
+- `sans` → `font-family` del `body` (se propaga a toda la UI); `mono` → variable `--font-mono` de Tailwind.
+- Se agregan fallbacks automáticos (`system-ui`, `sans-serif` / `ui-monospace`, `monospace`), así que si la fuente no está instalada cae al sistema sin romperse.
+- Se **aplican automáticamente** al habilitar el plugin (no hay selector en Ajustes). Si hay varios plugins font, gana el último por propiedad.
+- Para fuentes que no están en el sistema, combina con un plugin `css` que declare `@font-face`.
+
+## Tipo `template` — plantillas de oferta
+
+`file` apunta a un JSON con plantillas que **rellenan el formulario** de Nueva oferta:
+
+```json
+{
+  "templates": [
+    {
+      "name": "Frontend React",
+      "type": "job",
+      "location": "Remoto",
+      "salary_period": "monthly",
+      "salary_amount": "25000",
+      "benefits": ["Home office"],
+      "requirements": ["3+ años con React"]
+    }
+  ]
+}
+```
+
+- `name` es obligatorio; el resto son opcionales: `type` (`job`/`freelance`), `company_name`, `source_url`, `location`, `salary_amount` (string/number), `salary_period`, `benefits[]`, `requirements[]`.
+- En **Nueva oferta** aparece un selector "Plantilla…" junto al tipo; al elegir una se rellenan los campos (los que la plantilla no define conservan su valor).
+- Los plugins se fusionan; nombres duplicados (case-insensitive) se descartan.
+- Caso de uso: packs por rol/industria o plantillas personales reutilizables.
+
 ## Ejemplos incluidos
 
 | Plugin | Tipo | Qué hace |
@@ -145,6 +183,8 @@ button { transition: all 0.15s ease; }
 | `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
 | `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
 | `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |
+| `examples/plugins/woop-font-plex` | font | IBM Plex Sans + Mono (si están instaladas) |
+| `examples/plugins/woop-templates-dev` | template | 3 plantillas de oferta dev |
 
 ## Gestión desde la app
 

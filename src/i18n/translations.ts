@@ -97,6 +97,7 @@ const es = {
   "create.required": "Requerido",
   "create.urlInvalid": "URL inválida",
   "create.notNumeric": "Debe ser numérico",
+  "create.templatePlaceholder": "Plantilla…",
 
   "settings.title": "Opciones",
   "settings.loading": "Cargando…",
@@ -152,8 +153,10 @@ const es = {
   "plugin.type.lang": "Idioma",
   "plugin.type.theme": "Tema",
   "plugin.type.css": "CSS",
-  "plugin.type.snippets": "Plantillas",
+  "plugin.type.snippets": "Sugerencias",
   "plugin.type.shortcut": "Atajos",
+  "plugin.type.font": "Fuente",
+  "plugin.type.template": "Plantillas",
   "plugins.desc":
     "Plugins de idioma, tema, CSS, plantillas y atajos. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
   "plugins.empty": "No hay plugins instalados.",
@@ -311,6 +314,7 @@ const en: Record<TranslationKey, string> = {
   "create.required": "Required",
   "create.urlInvalid": "Invalid URL",
   "create.notNumeric": "Must be numeric",
+  "create.templatePlaceholder": "Template…",
 
   "settings.title": "Settings",
   "settings.loading": "Loading…",
@@ -368,6 +372,8 @@ const en: Record<TranslationKey, string> = {
   "plugin.type.css": "CSS",
   "plugin.type.snippets": "Snippets",
   "plugin.type.shortcut": "Shortcuts",
+  "plugin.type.font": "Font",
+  "plugin.type.template": "Templates",
   "plugins.desc":
     "Language, theme, CSS, snippet and shortcut plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
   "plugins.empty": "No plugins installed.",

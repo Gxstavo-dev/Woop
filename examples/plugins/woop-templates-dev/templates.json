@@ -1,0 +1,35 @@
+{
+  "templates": [
+    {
+      "name": "Frontend React",
+      "type": "job",
+      "location": "Remoto",
+      "salary_period": "monthly",
+      "benefits": ["Home office", "Equipo de cómputo"],
+      "requirements": [
+        "3+ años con React y TypeScript",
+        "Experiencia con testing",
+        "Inglés intermedio"
+      ]
+    },
+    {
+      "name": "Backend Node",
+      "type": "job",
+      "location": "Remoto",
+      "salary_period": "monthly",
+      "benefits": ["Home office", "Horario flexible"],
+      "requirements": [
+        "3+ años con Node.js",
+        "Experiencia con PostgreSQL",
+        "Conocimiento de Docker"
+      ]
+    },
+    {
+      "name": "Freelance Diseño",
+      "type": "freelance",
+      "salary_period": "project",
+      "benefits": ["Pago por proyecto"],
+      "requirements": ["Portafolio con casos reales"]
+    }
+  ]
+}

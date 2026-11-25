@@ -13,6 +13,7 @@ import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
 import { accentScale } from "./utils/color";
 import {
   effectiveCss,
+  fontCss,
   themeMap,
   usePlugins,
   type ThemePlugin,
@@ -60,6 +61,10 @@ export default function App() {
     () => effectiveCss(pluginEntries, disabledPlugins),
     [pluginEntries, disabledPlugins],
   );
+  const pluginFontCss = useMemo(
+    () => fontCss(pluginEntries, disabledPlugins),
+    [pluginEntries, disabledPlugins],
+  );
 
   useGlobalShortcuts();
 
@@ -101,9 +106,9 @@ export default function App() {
   }, [colorTheme, themes]);
 
   useEffect(() => {
-    // CSS de plugins primero, CSS personalizado del usuario al final:
+    // CSS de plugins, fuentes y CSS personalizado del usuario al final:
     // gana empates de especificidad contra ambos.
-    const css = `${pluginCss}\n${customCss ?? ""}`;
+    const css = `${pluginCss}\n${pluginFontCss}\n${customCss ?? ""}`;
     let el = document.getElementById(CSS_STYLE_ID) as HTMLStyleElement | null;
     if (!css.trim()) {
       el?.remove();
@@ -115,7 +120,7 @@ export default function App() {
     }
     el.textContent = css;
     document.head.appendChild(el);
-  }, [pluginCss, customCss]);
+  }, [pluginCss, pluginFontCss, customCss]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

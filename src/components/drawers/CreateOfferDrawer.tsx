@@ -14,7 +14,11 @@ import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useSettingsStore } from "../../store/useSettings";
 import { useT } from "../../i18n/useT";
-import { snippetSuggestions, usePlugins } from "../../plugins";
+import {
+  offerTemplates,
+  snippetSuggestions,
+  usePlugins,
+} from "../../plugins";
 import {
   getOpportunityById,
   listBenefits,
@@ -91,6 +95,7 @@ export default function CreateOfferDrawer() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [benefitInput, setBenefitInput] = useState("");
   const [reqInput, setReqInput] = useState("");
+  const [templateId, setTemplateId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [catalog, setCatalog] = useState<Benefit[]>([]);
 
@@ -138,6 +143,30 @@ export default function CreateOfferDrawer() {
     () => snippetSuggestions(pluginEntries, disabledPlugins),
     [pluginEntries, disabledPlugins],
   );
+
+  const templates = useMemo(
+    () => offerTemplates(pluginEntries, disabledPlugins),
+    [pluginEntries, disabledPlugins],
+  );
+
+  const applyTemplate = (name: string) => {
+    const tp = templates.find((x) => x.name === name);
+    setTemplateId("");
+    if (!tp) return;
+    setForm((f) => ({
+      ...f,
+      type: tp.type === "freelance" ? "freelance" : tp.type === "job" ? "job" : f.type,
+      company_name: tp.company_name ?? f.company_name,
+      source_url: tp.source_url ?? f.source_url,
+      location: tp.location ?? f.location,
+      salary_amount: tp.salary_amount ?? f.salary_amount,
+      salary_period:
+        (tp.salary_period as SalaryPeriod | undefined) ?? f.salary_period,
+      benefits: tp.benefits ?? f.benefits,
+      requirements: tp.requirements ?? f.requirements,
+    }));
+    setErrors({});
+  };
 
   const benefitQuery = benefitInput.trim().toLowerCase();
   const selectedBenefits = useMemo(
@@ -222,17 +251,33 @@ export default function CreateOfferDrawer() {
           }
         }}
       >
-        <button
-          type="button"
-          onClick={() => set("type", form.type === "job" ? "freelance" : "job")}
-          className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] text-neutral-500 hover:bg-neutral-100"
-        >
-          <Briefcase size={13} />
-          {t("create.typePrefix")}{" "}
-          <span className="font-medium text-neutral-900">
-            {t(form.type === "job" ? "type.jobOffer" : "type.freelance")}
-          </span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => set("type", form.type === "job" ? "freelance" : "job")}
+            className="flex w-fit cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-[13px] text-neutral-500 hover:bg-neutral-100"
+          >
+            <Briefcase size={13} />
+            {t("create.typePrefix")}{" "}
+            <span className="font-medium text-neutral-900">
+              {t(form.type === "job" ? "type.jobOffer" : "type.freelance")}
+            </span>
+          </button>
+          {templates.length > 0 && (
+            <select
+              value={templateId}
+              onChange={(e) => applyTemplate(e.target.value)}
+              className="h-8 cursor-pointer rounded-lg border border-neutral-200 bg-white px-2 text-[13px] text-neutral-600 outline-none focus:border-neutral-300"
+            >
+              <option value="">{t("create.templatePlaceholder")}</option>
+              {templates.map((tp) => (
+                <option key={tp.name} value={tp.name}>
+                  {tp.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
 
         <div className="flex flex-col gap-1">
           <InlineField

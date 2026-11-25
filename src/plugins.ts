@@ -7,7 +7,8 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // <appData>/plugins/ con un manifest.json y archivos de datos.
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
-//                     "type": "lang" | "theme" | "css" | "snippets" | "shortcut",
+//                     "type": "lang" | "theme" | "css" | "snippets" |
+//                              "shortcut" | "font" | "template",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
@@ -22,6 +23,12 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // type "shortcut": { "search": "mod+k", "create": "mod+n",
 //                    "settings": "mod+," } — remapea los atajos globales;
 //                  "" desactiva la acción. "mod" = ctrl o cmd según SO.
+// type "font":    { "sans": "Inter", "mono": "JetBrains Mono" } —
+//                  familias del sistema; se inyectan como font-family.
+// type "template": { "templates": [ { "name": "...", "type": "job",
+//                  "company_name": "...", "benefits": [...],
+//                  "requirements": [...] } ] } — plantillas que rellenan
+//                  el formulario de nueva oferta.
 
 interface PluginBase {
   id: string;
@@ -60,12 +67,37 @@ export type ShortcutPluginEntry = PluginBase & {
   shortcuts: Record<string, string>;
 };
 
+export type FontPluginEntry = PluginBase & {
+  kind: "font";
+  sans?: string;
+  mono?: string;
+};
+
+export interface OfferTemplate {
+  name: string;
+  type?: string;
+  company_name?: string;
+  source_url?: string;
+  location?: string;
+  salary_amount?: string;
+  salary_period?: string;
+  benefits?: string[];
+  requirements?: string[];
+}
+
+export type TemplatePluginEntry = PluginBase & {
+  kind: "template";
+  templates: OfferTemplate[];
+};
+
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
   | CssPluginEntry
   | SnippetsPluginEntry
-  | ShortcutPluginEntry;
+  | ShortcutPluginEntry
+  | FontPluginEntry
+  | TemplatePluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -204,6 +236,63 @@ export const usePlugins = create<PluginState>((set) => ({
                 await readJson(await join(base, manifest.file)),
               ),
             });
+          } else if (manifest.type === "font") {
+            const data = (await readJson(await join(base, manifest.file))) as {
+              sans?: unknown;
+              mono?: unknown;
+            } | null;
+            plugins.push({
+              kind: "font",
+              id,
+              name,
+              version,
+              folder,
+              sans: typeof data?.sans === "string" ? data.sans : undefined,
+              mono: typeof data?.mono === "string" ? data.mono : undefined,
+            });
+          } else if (manifest.type === "template") {
+            const data = (await readJson(await join(base, manifest.file))) as {
+              templates?: unknown;
+            } | null;
+            const templates: OfferTemplate[] = [];
+            if (Array.isArray(data?.templates)) {
+              for (const raw of data.templates) {
+                if (!raw || typeof raw !== "object") continue;
+                const tp = raw as Record<string, unknown>;
+                if (typeof tp.name !== "string" || !tp.name.trim()) continue;
+                templates.push({
+                  name: tp.name,
+                  type: typeof tp.type === "string" ? tp.type : undefined,
+                  company_name:
+                    typeof tp.company_name === "string"
+                      ? tp.company_name
+                      : undefined,
+                  source_url:
+                    typeof tp.source_url === "string" ? tp.source_url : undefined,
+                  location:
+                    typeof tp.location === "string" ? tp.location : undefined,
+                  salary_amount:
+                    typeof tp.salary_amount === "string" ||
+                    typeof tp.salary_amount === "number"
+                      ? String(tp.salary_amount)
+                      : undefined,
+                  salary_period:
+                    typeof tp.salary_period === "string"
+                      ? tp.salary_period
+                      : undefined,
+                  benefits: toStringArray(tp.benefits),
+                  requirements: toStringArray(tp.requirements),
+                });
+              }
+            }
+            plugins.push({
+              kind: "template",
+              id,
+              name,
+              version,
+              folder,
+              templates,
+            });
           }
         } catch {
           // plugin inválido o ilegible: se omite
@@ -313,6 +402,52 @@ export function shortcutBindings(
   for (const e of entries) {
     if (e.kind !== "shortcut" || disabled.has(e.id)) continue;
     Object.assign(out, e.shortcuts);
+  }
+  return out;
+}
+
+/** CSS de fuentes generado por plugins font habilitados (merge: último gana). */
+export function fontCss(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): string {
+  const disabled = parseDisabled(disabledCsv);
+  let sans: string | undefined;
+  let mono: string | undefined;
+  for (const e of entries) {
+    if (e.kind !== "font" || disabled.has(e.id)) continue;
+    if (e.sans) sans = e.sans;
+    if (e.mono) mono = e.mono;
+  }
+  const parts: string[] = [];
+  if (sans)
+    parts.push(
+      `body{font-family:${sans},system-ui,-apple-system,"Segoe UI",sans-serif;}`,
+    );
+  if (mono)
+    parts.push(
+      `:root{--font-mono:${mono},ui-monospace,SFMono-Regular,Menlo,monospace;}`,
+    );
+  return parts.join("\n");
+}
+
+/** Plantillas de oferta mergeadas de plugins template habilitados. */
+export function offerTemplates(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): OfferTemplate[] {
+  const disabled = parseDisabled(disabledCsv);
+  const out: OfferTemplate[] = [];
+  const seen = new Set<string>();
+  for (const e of entries) {
+    if (e.kind !== "template" || disabled.has(e.id)) continue;
+    for (const tp of e.templates) {
+      const key = tp.name.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(tp);
+      }
+    }
   }
   return out;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import Drawer from "../drawer/Drawer";
+import DropdownSelect from "../fields/DropdownSelect";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
@@ -116,27 +116,18 @@ export default function OpportunityDetailDrawer() {
           )}
 
           <div className="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-4">
-            <div className="relative">
-              <select
+            <div>
+              <DropdownSelect
                 value={opp.status}
-                onChange={(e) =>
-                  changeStatus(e.target.value as OpportunityStatus)
-                }
-                aria-label={t("detail.statusAria")}
-                className={`h-8 w-36 cursor-pointer appearance-none rounded-lg border border-neutral-200 bg-white pl-6 pr-8 text-[13px] font-medium outline-none transition-colors hover:border-neutral-300 focus:border-neutral-400 ${STATUS_COLOR[opp.status]}`}
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`status.${s}`)}
-                  </option>
-                ))}
-              </select>
-              <span
-                className={`pointer-events-none absolute left-3 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full ${STATUS_DOT[opp.status]}`}
-              />
-              <ChevronDown
-                size={13}
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
+                onChange={(v) => changeStatus(v as OpportunityStatus)}
+                ariaLabel={t("detail.statusAria")}
+                className="w-36"
+                options={STATUSES.map((s) => ({
+                  value: s,
+                  label: t(`status.${s}`),
+                  className: STATUS_COLOR[s],
+                  dotClassName: STATUS_DOT[s],
+                }))}
               />
             </div>
             <button

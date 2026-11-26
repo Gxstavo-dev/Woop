@@ -14,7 +14,6 @@ const DEFAULTS: Settings = {
   showEventTime: true,
   accentColor: "",
   colorTheme: "",
-  customCss: "",
   disabledPlugins: "",
 };
 
@@ -28,7 +27,6 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
-  if (key === "customCss") return raw.slice(0, 20000) as Settings[K];
   return raw as Settings[K];
 }
 
@@ -79,7 +77,6 @@ export async function getAllSettings(): Promise<Settings> {
     showEventTime: get("showEventTime"),
     accentColor: get("accentColor"),
     colorTheme: get("colorTheme"),
-    customCss: get("customCss"),
     disabledPlugins: get("disabledPlugins"),
   };
 }

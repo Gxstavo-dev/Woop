@@ -49,7 +49,6 @@ export default function App() {
   const theme = useSettingsStore((s) => s.settings?.theme);
   const accent = useSettingsStore((s) => s.settings?.accentColor);
   const colorTheme = useSettingsStore((s) => s.settings?.colorTheme);
-  const customCss = useSettingsStore((s) => s.settings?.customCss);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
   const loadPlugins = usePlugins((s) => s.load);
   const pluginEntries = usePlugins((s) => s.entries);
@@ -106,9 +105,9 @@ export default function App() {
   }, [colorTheme, themes]);
 
   useEffect(() => {
-    // CSS de plugins, fuentes y CSS personalizado del usuario al final:
-    // gana empates de especificidad contra ambos.
-    const css = `${pluginCss}\n${pluginFontCss}\n${customCss ?? ""}`;
+    // CSS de plugins y fuentes; siempre al final del <head> para ganar
+    // empates de especificidad.
+    const css = `${pluginCss}\n${pluginFontCss}`;
     let el = document.getElementById(CSS_STYLE_ID) as HTMLStyleElement | null;
     if (!css.trim()) {
       el?.remove();
@@ -120,7 +119,7 @@ export default function App() {
     }
     el.textContent = css;
     document.head.appendChild(el);
-  }, [pluginCss, pluginFontCss, customCss]);
+  }, [pluginCss, pluginFontCss]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

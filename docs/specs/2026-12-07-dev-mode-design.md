@@ -63,7 +63,9 @@ interface PanelDef {
   toggle desde icono `</>` en Nav; `Content` muestra `<DevEditor/>` cuando
   está activo.
 - `src/components/dev/DevEditor.tsx` — pestañas:
-  - **CSS**: edita `settings.customCss` con `@codemirror/lang-css`.
+  - **CSS**: edita el nuevo setting `userCss` (el antiguo `customCss`
+    se eliminó de Ajustes; este setting solo lo gestiona el editor dev)
+    con `@codemirror/lang-css`.
     Preview en vivo: inyecta el texto en el `<style id="woop-plugin-css">`
     con debounce ~300ms sin guardar; "Guardar" persiste, "Restablecer"
     vuelve al valor guardado.
@@ -103,10 +105,11 @@ interface PanelDef {
 
 ### 4. Settings / migraciones
 
-- Migración `008_dev_mode.sql`: `('layoutConfig', '')`, `('devMode','false')`
-  (o devMode solo en memoria — decidir en implementación; preferencia:
-  en memoria, es una herramienta de usuario avanzado).
-- `types.ts`/`settings.ts`: `layoutConfig: string` con clamp (~20k).
+- Migración `009_dev_mode.sql`: `('layoutConfig', '')`,
+  `('userCss', '')`. (`devMode` queda en memoria — es herramienta de
+  usuario avanzado, no persiste entre reinicios.)
+- `types.ts`/`settings.ts`: `layoutConfig: string` y `userCss: string`
+  con clamp (~20k).
 - Export/import de settings ya cubre claves nuevas automáticamente
   (revisar `exportAllData`).
 

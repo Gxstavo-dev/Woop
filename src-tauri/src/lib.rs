@@ -141,6 +141,12 @@ pub fn run() {
                             sql: include_str!("../migrations/008_drop_custom_css.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 9,
+                            description: "dev mode settings",
+                            sql: include_str!("../migrations/009_dev_mode.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

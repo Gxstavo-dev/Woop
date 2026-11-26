@@ -66,6 +66,8 @@ export interface Settings {
   showEventTime: boolean;
   accentColor: string;
   colorTheme: string;
+  layoutConfig: string;
+  userCss: string;
   disabledPlugins: string;
 }
 

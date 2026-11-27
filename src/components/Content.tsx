@@ -5,9 +5,17 @@ import type { PanelEntry } from "../layout/types";
 import { getPanel } from "../layout/registry";
 import { usePlugins, enabledWidgets } from "../plugins";
 import { useSettingsStore } from "../store/useSettings";
+import { useDevStore } from "../store/useDevStore";
+import DevEditor from "./dev/DevEditor";
 import WidgetHost from "../widgets/WidgetHost";
 
 export default function Content() {
+  const devMode = useDevStore((s) => s.devMode);
+  if (devMode) return <DevEditor />;
+  return <ContentPanels />;
+}
+
+function ContentPanels() {
   const pluginEntries = usePlugins((s) => s.entries);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
   const widgets = useMemo(

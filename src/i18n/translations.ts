@@ -1,8 +1,11 @@
 const es = {
+  "dev.title": "Editor dev",
+  "dev.exit": "Salir",
   "nav.newOffer": "Nueva oferta",
   "nav.search": "Buscar",
   "nav.all": "Todas",
   "nav.settings": "Opciones",
+  "nav.dev": "Dev",
 
   "common.cancel": "Cancelar",
   "common.save": "Guardar",
@@ -213,10 +216,13 @@ const es = {
 export type TranslationKey = keyof typeof es;
 
 const en: Record<TranslationKey, string> = {
+  "dev.title": "Dev editor",
+  "dev.exit": "Exit",
   "nav.newOffer": "New offer",
   "nav.search": "Search",
   "nav.all": "All",
   "nav.settings": "Settings",
+  "nav.dev": "Dev",
 
   "common.cancel": "Cancel",
   "common.save": "Save",

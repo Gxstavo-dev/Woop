@@ -9,6 +9,7 @@ import OpportunitiesListDrawer from "./components/drawers/OpportunitiesListDrawe
 import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
+import { useDevStore } from "./store/useDevStore";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
 import { accentScale } from "./utils/color";
 import {
@@ -50,6 +51,7 @@ export default function App() {
   const accent = useSettingsStore((s) => s.settings?.accentColor);
   const colorTheme = useSettingsStore((s) => s.settings?.colorTheme);
   const userCss = useSettingsStore((s) => s.settings?.userCss);
+  const cssDraft = useDevStore((s) => s.cssDraft);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
   const loadPlugins = usePlugins((s) => s.load);
   const pluginEntries = usePlugins((s) => s.entries);
@@ -107,7 +109,8 @@ export default function App() {
 
   useEffect(() => {
     // CSS de plugins, fuentes y CSS del usuario al final: máxima prioridad.
-    const css = `${pluginCss}\n${pluginFontCss}\n${userCss ?? ""}`;
+    // cssDraft es el borrador del editor dev (preview en vivo, sin guardar).
+    const css = `${pluginCss}\n${pluginFontCss}\n${cssDraft ?? userCss ?? ""}`;
     let el = document.getElementById(CSS_STYLE_ID) as HTMLStyleElement | null;
     if (!css.trim()) {
       el?.remove();
@@ -119,7 +122,7 @@ export default function App() {
     }
     el.textContent = css;
     document.head.appendChild(el);
-  }, [pluginCss, pluginFontCss, userCss]);
+  }, [pluginCss, pluginFontCss, userCss, cssDraft]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

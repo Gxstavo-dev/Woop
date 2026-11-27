@@ -8,7 +8,7 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
 //                     "type": "lang" | "theme" | "css" | "snippets" |
-//                              "shortcut" | "font" | "template",
+//                              "shortcut" | "font" | "template" | "widget",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
@@ -29,6 +29,9 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //                  "company_name": "...", "benefits": [...],
 //                  "requirements": [...] } ] } — plantillas que rellenan
 //                  el formulario de nueva oferta.
+// type "widget":   "file" es un widget.html completo; corre en un iframe
+//                  sandbox="allow-scripts" y recibe datos por postMessage
+//                  (ver WidgetHost). Aparece como panel "widget:<id>".
 
 interface PluginBase {
   id: string;
@@ -90,6 +93,11 @@ export type TemplatePluginEntry = PluginBase & {
   templates: OfferTemplate[];
 };
 
+export type WidgetPluginEntry = PluginBase & {
+  kind: "widget";
+  html: string;
+};
+
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
@@ -97,7 +105,8 @@ export type PluginEntry =
   | SnippetsPluginEntry
   | ShortcutPluginEntry
   | FontPluginEntry
-  | TemplatePluginEntry;
+  | TemplatePluginEntry
+  | WidgetPluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -293,6 +302,15 @@ export const usePlugins = create<PluginState>((set) => ({
               folder,
               templates,
             });
+          } else if (manifest.type === "widget") {
+            plugins.push({
+              kind: "widget",
+              id,
+              name,
+              version,
+              folder,
+              html: await readTextFile(await join(base, manifest.file)),
+            });
           }
         } catch {
           // plugin inválido o ilegible: se omite
@@ -450,6 +468,17 @@ export function offerTemplates(
     }
   }
   return out;
+}
+
+/** Widgets habilitados (paneles "widget:<id>" en el layout). */
+export function enabledWidgets(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): WidgetPluginEntry[] {
+  const disabled = parseDisabled(disabledCsv);
+  return entries.filter(
+    (e): e is WidgetPluginEntry => e.kind === "widget" && !disabled.has(e.id),
+  );
 }
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */

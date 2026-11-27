@@ -1,15 +1,14 @@
 import { useMemo, useState } from "react";
-import Calendario from "./Calendario";
-import Charts from "./Chart";
-import DayPickerDrawer from "./drawers/DayPickerDrawer";
-import { useOpportunitiesStore } from "../store/useOpportunities";
-import { useDrawerStore } from "../store/useDrawerStore";
-import type { Opportunity } from "../db";
+import Calendario from "../Calendario";
+import DayPickerDrawer from "../drawers/DayPickerDrawer";
+import { useOpportunitiesStore } from "../../store/useOpportunities";
+import { useDrawerStore } from "../../store/useDrawerStore";
+import type { Opportunity } from "../../db";
 
 const dayKey = (d: Date) =>
   `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-export default function Resume() {
+export default function CalendarPanel() {
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
   const events = useOpportunitiesStore((s) => s.events);
   const openDetail = useDrawerStore((s) => s.openDetail);
@@ -42,15 +41,15 @@ export default function Resume() {
   };
 
   return (
-    <section className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3">
-      <Charts />
-      <div className="shrink-0 overflow-y-auto max-h-80 lg:max-h-none">
-        <Calendario
-          eventos={fechasRegistro}
-          citas={fechasCitas}
-          onSelect={handleSelectDay}
-        />
-      </div>
+    <div
+      data-panel="calendar"
+      className="shrink-0 overflow-y-auto max-h-80 lg:max-h-none"
+    >
+      <Calendario
+        eventos={fechasRegistro}
+        citas={fechasCitas}
+        onSelect={handleSelectDay}
+      />
       <DayPickerDrawer
         open={picker !== null}
         onClose={() => setPicker(null)}
@@ -61,6 +60,6 @@ export default function Resume() {
           openDetail(opp.id);
         }}
       />
-    </section>
+    </div>
   );
 }

@@ -37,7 +37,7 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"` o `"template"` |
+| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"` o `"widget"` |
 | `file` | sí | archivo de datos dentro de la carpeta |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
@@ -172,6 +172,29 @@ button { transition: all 0.15s ease; }
 - Los plugins se fusionan; nombres duplicados (case-insensitive) se descartan.
 - Caso de uso: packs por rol/industria o plantillas personales reutilizables.
 
+## Tipo `widget` — paneles con código
+
+`file` apunta a un `widget.html` completo que corre en un **iframe `sandbox="allow-scripts"`** — sin `allow-same-origin`, así que el widget **no puede** tocar el DOM, el storage ni los datos de la app. Toda la comunicación es por `postMessage`:
+
+- **Host → widget**: `{ type: "woop:data", pluginId, data: { opportunities, events, counts }, theme: { dark } }` — se envía al montar y cada vez que cambian los datos.
+- **Widget → host**: `{ type: "woop:ready" }` o `{ type: "woop:refresh" }` (pide los datos de nuevo), `{ type: "woop:open-opportunity", id }` (abre el detalle de una oferta).
+
+```html
+<script>
+window.addEventListener("message", (e) => {
+  if (e.data?.type === "woop:data") {
+    const { opportunities } = e.data.data;
+    // renderiza tu UI (el tema oscuro viene en e.data.theme.dark)
+  }
+});
+parent.postMessage({ type: "woop:ready" }, "*");
+</script>
+```
+
+- Cada widget habilitado aparece en el layout como panel `"widget:<id>"` — se puede reordenar/ocultar en el editor dev (pestaña Layout) o editando `settings.layoutConfig`.
+- La pestaña **Widgets** del editor dev lista los widgets instalados con su toggle.
+- Caso de uso: paneles de estadísticas, notas, pomodoro, clima… cualquier HTML/JS autocontenido.
+
 ## Ejemplos incluidos
 
 | Plugin | Tipo | Qué hace |
@@ -185,6 +208,7 @@ button { transition: all 0.15s ease; }
 | `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |
 | `examples/plugins/woop-font-plex` | font | IBM Plex Sans + Mono (si están instaladas) |
 | `examples/plugins/woop-templates-dev` | template | 3 plantillas de oferta dev |
+| `examples/plugins/woop-widget-stats` | widget | Panel de resumen por estado (iframe sandbox) |
 
 ## Gestión desde la app
 

@@ -35,9 +35,10 @@ fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, Stri
     if !matches!(
         ty,
         "lang" | "theme" | "css" | "snippets" | "shortcut" | "font" | "template"
+        | "widget"
     ) {
         return Err(
-            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\" o \"template\""
+            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\" o \"widget\""
                 .into(),
         );
     }

@@ -165,6 +165,7 @@ const es = {
   "plugin.type.font": "Fuente",
   "plugin.type.template": "Plantillas",
   "plugin.type.widget": "Widget",
+  "plugin.type.dev": "Dev",
   "plugins.desc":
     "Plugins de idioma, tema, CSS, plantillas y atajos. Instálalos con el botón o colócalos en la carpeta de datos. Los deshabilitados no se aplican.",
   "plugins.empty": "No hay plugins instalados.",
@@ -390,6 +391,7 @@ const en: Record<TranslationKey, string> = {
   "plugin.type.font": "Font",
   "plugin.type.template": "Templates",
   "plugin.type.widget": "Widget",
+  "plugin.type.dev": "Dev",
   "plugins.desc":
     "Language, theme, CSS, snippet and shortcut plugins. Install them with the button or drop the folder in the data directory. Disabled ones are not applied.",
   "plugins.empty": "No plugins installed.",

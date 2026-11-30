@@ -37,8 +37,8 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"` o `"widget"` |
-| `file` | sí | archivo de datos dentro de la carpeta |
+| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"`, `"widget"` o `"dev"` |
+| `file` | sí* | archivo de datos dentro de la carpeta (*no aplica a `dev`) |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
 ## Tipo `lang` — paquete de idioma
@@ -195,6 +195,14 @@ parent.postMessage({ type: "woop:ready" }, "*");
 - La pestaña **Widgets** del editor dev lista los widgets instalados con su toggle.
 - Caso de uso: paneles de estadísticas, notas, pomodoro, clima… cualquier HTML/JS autocontenido.
 
+## Tipo `dev` — modo dev
+
+No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` instalado y activo aparece el icono `</>` en el nav, que abre el editor (pestañas CSS/Layout/Widgets). Desactivar o eliminar el plugin oculta el icono.
+
+```json
+{ "id": "woop-dev-mode", "name": "Modo dev", "version": "1.0.0", "type": "dev" }
+```
+
 ## Ejemplos incluidos
 
 | Plugin | Tipo | Qué hace |
@@ -209,6 +217,7 @@ parent.postMessage({ type: "woop:ready" }, "*");
 | `examples/plugins/woop-font-plex` | font | IBM Plex Sans + Mono (si están instaladas) |
 | `examples/plugins/woop-templates-dev` | template | 3 plantillas de oferta dev |
 | `examples/plugins/woop-widget-stats` | widget | Panel de resumen por estado (iframe sandbox) |
+| `examples/plugins/woop-dev-mode` | dev | Habilita el icono `</>` del modo dev |
 
 ## Gestión desde la app
 

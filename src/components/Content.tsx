@@ -3,7 +3,7 @@ import "../layout/registry";
 import { useLayoutPanels } from "../layout/config";
 import type { PanelEntry } from "../layout/types";
 import { getPanel } from "../layout/registry";
-import { usePlugins, enabledWidgets } from "../plugins";
+import { usePlugins, enabledWidgets, devModeEnabled } from "../plugins";
 import { useSettingsStore } from "../store/useSettings";
 import { useDevStore } from "../store/useDevStore";
 import DevEditor from "./dev/DevEditor";
@@ -11,7 +11,10 @@ import WidgetHost from "../widgets/WidgetHost";
 
 export default function Content() {
   const devMode = useDevStore((s) => s.devMode);
-  if (devMode) return <DevEditor />;
+  const pluginEntries = usePlugins((s) => s.entries);
+  const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
+  if (devMode && devModeEnabled(pluginEntries, disabledPlugins))
+    return <DevEditor />;
   return <ContentPanels />;
 }
 

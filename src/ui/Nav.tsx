@@ -1,6 +1,8 @@
 import { Code2, List, Plus, Search, Settings } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
 import { useDevStore } from "../store/useDevStore";
+import { usePlugins, devModeEnabled } from "../plugins";
+import { useSettingsStore } from "../store/useSettings";
 import { useT } from "../i18n/useT";
 
 export default function Nav() {
@@ -9,6 +11,9 @@ export default function Nav() {
     useDrawerStore();
   const devMode = useDevStore((s) => s.devMode);
   const toggleDev = useDevStore((s) => s.toggle);
+  const pluginEntries = usePlugins((s) => s.entries);
+  const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
+  const canDev = devModeEnabled(pluginEntries, disabledPlugins);
 
   const navList = [
     {
@@ -51,6 +56,7 @@ export default function Nav() {
           </span>
         </button>
       ))}
+      {canDev && (
       <button
         onClick={toggleDev}
         title={t("nav.dev")}
@@ -64,6 +70,7 @@ export default function Nav() {
           {t("nav.dev")}
         </span>
       </button>
+      )}
     </nav>
   );
 }

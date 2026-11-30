@@ -35,14 +35,15 @@ fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, Stri
     if !matches!(
         ty,
         "lang" | "theme" | "css" | "snippets" | "shortcut" | "font" | "template"
-        | "widget"
+        | "widget" | "dev"
     ) {
         return Err(
-            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\" o \"widget\""
+            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\", \"widget\" o \"dev\""
                 .into(),
         );
     }
-    if manifest.get("file").and_then(|v| v.as_str()).is_none() {
+    // type "dev" no usa "file": solo habilita el modo dev
+    if ty != "dev" && manifest.get("file").and_then(|v| v.as_str()).is_none() {
         return Err("falta el campo \"file\"".into());
     }
     if ty == "lang" && manifest.get("locale").and_then(|v| v.as_str()).is_none() {

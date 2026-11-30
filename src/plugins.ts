@@ -8,7 +8,8 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
 //                     "type": "lang" | "theme" | "css" | "snippets" |
-//                              "shortcut" | "font" | "template" | "widget",
+//                              "shortcut" | "font" | "template" | "widget" |
+//                              "dev",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
@@ -32,6 +33,8 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // type "widget":   "file" es un widget.html completo; corre en un iframe
 //                  sandbox="allow-scripts" y recibe datos por postMessage
 //                  (ver WidgetHost). Aparece como panel "widget:<id>".
+// type "dev":      no tiene "file"; su sola presencia (habilitado) muestra
+//                  el icono de modo dev en el nav y habilita el editor.
 
 interface PluginBase {
   id: string;
@@ -98,6 +101,10 @@ export type WidgetPluginEntry = PluginBase & {
   html: string;
 };
 
+export type DevPluginEntry = PluginBase & {
+  kind: "dev";
+};
+
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
@@ -106,7 +113,8 @@ export type PluginEntry =
   | ShortcutPluginEntry
   | FontPluginEntry
   | TemplatePluginEntry
-  | WidgetPluginEntry;
+  | WidgetPluginEntry
+  | DevPluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -177,7 +185,10 @@ export const usePlugins = create<PluginState>((set) => ({
             await join(base, "manifest.json"),
           )) as Record<string, unknown> | null;
           if (!manifest || typeof manifest !== "object") continue;
-          if (typeof manifest.file !== "string") continue;
+          // type "dev" no usa "file": solo su presencia habilita el modo dev
+          if (typeof manifest.file !== "string" && manifest.type !== "dev")
+            continue;
+          const file = manifest.file as string; // "dev" no lo usa
           const id = typeof manifest.id === "string" ? manifest.id : entry.name;
           const name =
             typeof manifest.name === "string" ? manifest.name : id;
@@ -194,11 +205,11 @@ export const usePlugins = create<PluginState>((set) => ({
               folder,
               locale: manifest.locale,
               strings: toStringMap(
-                await readJson(await join(base, manifest.file)),
+                await readJson(await join(base, file)),
               ),
             });
           } else if (manifest.type === "theme") {
-            const data = (await readJson(await join(base, manifest.file))) as {
+            const data = (await readJson(await join(base, file))) as {
               vars?: unknown;
               dark?: unknown;
             } | null;
@@ -218,10 +229,10 @@ export const usePlugins = create<PluginState>((set) => ({
               name,
               version,
               folder,
-              css: await readTextFile(await join(base, manifest.file)),
+              css: await readTextFile(await join(base, file)),
             });
           } else if (manifest.type === "snippets") {
-            const data = (await readJson(await join(base, manifest.file))) as {
+            const data = (await readJson(await join(base, file))) as {
               requirements?: unknown;
               benefits?: unknown;
             } | null;
@@ -242,11 +253,11 @@ export const usePlugins = create<PluginState>((set) => ({
               version,
               folder,
               shortcuts: toStringMap(
-                await readJson(await join(base, manifest.file)),
+                await readJson(await join(base, file)),
               ),
             });
           } else if (manifest.type === "font") {
-            const data = (await readJson(await join(base, manifest.file))) as {
+            const data = (await readJson(await join(base, file))) as {
               sans?: unknown;
               mono?: unknown;
             } | null;
@@ -260,7 +271,7 @@ export const usePlugins = create<PluginState>((set) => ({
               mono: typeof data?.mono === "string" ? data.mono : undefined,
             });
           } else if (manifest.type === "template") {
-            const data = (await readJson(await join(base, manifest.file))) as {
+            const data = (await readJson(await join(base, file))) as {
               templates?: unknown;
             } | null;
             const templates: OfferTemplate[] = [];
@@ -302,6 +313,8 @@ export const usePlugins = create<PluginState>((set) => ({
               folder,
               templates,
             });
+          } else if (manifest.type === "dev") {
+            plugins.push({ kind: "dev", id, name, version, folder });
           } else if (manifest.type === "widget") {
             plugins.push({
               kind: "widget",
@@ -309,7 +322,7 @@ export const usePlugins = create<PluginState>((set) => ({
               name,
               version,
               folder,
-              html: await readTextFile(await join(base, manifest.file)),
+              html: await readTextFile(await join(base, file)),
             });
           }
         } catch {
@@ -479,6 +492,15 @@ export function enabledWidgets(
   return entries.filter(
     (e): e is WidgetPluginEntry => e.kind === "widget" && !disabled.has(e.id),
   );
+}
+
+/** ¿Hay un plugin "dev" habilitado? Habilita el icono de modo dev. */
+export function devModeEnabled(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): boolean {
+  const disabled = parseDisabled(disabledCsv);
+  return entries.some((e) => e.kind === "dev" && !disabled.has(e.id));
 }
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */

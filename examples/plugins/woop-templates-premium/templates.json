@@ -1,0 +1,88 @@
+{
+  "templates": [
+    {
+      "name": "Frontend Engineer — Fintech",
+      "type": "job",
+      "company_name": "NortePay",
+      "source_url": "",
+      "location": "Remoto · LATAM",
+      "salary_amount": "42000",
+      "salary_period": "monthly",
+      "benefits": [
+        "Home office 100% con stipend anual",
+        "Equipo de última generación (MacBook Pro M4)",
+        "Seguro de gastos médicos premium para ti y tu familia",
+        "Horario flexible con core hours 11–15",
+        "Presupuesto anual de $2,000 USD para desarrollo profesional",
+        "20 días de vacaciones + 5 días de wellbeing",
+        "Stock options desde el día 1",
+        "Café de especialidad y snack bar en oficina HQ (CDMX)"
+      ],
+      "requirements": [
+        "5+ años construyendo productos web de alto tráfico",
+        "Dominio de React 19, TypeScript strict y Tailwind",
+        "Experiencia con WebSockets/tiempo real y optimización de rendering",
+        "Familiaridad con testing (Vitest, Playwright) y CI/CD",
+        "Inglés profesional para colaborar con equipos en US/EU",
+        "Bonus: experiencia en fintech, pagos o data-viz"
+      ]
+    },
+    {
+      "name": "Product Designer — SaaS B2B",
+      "type": "job",
+      "company_name": "Ledgerline",
+      "source_url": "",
+      "location": "Remoto · Global",
+      "salary_amount": "38000",
+      "salary_period": "monthly",
+      "benefits": [
+        "Trabajo 100% remoto con retreats trimestrales",
+        "MacBook Pro + monitor 4K + setup remoto de $1,500",
+        "Seguro médico internacional",
+        "Horario async-first: resultados > horas",
+        "30 días de PTO al año",
+        "Conferencias y cursos pagados (Figma, UX, etc.)",
+        "Programa de mentoría con designers senior",
+        "Participación en revenue share del producto"
+      ],
+      "requirements": [
+        "4+ años diseñando productos SaaS B2B end-to-end",
+        "Portafolio con casos de estudio: research → diseño → métricas",
+        "Dominio de Figma (variables, auto-layout, prototyping)",
+        "Sistemas de diseño: crearlos, mantenerlos y escalar equipos",
+        "Facilidad para trabajar async con feedback escrito",
+        "Inglés fluido (written y spoken)",
+        "Bonus: motion design, front-end básico o data products"
+      ]
+    },
+    {
+      "name": "Full-Stack Engineer — AI Startup",
+      "type": "job",
+      "company_name": "Cortex Labs",
+      "source_url": "",
+      "location": "Híbrido · CDMX / Remoto",
+      "salary_amount": "55000",
+      "salary_period": "monthly",
+      "benefits": [
+        "Equity early-stage real (no 'opciones vapor')",
+        "Salario en USD con revisión semestral",
+        "Setup top: Mac Studio + GPUs cloud budget $500/mes",
+        "Seguro de salud + dental + visión",
+        "Comedor ilimitado y snack bar en oficina",
+        "Horario flexible, sin reuniones antes de las 10am",
+        "Annual learning budget $3,000 USD",
+        "Dog-friendly office + pet insurance"
+      ],
+      "requirements": [
+        "6+ años full-stack con backend en producción (Node/Python/Go)",
+        "Experiencia con LLMs: prompting, RAG, evals o fine-tuning",
+        "Postgres avanzado + experiencia con vectores/embeddings",
+        "TypeScript end-to-end (React + Node o Bun)",
+        "Comfort con AWS/GCP y infraestructura como código",
+        "Bias hacia ownership: de idea a producción sin hand-holding",
+        "Inglés nativo o bilingüe",
+        "Bonus: papers publicados, OSS relevante o experiencia founder"
+      ]
+    }
+  ]
+}

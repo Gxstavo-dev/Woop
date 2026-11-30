@@ -216,6 +216,7 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 | `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |
 | `examples/plugins/woop-font-plex` | font | IBM Plex Sans + Mono (si están instaladas) |
 | `examples/plugins/woop-templates-dev` | template | 3 plantillas de oferta dev |
+| `examples/plugins/woop-templates-premium` | template | 3 plantillas premium (fintech/SaaS/AI) |
 | `examples/plugins/woop-widget-stats` | widget | Panel de resumen por estado (iframe sandbox) |
 | `examples/plugins/woop-dev-mode` | dev | Habilita el icono `</>` del modo dev |
 

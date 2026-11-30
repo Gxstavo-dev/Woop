@@ -16,7 +16,14 @@ src/
   App.tsx                  # composición, tema dark, accent, plugin themes
   main.tsx                 # entry
   index.css                # tokens del tema (--c-*) + @theme inline de Tailwind
-  plugins.ts               # loader de plugins (lang packs + themes)
+  plugins.ts               # loader de plugins (8 tipos: lang/theme/css/snippets/
+                           # shortcut/font/template/widget)
+  layout/
+    types.ts               # PanelEntry, PanelProps
+    registry.tsx           # registro de paneles (chart, calendar, recents…)
+    config.ts              # DEFAULT_LAYOUT, parseLayoutConfig, useLayoutPanels
+  widgets/
+    WidgetHost.tsx         # iframe sandbox + API postMessage de widgets
   i18n/
     translations.ts        # diccionario es/en (~145 claves)
     useT.ts                # useT(), useLocale(), useCssVar()
@@ -36,10 +43,14 @@ src/
     useOpportunities.ts    # ofertas, eventos, actividad, búsqueda
     useSettings.ts         # settings tipados + update()
     useDrawerStore.ts      # vista activa: none/create/detail/search/list/settings
+    useDevStore.ts         # devMode (editor) + cssDraft (preview en vivo)
     useGlobalShortcuts.ts  # ⌘K ⌘N ⌘,
   components/
     TitleBar.tsx           # barra superior arrastrable (logo + avatar + nombre)
-    Content.tsx            # layout principal
+    Content.tsx            # layout principal (paneles dinámicos + DevEditor)
+    panels/                # ChartPanel, CalendarPanel, RecentsPanel (wrappers
+                           # registrados en src/layout/registry.tsx)
+    dev/                   # DevEditor + pestañas CSS/Layout/Widgets + CodeEditor
     Recents.tsx            # últimas ofertas (7 días)
     Calendario.tsx         # calendario mensual con marcas de registro/citas
     Chart.tsx              # gráfica de actividad (Recharts)
@@ -59,6 +70,7 @@ src-tauri/
 2. Los stores llaman a `src/db/*` (plugin-sql) y guardan el resultado en estado.
 3. Los componentes leen del store con selectores y llaman `update()`/`refresh()` tras mutaciones.
 4. La UI nunca habla SQL directamente.
+5. **Modo dev**: el icono `</>` del Nav alterna `devMode` (zustand, en memoria — se apaga al reiniciar). `Content` renderiza `DevEditor` en vez de los paneles. La pestaña CSS edita `settings.userCss` con preview en vivo (`cssDraft`); la de Layout edita `settings.layoutConfig` (JSON validado); la de Widgets gestiona plugins tipo `widget`, que se renderizan como paneles `widget:<id>` dentro de un iframe `sandbox="allow-scripts"` (sin `allow-same-origin`).
 
 ## Convenciones
 

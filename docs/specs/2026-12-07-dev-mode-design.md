@@ -1,6 +1,6 @@
 # Modo Dev — editor visual de la app
 
-Fecha: 2026-12-07 · Estado: propuesta para revisión
+Fecha: 2026-12-07 · Estado: implementado (ver `docs/superpowers/plans/2026-12-07-dev-mode.md`)
 
 ## Objetivo
 

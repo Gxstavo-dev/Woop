@@ -3,7 +3,12 @@ import "../layout/registry";
 import { useLayoutPanels } from "../layout/config";
 import type { PanelEntry } from "../layout/types";
 import { getPanel } from "../layout/registry";
-import { usePlugins, enabledWidgets, devModeEnabled } from "../plugins";
+import {
+  usePlugins,
+  enabledWidgets,
+  enabledShells,
+  devModeEnabled,
+} from "../plugins";
 import { useSettingsStore } from "../store/useSettings";
 import { useDevStore } from "../store/useDevStore";
 import DevEditor from "./dev/DevEditor";
@@ -13,8 +18,21 @@ export default function Content() {
   const devMode = useDevStore((s) => s.devMode);
   const pluginEntries = usePlugins((s) => s.entries);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
-  if (devMode && devModeEnabled(pluginEntries, disabledPlugins))
-    return <DevEditor />;
+  const activeShell = useSettingsStore((s) => s.settings?.activeShell);
+  const canDev = devModeEnabled(pluginEntries, disabledPlugins);
+
+  // shell activo: reemplaza toda el área de contenido
+  const shell = enabledShells(pluginEntries, disabledPlugins).find(
+    (s) => s.id === activeShell,
+  );
+  if (!devMode && shell) {
+    return (
+      <section className="h-full flex-1 min-w-0 px-3 pb-20 pt-12 overflow-hidden">
+        <WidgetHost pluginId={shell.id} html={shell.html} frameless />
+      </section>
+    );
+  }
+  if (devMode && canDev) return <DevEditor />;
   return <ContentPanels />;
 }
 

@@ -1,0 +1,7 @@
+{
+  "id": "woop-shell-focus",
+  "name": "Focus (Notion-style)",
+  "version": "1.0.0",
+  "type": "shell",
+  "file": "shell.html"
+}

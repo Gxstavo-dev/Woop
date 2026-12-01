@@ -68,6 +68,7 @@ export interface Settings {
   colorTheme: string;
   layoutConfig: string;
   userCss: string;
+  activeShell: string;
   disabledPlugins: string;
 }
 

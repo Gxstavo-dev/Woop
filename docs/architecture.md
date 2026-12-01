@@ -70,7 +70,8 @@ src-tauri/
 2. Los stores llaman a `src/db/*` (plugin-sql) y guardan el resultado en estado.
 3. Los componentes leen del store con selectores y llaman `update()`/`refresh()` tras mutaciones.
 4. La UI nunca habla SQL directamente.
-5. **Modo dev**: el icono `</>` del Nav alterna `devMode` (zustand, en memoria — se apaga al reiniciar). `Content` renderiza `DevEditor` en vez de los paneles. La pestaña CSS edita `settings.userCss` con preview en vivo (`cssDraft`); la de Layout edita `settings.layoutConfig` (JSON validado); la de Widgets gestiona plugins tipo `widget`, que se renderizan como paneles `widget:<id>` dentro de un iframe `sandbox="allow-scripts"` (sin `allow-same-origin`).
+5. **Shells**: plugins tipo `shell` reemplazan el área de contenido cuando `settings.activeShell` = su id. Usan el mismo `WidgetHost` (iframe sandbox) con API de acciones `woop:action` (CRUD de ofertas/eventos + settings) — ver `docs/plugins.md`.
+6. **Modo dev**: el icono `</>` del Nav alterna `devMode` (zustand, en memoria — se apaga al reiniciar). `Content` renderiza `DevEditor` en vez de los paneles. La pestaña CSS edita `settings.userCss` con preview en vivo (`cssDraft`); la de Layout edita `settings.layoutConfig` (JSON validado); la de Widgets gestiona plugins tipo `widget`, que se renderizan como paneles `widget:<id>` dentro de un iframe `sandbox="allow-scripts"` (sin `allow-same-origin`).
 
 ## Convenciones
 

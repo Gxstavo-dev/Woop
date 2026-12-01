@@ -37,7 +37,7 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"`, `"widget"` o `"dev"` |
+| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"`, `"widget"`, `"dev"` o `"shell"` |
 | `file` | sí* | archivo de datos dentro de la carpeta (*no aplica a `dev`) |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
@@ -195,6 +195,27 @@ parent.postMessage({ type: "woop:ready" }, "*");
 - La pestaña **Widgets** del editor dev lista los widgets instalados con su toggle.
 - Caso de uso: paneles de estadísticas, notas, pomodoro, clima… cualquier HTML/JS autocontenido.
 
+## Tipo `shell` — interfaz completa
+
+Igual que `widget` (`widget.html` en iframe `sandbox="allow-scripts"`), pero cuando `settings.activeShell` apunta a su id, el shell **reemplaza toda el área de contenido** — es una app dentro de la app. Se selecciona en **Opciones → General → Interfaz**.
+
+Además de la API de datos de `widget`, los shells (y widgets) pueden **ejecutar acciones**:
+
+```js
+// iframe → host
+parent.postMessage({
+  type: "woop:action",
+  requestId: "r1",
+  action: "opportunity.update",
+  payload: { id: "...", status: "hired" }
+}, "*");
+
+// host → iframe (respuesta)
+// { type:"woop:response", requestId:"r1", ok:true, data:null }
+```
+
+Acciones: `opportunity.get/create/update/delete/search`, `event.create/update/delete`, `settings.get/set`. El host reenvía `woop:data` automáticamente tras cada mutación.
+
 ## Tipo `dev` — modo dev
 
 No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` instalado y activo aparece el icono `</>` en el nav, que abre el editor (pestañas CSS/Layout/Widgets). Desactivar o eliminar el plugin oculta el icono.
@@ -225,6 +246,7 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 | `examples/plugins/woop-templates-premium` | template | 3 plantillas premium (fintech/SaaS/AI) |
 | `examples/plugins/woop-widget-stats` | widget | Panel de resumen por estado (iframe sandbox) |
 | `examples/plugins/woop-dev-mode` | dev | Habilita el icono `</>` del modo dev |
+| `examples/plugins/woop-shell-focus` | shell | Interfaz Notion-style: sidebar + editor inline (usa la API de acciones) |
 
 ## Gestión desde la app
 

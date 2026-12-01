@@ -35,10 +35,10 @@ fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, Stri
     if !matches!(
         ty,
         "lang" | "theme" | "css" | "snippets" | "shortcut" | "font" | "template"
-        | "widget" | "dev"
+        | "widget" | "dev" | "shell"
     ) {
         return Err(
-            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\", \"widget\" o \"dev\""
+            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\", \"widget\" o \"dev\" o \"shell\""
                 .into(),
         );
     }
@@ -147,6 +147,12 @@ pub fn run() {
                             version: 9,
                             description: "dev mode settings",
                             sql: include_str!("../migrations/009_dev_mode.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
+                        tauri_plugin_sql::Migration {
+                            version: 10,
+                            description: "active shell plugin",
+                            sql: include_str!("../migrations/010_active_shell.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
                     ],

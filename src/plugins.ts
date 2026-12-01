@@ -9,7 +9,7 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
 //                     "type": "lang" | "theme" | "css" | "snippets" |
 //                              "shortcut" | "font" | "template" | "widget" |
-//                              "dev",
+//                              "dev" | "shell",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
@@ -35,6 +35,9 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 //                  (ver WidgetHost). Aparece como panel "widget:<id>".
 // type "dev":      no tiene "file"; su sola presencia (habilitado) muestra
 //                  el icono de modo dev en el nav y habilita el editor.
+// type "shell":    igual que widget (widget.html en iframe sandbox) pero
+//                  reemplaza TODA la UI cuando settings.activeShell = su id.
+//                  Misma API postMessage + acciones (ver WidgetHost).
 
 interface PluginBase {
   id: string;
@@ -107,6 +110,11 @@ export type DevPluginEntry = PluginBase & {
   kind: "dev";
 };
 
+export type ShellPluginEntry = PluginBase & {
+  kind: "shell";
+  html: string;
+};
+
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
@@ -116,7 +124,8 @@ export type PluginEntry =
   | FontPluginEntry
   | TemplatePluginEntry
   | WidgetPluginEntry
-  | DevPluginEntry;
+  | DevPluginEntry
+  | ShellPluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -320,6 +329,15 @@ export const usePlugins = create<PluginState>((set) => ({
             });
           } else if (manifest.type === "dev") {
             plugins.push({ kind: "dev", id, name, version, folder });
+          } else if (manifest.type === "shell") {
+            plugins.push({
+              kind: "shell",
+              id,
+              name,
+              version,
+              folder,
+              html: await readTextFile(await join(base, file)),
+            });
           } else if (manifest.type === "widget") {
             plugins.push({
               kind: "widget",
@@ -502,6 +520,17 @@ export function enabledWidgets(
   const disabled = parseDisabled(disabledCsv);
   return entries.filter(
     (e): e is WidgetPluginEntry => e.kind === "widget" && !disabled.has(e.id),
+  );
+}
+
+/** Shells habilitados (candidatos para settings.activeShell). */
+export function enabledShells(
+  entries: PluginEntry[],
+  disabledCsv: string | undefined,
+): ShellPluginEntry[] {
+  const disabled = parseDisabled(disabledCsv);
+  return entries.filter(
+    (e): e is ShellPluginEntry => e.kind === "shell" && !disabled.has(e.id),
   );
 }
 

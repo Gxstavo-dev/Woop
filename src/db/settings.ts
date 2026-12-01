@@ -16,6 +16,7 @@ const DEFAULTS: Settings = {
   colorTheme: "",
   layoutConfig: "",
   userCss: "",
+  activeShell: "",
   disabledPlugins: "",
 };
 
@@ -83,6 +84,7 @@ export async function getAllSettings(): Promise<Settings> {
     colorTheme: get("colorTheme"),
     layoutConfig: get("layoutConfig"),
     userCss: get("userCss"),
+    activeShell: get("activeShell"),
     disabledPlugins: get("disabledPlugins"),
   };
 }

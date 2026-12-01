@@ -211,6 +211,9 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 | `examples/plugins/woop-lang-de` | lang | Alemán completo (171 claves) |
 | `examples/plugins/woop-theme-ocean` | theme | Acentos azul océano + fondo azulado, con variante dark |
 | `examples/plugins/woop-theme-sunset` | theme | Paleta cálida completa (crema/café + terracota) |
+| `examples/plugins/woop-theme-midnight` | theme | Premium índigo/night — dark-first |
+| `examples/plugins/woop-theme-porcelain` | theme | Minimal cálido + acento teal |
+| `examples/plugins/woop-theme-forest` | theme | Verde esmeralda, neutros verde-grisáceos |
 | `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
 | `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
 | `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |

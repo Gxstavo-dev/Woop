@@ -214,6 +214,9 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 | `examples/plugins/woop-theme-midnight` | theme | Premium índigo/night — dark-first |
 | `examples/plugins/woop-theme-porcelain` | theme | Minimal cálido + acento teal |
 | `examples/plugins/woop-theme-forest` | theme | Verde esmeralda, neutros verde-grisáceos |
+| `examples/plugins/woop-theme-neon` | theme | Neon Nights — cyberpunk violeta/cian, glow, gradientes |
+| `examples/plugins/woop-theme-solar` | theme | Solar Dusk — lujo cálido ámbar, títulos serif, pastilla nav |
+| `examples/plugins/woop-theme-brutal` | theme | Brutal — alto contraste, esquinas 0, bordes gruesos, mayúsculas |
 | `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
 | `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
 | `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |

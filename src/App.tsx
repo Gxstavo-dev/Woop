@@ -41,7 +41,7 @@ function applyThemePlugin(theme: ThemePlugin | undefined) {
     el.id = THEME_STYLE_ID;
     document.head.appendChild(el);
   }
-  el.textContent = `:root{${decls(theme.vars)}}.dark{${decls(theme.vars)}${decls(theme.dark)}}`;
+  el.textContent = `:root{${decls(theme.vars)}}.dark{${decls(theme.vars)}${decls(theme.dark)}}\n${theme.css ?? ""}`;
 }
 
 export default function App() {

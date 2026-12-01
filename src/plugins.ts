@@ -54,6 +54,8 @@ export type ThemePluginEntry = PluginBase & {
   kind: "theme";
   vars: Record<string, string>;
   dark: Record<string, string>;
+  /** CSS extra del tema (radios, sombras, detalles) inyectado con el theme */
+  css?: string;
 };
 
 export type CssPluginEntry = PluginBase & {
@@ -127,6 +129,7 @@ export interface ThemePlugin {
   name: string;
   vars: Record<string, string>;
   dark: Record<string, string>;
+  css?: string;
 }
 
 interface PluginState {
@@ -212,6 +215,7 @@ export const usePlugins = create<PluginState>((set) => ({
             const data = (await readJson(await join(base, file))) as {
               vars?: unknown;
               dark?: unknown;
+              css?: unknown;
             } | null;
             plugins.push({
               kind: "theme",
@@ -221,6 +225,7 @@ export const usePlugins = create<PluginState>((set) => ({
               folder,
               vars: toStringMap(data?.vars),
               dark: toStringMap(data?.dark),
+              css: typeof data?.css === "string" ? data.css : undefined,
             });
           } else if (manifest.type === "css") {
             plugins.push({
@@ -365,7 +370,13 @@ export function themeMap(
   const themes: Record<string, ThemePlugin> = {};
   for (const e of entries) {
     if (e.kind !== "theme" || disabled.has(e.id)) continue;
-    themes[e.id] = { id: e.id, name: e.name, vars: e.vars, dark: e.dark };
+    themes[e.id] = {
+      id: e.id,
+      name: e.name,
+      vars: e.vars,
+      dark: e.dark,
+      css: e.css,
+    };
   }
   return themes;
 }

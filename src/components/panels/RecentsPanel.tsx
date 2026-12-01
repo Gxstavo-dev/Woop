@@ -1,9 +1,9 @@
 import Recents from "../Recents";
 
-export default function RecentsPanel() {
+export default function RecentsPanel({ variant }: { variant?: string }) {
   return (
     <div data-panel="recents">
-      <Recents />
+      <Recents variant={variant} />
     </div>
   );
 }

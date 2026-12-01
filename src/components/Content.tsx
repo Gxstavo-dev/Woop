@@ -46,7 +46,7 @@ function ContentPanels() {
     }
     const def = getPanel(p.id);
     if (!def) return null;
-    return <Fragment key={p.id}>{def.render()}</Fragment>;
+    return <Fragment key={p.id}>{def.render(p.props)}</Fragment>;
   };
 
   // agrupa paneles inline consecutivos en una fila horizontal

@@ -2,7 +2,7 @@ const es = {
   "dev.title": "Editor dev",
   "dev.exit": "Salir",
   "dev.cssHint": "CSS personalizado — se aplica al instante mientras escribes. Guarda para persistir.",
-  "dev.layoutHint": "Orden y visibilidad de paneles (JSON). Guarda para aplicar.",
+  "dev.layoutHint": "Orden, visibilidad y props (variant) de paneles (JSON). Variantes: chart line|bars|dots, calendar month|agenda, recents list|table|dots.",
   "dev.layoutInvalid": "JSON inválido",
   "dev.save": "Guardar",
   "dev.saved": "Guardado",
@@ -61,6 +61,9 @@ const es = {
   "recents.title": "Recientes",
   "recents.subtitle": "De los últimos 7 días",
   "recents.empty": "Sin oportunidades recientes",
+  "recents.colCompany": "Empresa",
+  "recents.colDate": "Fecha",
+  "recents.colStatus": "Estado",
 
   "chart.title": "Actividad de oportunidades",
   "chart.prevMonth": "Mes anterior",
@@ -77,6 +80,7 @@ const es = {
   "calendar.dow.sat": "SAB",
   "calendar.legendOffer": "Oferta registrada",
   "calendar.legendEvent": "Cita / evento",
+  "calendar.agendaTitle": "Agenda",
 
   "search.placeholder": "Búsqueda",
   "search.noResults": "Sin resultados para «{q}»",
@@ -228,7 +232,7 @@ const en: Record<TranslationKey, string> = {
   "dev.title": "Dev editor",
   "dev.exit": "Exit",
   "dev.cssHint": "Custom CSS — applied live while typing. Save to persist.",
-  "dev.layoutHint": "Panel order and visibility (JSON). Save to apply.",
+  "dev.layoutHint": "Panel order, visibility and props (variant) (JSON). Variants: chart line|bars|dots, calendar month|agenda, recents list|table|dots.",
   "dev.layoutInvalid": "Invalid JSON",
   "dev.save": "Save",
   "dev.saved": "Saved",
@@ -287,6 +291,9 @@ const en: Record<TranslationKey, string> = {
   "recents.title": "Recent",
   "recents.subtitle": "From the last 7 days",
   "recents.empty": "No recent opportunities",
+  "recents.colCompany": "Company",
+  "recents.colDate": "Date",
+  "recents.colStatus": "Status",
 
   "chart.title": "Opportunity activity",
   "chart.prevMonth": "Previous month",
@@ -303,6 +310,7 @@ const en: Record<TranslationKey, string> = {
   "calendar.dow.sat": "SAT",
   "calendar.legendOffer": "Offer registered",
   "calendar.legendEvent": "Appointment / event",
+  "calendar.agendaTitle": "Agenda",
 
   "search.placeholder": "Search",
   "search.noResults": "No results for «{q}»",

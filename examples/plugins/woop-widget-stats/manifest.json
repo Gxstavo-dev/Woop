@@ -1,7 +1,0 @@
-{
-  "id": "woop-widget-stats",
-  "name": "Estadísticas",
-  "version": "1.0.0",
-  "type": "widget",
-  "file": "widget.html"
-}

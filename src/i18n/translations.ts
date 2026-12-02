@@ -182,7 +182,7 @@ const es = {
   "plugins.delete": "Eliminar {name}",
   "plugins.confirmDelete":
     "¿Eliminar «{name}»? Se borrará su carpeta permanentemente.",
-  "plugins.install": "Instalar plugin…",
+  "plugins.install": "Instalar plugins…",
   "plugins.openFolder": "Abrir carpeta",
   "plugins.installFailed":
     "No se pudo instalar: {error}",
@@ -416,7 +416,7 @@ const en: Record<TranslationKey, string> = {
   "plugins.delete": "Delete {name}",
   "plugins.confirmDelete":
     "Delete «{name}»? Its folder will be permanently removed.",
-  "plugins.install": "Install plugin…",
+  "plugins.install": "Install plugins…",
   "plugins.openFolder": "Open folder",
   "plugins.installFailed":
     "Could not install: {error}",

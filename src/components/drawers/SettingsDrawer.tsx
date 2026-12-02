@@ -430,9 +430,24 @@ function PluginsSection({ settings, saved, flash, update }: Ctx) {
     setInstalling(true);
     setInstallError("");
     try {
-      const src = await openDialog({ directory: true });
-      if (!src || Array.isArray(src)) return;
-      await installPlugin(src);
+      const src = await openDialog({ directory: true, multiple: true });
+      if (!src) return;
+      const dirs = Array.isArray(src) ? src : [src];
+      const errors: string[] = [];
+      for (const dir of dirs) {
+        try {
+          await installPlugin(dir);
+        } catch (e) {
+          errors.push(
+            `${dir.split("/").pop()}: ${e instanceof Error ? e.message : String(e)}`,
+          );
+        }
+      }
+      if (errors.length > 0) {
+        setInstallError(
+          t("plugins.installFailed", { error: errors.join(" · ") }),
+        );
+      }
       await loadPlugins();
     } catch (e) {
       setInstallError(

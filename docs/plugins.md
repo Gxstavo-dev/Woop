@@ -77,6 +77,7 @@ Todo plugin necesita `manifest.json`:
 ```
 
 - `vars` se inyecta en `:root` **y** en `.dark`; `dark` añade overrides solo en modo oscuro.
+- `css` (opcional) es un string con **CSS extra** del tema (radios, sombras, gradientes, detalles) que se inyecta junto con las variables — convierte al theme en un paquete de diseño completo, no solo colores. Ejemplos: `woop-theme-neon`, `woop-theme-solar`, `woop-theme-brutal`.
 - Se inyecta como `<style id="woop-plugin-theme">` en `<head>`.
 - Se elige en **Opciones → Apariencia → Tema de color** (persiste en `settings.colorTheme`).
 - Pueden sobrescribirse cualquier variable `--c-*` (colores de paleta, `--c-app`…), no solo azules.
@@ -228,25 +229,28 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 
 | Plugin | Tipo | Qué hace |
 |---|---|---|
-| `examples/plugins/woop-lang-fr` | lang | Francés parcial (~40 claves visibles) |
-| `examples/plugins/woop-lang-de` | lang | Alemán completo (171 claves) |
+| `examples/plugins/woop-lang-de` | lang | Alemán completo (199 claves) |
+| `examples/plugins/woop-lang-fr` | lang | Francés completo (199 claves) |
+| `examples/plugins/woop-lang-pt-br` | lang | Portugués de Brasil completo (199 claves) |
+| `examples/plugins/woop-lang-it` | lang | Italiano completo (199 claves) |
+| `examples/plugins/woop-lang-nl` | lang | Neerlandés completo (199 claves) |
+| `examples/plugins/woop-lang-pl` | lang | Polaco completo (199 claves) |
+| `examples/plugins/woop-lang-tr` | lang | Turco completo (199 claves) |
+| `examples/plugins/woop-lang-cs` | lang | Checo completo (199 claves) |
+| `examples/plugins/woop-lang-ar` | lang | Árabe completo (199 claves) |
+| `examples/plugins/woop-lang-el` | lang | Griego completo (199 claves) |
+| `examples/plugins/woop-lang-ko` | lang | Coreano completo (199 claves) |
 | `examples/plugins/woop-theme-ocean` | theme | Acentos azul océano + fondo azulado, con variante dark |
 | `examples/plugins/woop-theme-sunset` | theme | Paleta cálida completa (crema/café + terracota) |
 | `examples/plugins/woop-theme-midnight` | theme | Premium índigo/night — dark-first |
 | `examples/plugins/woop-theme-porcelain` | theme | Minimal cálido + acento teal |
 | `examples/plugins/woop-theme-forest` | theme | Verde esmeralda, neutros verde-grisáceos |
-| `examples/plugins/woop-theme-neon` | theme | Neon Nights — cyberpunk violeta/cian, glow, gradientes |
-| `examples/plugins/woop-theme-solar` | theme | Solar Dusk — lujo cálido ámbar, títulos serif, pastilla nav |
-| `examples/plugins/woop-theme-brutal` | theme | Brutal — alto contraste, esquinas 0, bordes gruesos, mayúsculas |
+| `examples/plugins/woop-theme-neon` | theme | Neon Nights — cyberpunk violeta/cian, glow, gradientes, CSS extra |
+| `examples/plugins/woop-theme-solar` | theme | Solar Dusk — lujo cálido ámbar, títulos serif, CSS extra |
+| `examples/plugins/woop-theme-brutal` | theme | Brutal — alto contraste, esquinas 0, bordes gruesos, CSS extra |
 | `examples/plugins/woop-snippets-tech` | snippets | Requisitos y beneficios tech en español |
-| `examples/plugins/woop-css-rounded` | css | Radios más grandes y transiciones suaves |
-| `examples/plugins/woop-shortcuts-dvorak` | shortcut | Remapea los 3 atajos globales |
-| `examples/plugins/woop-font-plex` | font | IBM Plex Sans + Mono (si están instaladas) |
 | `examples/plugins/woop-templates-dev` | template | 3 plantillas de oferta dev |
 | `examples/plugins/woop-templates-premium` | template | 3 plantillas premium (fintech/SaaS/AI) |
-| `examples/plugins/woop-widget-stats` | widget | Panel de resumen por estado (iframe sandbox) |
-| `examples/plugins/woop-dev-mode` | dev | Habilita el icono `</>` del modo dev |
-| `examples/plugins/woop-shell-focus` | shell | Interfaz Notion-style: sidebar + editor inline (usa la API de acciones) |
 
 ## Gestión desde la app
 

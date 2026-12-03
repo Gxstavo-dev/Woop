@@ -7,7 +7,8 @@ App de escritorio para dar seguimiento a **oportunidades laborales y freelance**
 ## Qué puedes hacer
 
 - **Ofertas**: crea y edita ofertas de trabajo/freelance con empresa, enlace, ubicación, salario por periodo, beneficios y requisitos.
-- **Estados**: pendiente → contratada / rechazada, con selector visual.
+- **Estados**: pipeline de 8 etapas (guardada → postulada → entrevista → prueba técnica → oferta → contratada/rechazada/retirada), con selector visual y fecha de último cambio.
+- **Kanban**: vista de tablero con drag & drop y soporte de teclado (`Ctrl+B`).
 - **Eventos**: entrevistas y recordatorios con avisos configurables.
 - **Paneles**: gráfica de actividad, calendario y ofertas recientes en un dashboard fijo.
 - **Búsqueda global** con `Ctrl+K`.

@@ -1,3 +1,7 @@
+import type { OpportunityStatus } from "../domain/status";
+
+export type { OpportunityStatus };
+
 export type OpportunityType = "job" | "freelance";
 export type SalaryPeriod =
   | "hourly"
@@ -6,7 +10,6 @@ export type SalaryPeriod =
   | "biweekly"
   | "monthly"
   | "project";
-export type OpportunityStatus = "pending" | "rejected" | "hired";
 
 export interface Opportunity {
   id: string;
@@ -18,6 +21,8 @@ export interface Opportunity {
   salary_currency: string;
   salary_period: SalaryPeriod;
   status: OpportunityStatus;
+  /** Última vez que cambió `status` (ISO). Null en filas muy antiguas. */
+  status_changed_at: string | null;
   applied_at: string;
   notes: string | null;
   created_at: string;

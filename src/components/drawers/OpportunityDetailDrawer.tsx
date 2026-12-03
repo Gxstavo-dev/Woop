@@ -11,20 +11,7 @@ import {
   type OpportunityStatus,
   type SalaryPeriod,
 } from "../../db";
-
-const STATUS_COLOR: Record<OpportunityStatus, string> = {
-  pending: "text-amber-600",
-  rejected: "text-red-500",
-  hired: "text-green-600",
-};
-
-const STATUS_DOT: Record<OpportunityStatus, string> = {
-  pending: "bg-amber-500",
-  rejected: "bg-red-500",
-  hired: "bg-green-600",
-};
-
-const STATUSES: OpportunityStatus[] = ["pending", "rejected", "hired"];
+import { OPPORTUNITY_STATUSES, statusMeta } from "../../domain/status";
 
 export default function OpportunityDetailDrawer() {
   const t = useT();
@@ -122,11 +109,11 @@ export default function OpportunityDetailDrawer() {
                 onChange={(v) => changeStatus(v as OpportunityStatus)}
                 ariaLabel={t("detail.statusAria")}
                 className="w-36"
-                options={STATUSES.map((s) => ({
-                  value: s,
-                  label: t(`status.${s}`),
-                  className: STATUS_COLOR[s],
-                  dotClassName: STATUS_DOT[s],
+                options={OPPORTUNITY_STATUSES.map((s) => ({
+                  value: s.id,
+                  label: t(`status.${s.id}`),
+                  className: statusMeta(s.id).textClass,
+                  dotClassName: statusMeta(s.id).dotClass,
                 }))}
               />
             </div>

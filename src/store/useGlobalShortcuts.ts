@@ -17,7 +17,7 @@ function normalizeKey(e: KeyboardEvent): string {
 }
 
 export function useGlobalShortcuts() {
-  const { view, openCreate, openSearch, openSettings, close } =
+  const { view, openCreate, openSearch, openSettings, openBoard, close } =
     useDrawerStore();
 
   useEffect(() => {
@@ -30,9 +30,11 @@ export function useGlobalShortcuts() {
             ? () => (view === "search" ? close() : openSearch())
             : key === "n"
               ? () => (view === "create" ? close() : openCreate())
-              : key === ","
-                ? () => (view === "settings" ? close() : openSettings())
-                : null
+              : key === "b"
+                ? () => (view === "board" ? close() : openBoard())
+                : key === ","
+                  ? () => (view === "settings" ? close() : openSettings())
+                  : null
           : null;
       if (run) {
         e.preventDefault();
@@ -41,5 +43,5 @@ export function useGlobalShortcuts() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, openCreate, openSearch, openSettings, close]);
+  }, [view, openCreate, openSearch, openSettings, openBoard, close]);
 }

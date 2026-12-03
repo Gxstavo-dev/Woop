@@ -2,13 +2,8 @@ import { ArrowRightFromLine, Clock } from "lucide-react";
 import { useOpportunitiesStore } from "../store/useOpportunities";
 import { useDrawerStore } from "../store/useDrawerStore";
 import { useT } from "../i18n/useT";
+import { statusMeta } from "../domain/status";
 import type { OpportunityStatus } from "../db";
-
-const STATUS_COLOR: Record<OpportunityStatus, string> = {
-  pending: "text-yellow-500",
-  hired: "text-green-500",
-  rejected: "text-red-500",
-};
 
 interface RecentItemTypes {
   label: string;
@@ -31,7 +26,7 @@ function RecentItem({ label, status, index, onClick }: RecentItemTypes) {
         <p className="text-[13px] select-none truncate">{label}</p>
       </section>
       <section className="w-30 h-full flex items-center justify-center shrink-0">
-        <p className={`text-[13px] select-none ${STATUS_COLOR[status]}`}>
+        <p className={`text-[13px] select-none ${statusMeta(status).textClass}`}>
           {t(`status.${status}`)}
         </p>
       </section>

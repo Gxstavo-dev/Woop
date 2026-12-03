@@ -36,11 +36,12 @@ async function linkBenefit(
 export async function createOpportunity(input: OpportunityInput): Promise<string> {
   const db = await getDb();
   const id = crypto.randomUUID();
+  const appliedAt = input.applied_at ?? now();
   await db.execute(
     `INSERT INTO opportunities
       (id, type, company_name, source_url, location, salary_amount,
-       salary_currency, salary_period, status, applied_at, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       salary_currency, salary_period, status, status_changed_at, applied_at, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       input.type,
@@ -50,8 +51,9 @@ export async function createOpportunity(input: OpportunityInput): Promise<string
       input.salary_amount ?? null,
       input.salary_currency ?? "MXN",
       input.salary_period ?? "weekly",
-      input.status ?? "pending",
-      input.applied_at ?? now(),
+      input.status ?? "saved",
+      appliedAt,
+      appliedAt,
       input.notes ?? null,
     ],
   );
@@ -97,11 +99,12 @@ export async function updateOpportunity(input: OpportunityUpdate): Promise<void>
     (k) => (fields as Record<string, unknown>)[k] !== undefined,
   );
   if (keys.length > 0) {
+    const statusChanged = keys.includes("status");
     const setClause = keys.map((k) => `${k} = ?`).join(", ");
     const values = keys.map((k) => (fields as Record<string, unknown>)[k]);
     await db.execute(
-      `UPDATE opportunities SET ${setClause}, updated_at = ? WHERE id = ?`,
-      [...values, now(), id],
+      `UPDATE opportunities SET ${setClause}${statusChanged ? ", status_changed_at = ?" : ""}, updated_at = ? WHERE id = ?`,
+      [...values, ...(statusChanged ? [now()] : []), now(), id],
     );
   }
   if (benefits !== undefined) {

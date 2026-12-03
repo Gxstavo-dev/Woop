@@ -4,19 +4,13 @@ import Drawer from "../drawer/Drawer";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT, useLocale } from "../../i18n/useT";
+import { OPPORTUNITY_STATUSES, statusMeta } from "../../domain/status";
+import { ViewToggle } from "./KanbanDrawer";
 import type { Opportunity, OpportunityStatus, SalaryPeriod } from "../../db";
-
-const STATUS_COLOR: Record<OpportunityStatus, string> = {
-  pending: "text-amber-600",
-  rejected: "text-red-500",
-  hired: "text-green-600",
-};
 
 const FILTERS: { value: OpportunityStatus | "all" }[] = [
   { value: "all" },
-  { value: "pending" },
-  { value: "hired" },
-  { value: "rejected" },
+  ...OPPORTUNITY_STATUSES.map((s) => ({ value: s.id })),
 ];
 
 export default function OpportunitiesListDrawer() {
@@ -51,7 +45,7 @@ export default function OpportunitiesListDrawer() {
       className="h-[70vh]"
       title={t("list.title", { count: filtered.length })}
     >
-      <div className="flex shrink-0 items-center gap-1 border-b border-neutral-100 px-4 py-2">
+      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-neutral-100 px-4 py-2">
         {FILTERS.map((f) => (
           <button
             key={f.value}
@@ -65,6 +59,9 @@ export default function OpportunitiesListDrawer() {
             {t(`statusPlural.${f.value}`)}
           </button>
         ))}
+        <span className="ml-auto">
+          <ViewToggle />
+        </span>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto p-2">
         {filtered.length === 0 && (
@@ -97,7 +94,7 @@ export default function OpportunitiesListDrawer() {
                 {formatDate(opp.applied_at)}
               </span>
               <span
-                className={`w-20 shrink-0 text-right text-[12px] ${STATUS_COLOR[opp.status]}`}
+                className={`w-20 shrink-0 text-right text-[12px] ${statusMeta(opp.status).textClass}`}
               >
                 {t(`status.${opp.status}`)}
               </span>

@@ -1,5 +1,6 @@
 import { getDb } from "./client";
 import { SETTINGS_KEYS } from "./settings";
+import { normalizeLegacyStatus } from "../domain/status";
 
 const VALID_SETTING_KEYS = new Set<string>(SETTINGS_KEYS);
 
@@ -101,10 +102,19 @@ export async function importAllData(data: ExportPayload): Promise<void> {
     }
   };
   await ins("benefits", (data.benefits ?? []) as Record<string, unknown>[]);
-  await ins(
-    "opportunities",
-    (data.opportunities ?? []) as Record<string, unknown>[],
+  // Backups viejos pueden traer status 'pending' (o valores ya inexistentes):
+  // se normalizan al pipeline actual y se rellena status_changed_at si falta.
+  const opportunities = ((data.opportunities ?? []) as Record<string, unknown>[]).map(
+    (r) => ({
+      ...r,
+      status: normalizeLegacyStatus(r.status),
+      status_changed_at:
+        typeof r.status_changed_at === "string" && r.status_changed_at
+          ? r.status_changed_at
+          : (r.updated_at ?? r.applied_at ?? r.created_at ?? null),
+    }),
   );
+  await ins("opportunities", opportunities);
   await ins(
     "opportunity_benefits",
     (data.opportunity_benefits ?? []) as Record<string, unknown>[],

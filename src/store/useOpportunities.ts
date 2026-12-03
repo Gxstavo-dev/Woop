@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import type { Opportunity, OpportunityInput, OpportunityUpdate } from "../db/types";
+import type {
+  Opportunity,
+  OpportunityInput,
+  OpportunityStatus,
+  OpportunityUpdate,
+} from "../db/types";
 import {
   activityByDay,
   countByType,
@@ -28,6 +33,8 @@ interface OpportunitiesState {
   search: (text: string) => Promise<Opportunity[]>;
   create: (input: OpportunityInput) => Promise<string>;
   update: (input: OpportunityUpdate) => Promise<void>;
+  /** Cambio de estado optimista: aplica en local, persiste y revierte si falla. */
+  setStatus: (id: string, status: OpportunityStatus) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
 
@@ -92,6 +99,24 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   update: async (input) => {
     await updateOpportunity(input);
     await reload(set, get);
+  },
+
+  setStatus: async (id, status) => {
+    const prev = get().opportunities;
+    const ts = new Date().toISOString();
+    set({
+      opportunities: prev.map((o) =>
+        o.id === id ? { ...o, status, status_changed_at: ts } : o,
+      ),
+    });
+    try {
+      await updateOpportunity({ id, status });
+      await reload(set, get);
+    } catch (e) {
+      set({ opportunities: prev });
+      console.error("setStatus failed:", e);
+      throw e;
+    }
   },
 
   remove: async (id) => {

@@ -1,12 +1,7 @@
 import Drawer from "../drawer/Drawer";
 import { useT, useLocale } from "../../i18n/useT";
-import type { Opportunity, OpportunityStatus } from "../../db";
-
-const STATUS_COLOR: Record<OpportunityStatus, string> = {
-  pending: "text-amber-600",
-  rejected: "text-red-500",
-  hired: "text-green-600",
-};
+import { statusMeta } from "../../domain/status";
+import type { Opportunity } from "../../db";
 
 interface DayPickerDrawerProps {
   open: boolean;
@@ -58,7 +53,7 @@ export default function DayPickerDrawer({
                 </p>
               </div>
               <span
-                className={`shrink-0 text-[12px] ${STATUS_COLOR[opp.status]}`}
+                className={`shrink-0 text-[12px] ${statusMeta(opp.status).textClass}`}
               >
                 {t(`status.${opp.status}`)}
               </span>

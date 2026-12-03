@@ -8,13 +8,8 @@ import Drawer from "../drawer/Drawer";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
-import type { Opportunity, OpportunityStatus } from "../../db";
-
-const STATUS_COLOR: Record<OpportunityStatus, string> = {
-  pending: "text-amber-600",
-  rejected: "text-red-500",
-  hired: "text-green-600",
-};
+import type { Opportunity } from "../../db";
+import { statusMeta } from "../../domain/status";
 
 export default function SearchCommand() {
   const t = useT();
@@ -111,7 +106,7 @@ export default function SearchCommand() {
                   )}
                 </span>
                 <span
-                  className={`shrink-0 text-[12px] ${STATUS_COLOR[opp.status]}`}
+                  className={`shrink-0 text-[12px] ${statusMeta(opp.status).textClass}`}
                 >
                   {t(`status.${opp.status}`)}
                 </span>

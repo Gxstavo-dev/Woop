@@ -917,6 +917,7 @@ function ShortcutsSection() {
   const rows: [string, string][] = [
     [t("shortcuts.search"), `${MOD} K`],
     [t("shortcuts.newOffer"), `${MOD} N`],
+    [t("shortcuts.board"), `${MOD} B`],
     [t("shortcuts.settings"), `${MOD} ,`],
     [t("common.close"), "Esc"],
   ];

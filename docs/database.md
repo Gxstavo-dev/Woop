@@ -6,7 +6,7 @@ SQLite vía `tauri-plugin-sql`. La conexión es `sqlite:woop.db` (resuelve a `~/
 
 | Tabla | Contenido |
 |---|---|
-| `opportunities` | ofertas: tipo (job/freelance), empresa, url, ubicación, sueldo, estado, `applied_at`, notas |
+| `opportunities` | ofertas: tipo (job/freelance), empresa, url, ubicación, sueldo, estado (pipeline de 8, ver abajo), `status_changed_at`, `applied_at`, notas |
 | `benefits` | catálogo de beneficios (nombre único) |
 | `opportunity_benefits` | N:M oferta↔beneficio, `ON DELETE CASCADE` |
 | `requirements` | requisitos por oferta, con `position` |
@@ -23,7 +23,11 @@ Para cambiar el esquema o agregar datos semilla:
 2. Registrarlo en `src-tauri/src/lib.rs` dentro de `add_migrations` con `Migration { version, description, sql: include_str!(...), kind: MigrationKind::Up }`.
 3. `INSERT OR IGNORE` para seeds de `settings` (así reinstalar no duplica ni falla).
 
-Migraciones existentes: `001_init` a `011_remove_dev_shell` (011 elimina las claves `layoutConfig`, `userCss`, `activeShell` y `devMode` de `settings`).
+Migraciones existentes: `001_init` a `012_pipeline_status` (011 elimina claves de dev/shell; 012 reconstruye `opportunities` con el CHECK del pipeline y `status_changed_at`, mapeando `pending` → `applied`).
+
+## Pipeline de estados
+
+`opportunities.status` admite 8 valores definidos en `src/domain/status.ts` (única fuente de verdad): `saved`, `applied`, `interview`, `technical_test`, `offer`, `hired`, `rejected`, `withdrawn`. Finales: `hired`, `rejected`, `withdrawn`. `status_changed_at` se actualiza en cada cambio de estado y alimenta el kanban (días en etapa). Los backups viejos con `pending` se normalizan a `applied` al importar.
 
 ## Capa `src/db/`
 

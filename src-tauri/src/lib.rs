@@ -159,6 +159,12 @@ pub fn run() {
                             sql: include_str!("../migrations/011_remove_dev_shell.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 12,
+                            description: "pipeline status + status_changed_at",
+                            sql: include_str!("../migrations/012_pipeline_status.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

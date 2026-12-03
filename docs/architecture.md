@@ -19,8 +19,10 @@ src/
   plugins.ts               # loader de plugins (5 tipos: lang/theme/snippets/
                            # font/template)
   i18n/
-    translations.ts        # diccionario es/en (~145 claves)
+    translations.ts        # diccionario es/en (~195 claves)
     useT.ts                # useT(), useLocale(), useCssVar()
+  domain/
+    status.ts              # pipeline de estados (8) + metadatos/UI + tests
   utils/
     color.ts               # accentScale(): hex → escala blue-*
     image.ts               # pickImageDataUrl(), resizeImage()
@@ -36,8 +38,8 @@ src/
   store/
     useOpportunities.ts    # ofertas, eventos, actividad, búsqueda
     useSettings.ts         # settings tipados + update()
-    useDrawerStore.ts      # vista activa: none/create/detail/search/list/settings
-    useGlobalShortcuts.ts  # ⌘K ⌘N ⌘,
+    useDrawerStore.ts      # vista activa: none/create/detail/search/list/board/settings
+    useGlobalShortcuts.ts  # ⌘K ⌘N ⌘B ⌘,
   components/
     TitleBar.tsx           # barra superior arrastrable (logo + avatar + nombre)
     Content.tsx            # layout principal fijo (chart + calendar + recents)
@@ -49,7 +51,7 @@ src/
     drawer/Drawer.tsx      # Drawer base reutilizable
     fields/InlineField.tsx # campo inline con lápiz
     drawers/               # CreateOffer, OpportunityDetail, SearchCommand,
-                           # OpportunitiesList, Settings, DayPicker
+                           # OpportunitiesList, Kanban, Settings, DayPicker
 src-tauri/
   migrations/00N_*.sql     # migraciones versionadas
   capabilities/default.json

@@ -1,12 +1,13 @@
-# Claves de traducción (175)
+# Claves de traducción (195)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
-## nav (4)
+## nav (5)
 
 - `nav.newOffer`
 - `nav.search`
 - `nav.all`
+- `nav.board`
 - `nav.settings`
 
 ## common (7)
@@ -19,18 +20,28 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `common.edit`
 - `common.delete`
 
-## status (3)
+## status (8)
 
-- `status.pending`
+- `status.saved`
+- `status.applied`
+- `status.interview`
+- `status.technical_test`
+- `status.offer`
 - `status.hired`
 - `status.rejected`
+- `status.withdrawn`
 
-## statusPlural (4)
+## statusPlural (9)
 
 - `statusPlural.all`
-- `statusPlural.pending`
+- `statusPlural.saved`
+- `statusPlural.applied`
+- `statusPlural.interview`
+- `statusPlural.technical_test`
+- `statusPlural.offer`
 - `statusPlural.hired`
 - `statusPlural.rejected`
+- `statusPlural.withdrawn`
 
 ## type (3)
 
@@ -251,11 +262,23 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `data.dangerWord`
 - `data.dangerButton`
 
-## shortcuts (3)
+## shortcuts (4)
 
 - `shortcuts.search`
 - `shortcuts.newOffer`
+- `shortcuts.board`
 - `shortcuts.settings`
+
+## kanban (8)
+
+- `kanban.viewList`
+- `kanban.viewBoard`
+- `kanban.searchPlaceholder`
+- `kanban.daysInStage`
+- `kanban.empty`
+- `kanban.collapse`
+- `kanban.expand`
+- `kanban.movedTo`
 
 ## about (4)
 
@@ -263,4 +286,3 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `about.repo`
 - `about.database`
 - `about.showInFolder`
-

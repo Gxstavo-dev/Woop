@@ -69,6 +69,9 @@ export default function Drawer({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // Elementos internos (p. ej. tarjetas del kanban en modo mover)
+        // pueden consumir Escape sin cerrar el drawer.
+        if ((e.target as HTMLElement).closest?.("[data-esc-keep]")) return;
         e.stopPropagation();
         onClose();
         return;

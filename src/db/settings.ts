@@ -1,6 +1,22 @@
 import { getDb } from "./client";
 import type { Settings } from "./types";
 
+export const SETTINGS_KEYS = [
+  "currency",
+  "theme",
+  "salaryPeriod",
+  "firstDayOfWeek",
+  "dateFormat",
+  "locale",
+  "reminderMinutes",
+  "userName",
+  "avatar",
+  "showEventTime",
+  "accentColor",
+  "colorTheme",
+  "disabledPlugins",
+] as const;
+
 const DEFAULTS: Settings = {
   currency: "MXN",
   theme: "system",
@@ -14,9 +30,6 @@ const DEFAULTS: Settings = {
   showEventTime: true,
   accentColor: "",
   colorTheme: "",
-  layoutConfig: "",
-  userCss: "",
-  activeShell: "",
   disabledPlugins: "",
 };
 
@@ -30,8 +43,6 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
-  if (key === "layoutConfig" || key === "userCss")
-    return raw.slice(0, 50000) as Settings[K];
   return raw as Settings[K];
 }
 
@@ -82,9 +93,6 @@ export async function getAllSettings(): Promise<Settings> {
     showEventTime: get("showEventTime"),
     accentColor: get("accentColor"),
     colorTheme: get("colorTheme"),
-    layoutConfig: get("layoutConfig"),
-    userCss: get("userCss"),
-    activeShell: get("activeShell"),
     disabledPlugins: get("disabledPlugins"),
   };
 }

@@ -18,28 +18,24 @@ woop es una aplicación de escritorio para dar seguimiento a **oportunidades lab
 ### Eventos y calendario
 
 - Eventos asociados (entrevistas, deadlines, recordatorios) con fecha/hora.
-- Panel de calendario mensual y vista "agenda" cronológica.
+- Panel de calendario mensual con ofertas y eventos marcados.
 - Recordatorios configurables (avisar X minutos antes) y opción de mostrar la hora.
 
 ### Paneles de contenido
 
-La pantalla principal se compone de paneles configurables:
+La pantalla principal tiene un layout fijo con tres paneles:
 
 | Panel | Qué muestra |
 |---|---|
-| **Gráfica** | Actividad de ofertas por día/mes — variantes: línea, barras, heatmap de puntos |
-| **Calendario** | Mes actual con ofertas y eventos — variantes: mensual, agenda |
-| **Recientes** | Últimas ofertas de los 7 días — variantes: lista, tabla, puntos de colores |
-| **Widgets** | Paneles HTML de plugins (iframe sandbox) |
+| **Gráfica** | Actividad de ofertas por día/mes (línea temporal con navegación mensual) |
+| **Calendario** | Mes actual con ofertas y eventos marcados |
+| **Recientes** | Últimas ofertas de los 7 días |
 
-El orden, visibilidad y variante de cada panel se edita desde el **modo dev** (editor integrado) o directamente en `settings.layoutConfig`.
+### Personalización
 
-### Personalización total
-
-- **Temas**: claro/oscuro/sistema + color de acento personalizado + **temas por plugin** (8 incluidos: Ocean, Sunset, Midnight, Porcelain, Forest, Neon Nights, Solar Dusk, Brutal).
+- **Temas**: claro/oscuro/sistema + color de acento personalizado + **temas por plugin** (8 incluidos: Ocean, Sunset, Midnight, Porcelain, Forest, Neon Nights, Solar Dusk, Brutal — algunos con CSS extra).
 - **Idiomas**: es + en integrados; 11 packs de idioma instalables (de, fr, pt-BR, it, nl, pl, tr, cs, ar, el, ko).
-- **Modo dev** (`</>` en el nav, requiere plugin `dev`): editor con CodeMirror para CSS en vivo, layout JSON y toggles de widgets.
-- **Shells**: plugins que reemplazan toda la interfaz (tipo "app dentro de la app" con API de acciones completa).
+- **Snippets, plantillas y fuentes** personalizables por plugin.
 
 ## Sistema de plugins
 
@@ -49,16 +45,11 @@ Tipos soportados:
 
 | Tipo | Qué aporta |
 |---|---|
-| `lang` | Pack de idioma (199 claves, fallback automático) |
+| `lang` | Pack de idioma (175 claves, fallback automático) |
 | `theme` | Tema de color: variables `--c-*` + CSS extra opcional |
-| `css` | CSS libre inyectado al final del `<head>` |
 | `font` | Familia tipográfica del sistema (sans/mono) |
 | `snippets` | Autocompletado de beneficios/requisitos |
 | `template` | Plantillas que rellenan el formulario de oferta |
-| `shortcut` | Remapeo de atajos globales |
-| `widget` | Panel HTML en iframe sandbox con API postMessage |
-| `shell` | Interfaz completa alternativa (reemplaza el contenido) |
-| `dev` | Habilita el modo dev (editor CSS/Layout/Widgets) |
 
 Documentación técnica completa del formato: [docs/plugins.md](docs/plugins.md).
 
@@ -75,21 +66,19 @@ Documentación técnica completa del formato: [docs/plugins.md](docs/plugins.md)
 | `Ctrl+K` | Búsqueda global |
 | `Ctrl+N` | Nueva oferta |
 | `Ctrl+,` | Opciones |
-
-(Los atajos son remapeables con plugins tipo `shortcut`.)
+| `Esc` | Cerrar overlays |
 
 ## Estructura del repo
 
 ```
 src/
   components/    UI: drawers, formularios, paneles
-  layout/        Registro y renderizado de paneles
   i18n/          Diccionario es/en + hook useT + locales de plugins
   plugins.ts     Loader y helpers del sistema de plugins
   stores/        Estado global (Zustand)
   db/            Capa de acceso a SQLite
 src-tauri/       Backend Rust: ventana, validación de plugins, SQL
-examples/plugins/ 23 plugins de ejemplo listos para instalar
+examples/plugins/ 22 plugins de ejemplo listos para instalar
 docs/            Documentación técnica (arquitectura, db, i18n, plugins…)
 ```
 

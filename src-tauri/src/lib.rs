@@ -34,16 +34,14 @@ fn install_plugin_dir(app: tauri::AppHandle, src: String) -> Result<String, Stri
     let ty = manifest.get("type").and_then(|v| v.as_str()).unwrap_or("");
     if !matches!(
         ty,
-        "lang" | "theme" | "css" | "snippets" | "shortcut" | "font" | "template"
-        | "widget" | "dev" | "shell"
+        "lang" | "theme" | "snippets" | "font" | "template"
     ) {
         return Err(
-            "type debe ser \"lang\", \"theme\", \"css\", \"snippets\", \"shortcut\", \"font\", \"template\", \"widget\" o \"dev\" o \"shell\""
+            "type debe ser \"lang\", \"theme\", \"snippets\", \"font\" o \"template\""
                 .into(),
         );
     }
-    // type "dev" no usa "file": solo habilita el modo dev
-    if ty != "dev" && manifest.get("file").and_then(|v| v.as_str()).is_none() {
+    if manifest.get("file").and_then(|v| v.as_str()).is_none() {
         return Err("falta el campo \"file\"".into());
     }
     if ty == "lang" && manifest.get("locale").and_then(|v| v.as_str()).is_none() {
@@ -153,6 +151,12 @@ pub fn run() {
                             version: 10,
                             description: "active shell plugin",
                             sql: include_str!("../migrations/010_active_shell.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
+                        tauri_plugin_sql::Migration {
+                            version: 11,
+                            description: "remove dev mode and shell settings",
+                            sql: include_str!("../migrations/011_remove_dev_shell.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
                     ],

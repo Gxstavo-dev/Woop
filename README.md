@@ -9,22 +9,20 @@ App de escritorio para dar seguimiento a **oportunidades laborales y freelance**
 - **Ofertas**: crea y edita ofertas de trabajo/freelance con empresa, enlace, ubicación, salario por periodo, beneficios y requisitos.
 - **Estados**: pendiente → contratada / rechazada, con selector visual.
 - **Eventos**: entrevistas y recordatorios con avisos configurables.
-- **Paneles**: gráfica de actividad, calendario, recientes — reordenables, ocultables y con variantes (línea/barras/heatmap, agenda, tabla/dots).
+- **Paneles**: gráfica de actividad, calendario y ofertas recientes en un dashboard fijo.
 - **Búsqueda global** con `Ctrl+K`.
 
 ## Personalización
 
-- **Temas**: claro/oscuro/sistema, color de acento y 8 temas completos por plugin (desde minimal porcelain hasta neon cyberpunk).
+- **Temas**: claro/oscuro/sistema, color de acento y 8 temas completos por plugin (desde minimal porcelain hasta neon cyberpunk, algunos con CSS extra).
 - **Idiomas**: español e inglés integrados + 11 packs instalables (alemán, francés, portugués, italiano, neerlandés, polaco, turco, checo, árabe, griego, coreano).
-- **Modo dev**: editor integrado (CSS en vivo, layout JSON, widgets) activado por plugin.
-- **CSS, fuentes, snippets, plantillas y atajos** personalizables por plugin.
-- **Shells**: interfaces alternativas completas que reemplazan la app (tipo "app dentro de la app").
+- **Snippets, plantillas y fuentes** personalizables por plugin.
 
 ## Plugins
 
-Sistema de extensiones por archivos JSON — **sin ejecución de código**, seguro por diseño. 10 tipos: `lang`, `theme`, `css`, `font`, `snippets`, `template`, `shortcut`, `widget`, `shell`, `dev`.
+Sistema de extensiones por archivos JSON — **sin ejecución de código**, seguro por diseño. 5 tipos: `lang`, `theme`, `font`, `snippets`, `template`.
 
-23 plugins de ejemplo en [`examples/plugins/`](examples/plugins/) — instálalos desde **Opciones → Plugins → Instalar plugins…** (multi-selección).
+22 plugins de ejemplo en [`examples/plugins/`](examples/plugins/) — instálalos desde **Opciones → Plugins → Instalar plugins…** (multi-selección).
 
 Docs completas: [DOCUMENTATION.md](DOCUMENTATION.md) · [docs/plugins.md](docs/plugins.md)
 

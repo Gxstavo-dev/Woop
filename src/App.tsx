@@ -9,11 +9,9 @@ import OpportunitiesListDrawer from "./components/drawers/OpportunitiesListDrawe
 import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
-import { useDevStore } from "./store/useDevStore";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
 import { accentScale } from "./utils/color";
 import {
-  effectiveCss,
   fontCss,
   themeMap,
   usePlugins,
@@ -50,17 +48,11 @@ export default function App() {
   const theme = useSettingsStore((s) => s.settings?.theme);
   const accent = useSettingsStore((s) => s.settings?.accentColor);
   const colorTheme = useSettingsStore((s) => s.settings?.colorTheme);
-  const userCss = useSettingsStore((s) => s.settings?.userCss);
-  const cssDraft = useDevStore((s) => s.cssDraft);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);
   const loadPlugins = usePlugins((s) => s.load);
   const pluginEntries = usePlugins((s) => s.entries);
   const themes = useMemo(
     () => themeMap(pluginEntries, disabledPlugins),
-    [pluginEntries, disabledPlugins],
-  );
-  const pluginCss = useMemo(
-    () => effectiveCss(pluginEntries, disabledPlugins),
     [pluginEntries, disabledPlugins],
   );
   const pluginFontCss = useMemo(
@@ -108,9 +100,8 @@ export default function App() {
   }, [colorTheme, themes]);
 
   useEffect(() => {
-    // CSS de plugins, fuentes y CSS del usuario al final: máxima prioridad.
-    // cssDraft es el borrador del editor dev (preview en vivo, sin guardar).
-    const css = `${pluginCss}\n${pluginFontCss}\n${cssDraft ?? userCss ?? ""}`;
+    // CSS de fuentes de plugins al final del <head>.
+    const css = pluginFontCss;
     let el = document.getElementById(CSS_STYLE_ID) as HTMLStyleElement | null;
     if (!css.trim()) {
       el?.remove();
@@ -122,7 +113,7 @@ export default function App() {
     }
     el.textContent = css;
     document.head.appendChild(el);
-  }, [pluginCss, pluginFontCss, userCss, cssDraft]);
+  }, [pluginFontCss]);
 
   return (
     <main className="w-full h-dvh flex relative overflow-hidden">

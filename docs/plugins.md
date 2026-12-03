@@ -37,8 +37,8 @@ Todo plugin necesita `manifest.json`:
 | `id` | sí* | identificador único (*default: nombre de carpeta) |
 | `name` | sí* | nombre visible en Ajustes (*default: id) |
 | `version` | no | informativo |
-| `type` | sí | `"lang"`, `"theme"`, `"css"`, `"snippets"`, `"shortcut"`, `"font"`, `"template"`, `"widget"`, `"dev"` o `"shell"` |
-| `file` | sí* | archivo de datos dentro de la carpeta (*no aplica a `dev`) |
+| `type` | sí | `"lang"`, `"theme"`, `"snippets"`, `"font"` o `"template"` |
+| `file` | sí | archivo de datos dentro de la carpeta |
 | `locale` | solo `lang` | locale BCP-47 (ej. `fr`, `fr-FR`, `pt-BR`) |
 
 ## Tipo `lang` — paquete de idioma
@@ -83,20 +83,6 @@ Todo plugin necesita `manifest.json`:
 - Pueden sobrescribirse cualquier variable `--c-*` (colores de paleta, `--c-app`…), no solo azules.
 - Prioridad: **acento personalizado** (inline style) > **tema de plugin** > **tema base**.
 
-## Tipo `css` — CSS personalizado
-
-`file` apunta a un archivo con **CSS libre**:
-
-```css
-.rounded-xl { border-radius: 20px; }
-button { transition: all 0.15s ease; }
-```
-
-- Se concatena el CSS de todos los plugins `css` habilitados y se inyecta en `<style id="woop-plugin-css">`.
-- Se coloca **al final del `<head>`**, después del tema de plugin → gana empates de especificidad. Es la vía para personalizar lo que las variables no cubren (bordes, animaciones, sombras, layout).
-- Sigue siendo solo CSS: no puede ejecutar JS ni acceder a datos.
-- Útil junto a `theme`: el theme cambia colores por variables, el css ajusta detalles finos.
-
 ## Tipo `snippets` — plantillas de texto
 
 `file` apunta a un JSON con sugerencias para el formulario de nueva oferta:
@@ -113,28 +99,6 @@ button { transition: all 0.15s ease; }
 - Varios plugins snippets se **fusionan** (deduplicados por texto, case-insensitive).
 - Caso de uso: packs por industria/rol (tech, diseño, datos) o por empresa.
 
-## Tipo `shortcut` — atajos de teclado
-
-`file` apunta a un JSON que **remapea los atajos globales**:
-
-```json
-{
-  "search": "mod+k",
-  "create": "mod+n",
-  "settings": "mod+,"
-}
-```
-
-- Acciones válidas: `search`, `create`, `settings` (los drawers globales).
-- Formato del combo: `mod+alt+shift+<tecla>`, separadores `+`, en cualquier orden y capitalización (`"Mod+Shift+K"` vale).
-  - `mod` = Ctrl (Win/Linux) o Cmd (macOS); también acepta `ctrl`, `cmd`, `meta`, `control`.
-  - `alt`/`option`, `shift`.
-  - Teclas: letras, dígitos, `,` `.` `enter`(`return`) `escape`(`esc`) `space` `tab` `backspace` `delete`(`del`) `insert`(`ins`) `pageup`(`pgup`) `pagedown`(`pgdn`) `home` `end` `arrowup/down/left/right`, `f1`–`f12`.
-- `""` (o combo inválido) **desactiva** el atajo de esa acción.
-- Los plugins se fusionan en orden; el último que defina una acción gana.
-- El match es **exacto** en modificadores: `mod+k` no dispara con `mod+shift+k`.
-- Caso de uso: packs de atajos por layout de teclado (Dvorak, Colemak) o preferencias personales.
-
 ## Tipo `font` — tipografía
 
 `file` apunta a un JSON con familias del **sistema** (no empaqueta fuentes):
@@ -146,7 +110,7 @@ button { transition: all 0.15s ease; }
 - `sans` → `font-family` del `body` (se propaga a toda la UI); `mono` → variable `--font-mono` de Tailwind.
 - Se agregan fallbacks automáticos (`system-ui`, `sans-serif` / `ui-monospace`, `monospace`), así que si la fuente no está instalada cae al sistema sin romperse.
 - Se **aplican automáticamente** al habilitar el plugin (no hay selector en Ajustes). Si hay varios plugins font, gana el último por propiedad.
-- Para fuentes que no están en el sistema, combina con un plugin `css` que declare `@font-face`.
+- Para fuentes que no están en el sistema, instala la fuente en el SO o declárala con un `@font-face` en un theme (`css`).
 
 ## Tipo `template` — plantillas de oferta
 
@@ -172,58 +136,6 @@ button { transition: all 0.15s ease; }
 - En **Nueva oferta** aparece un selector "Plantilla…" junto al tipo; al elegir una se rellenan los campos (los que la plantilla no define conservan su valor).
 - Los plugins se fusionan; nombres duplicados (case-insensitive) se descartan.
 - Caso de uso: packs por rol/industria o plantillas personales reutilizables.
-
-## Tipo `widget` — paneles con código
-
-`file` apunta a un `widget.html` completo que corre en un **iframe `sandbox="allow-scripts"`** — sin `allow-same-origin`, así que el widget **no puede** tocar el DOM, el storage ni los datos de la app. Toda la comunicación es por `postMessage`:
-
-- **Host → widget**: `{ type: "woop:data", pluginId, data: { opportunities, events, counts }, theme: { dark } }` — se envía al montar y cada vez que cambian los datos.
-- **Widget → host**: `{ type: "woop:ready" }` o `{ type: "woop:refresh" }` (pide los datos de nuevo), `{ type: "woop:open-opportunity", id }` (abre el detalle de una oferta).
-
-```html
-<script>
-window.addEventListener("message", (e) => {
-  if (e.data?.type === "woop:data") {
-    const { opportunities } = e.data.data;
-    // renderiza tu UI (el tema oscuro viene en e.data.theme.dark)
-  }
-});
-parent.postMessage({ type: "woop:ready" }, "*");
-</script>
-```
-
-- Cada widget habilitado aparece en el layout como panel `"widget:<id>"` — se puede reordenar/ocultar en el editor dev (pestaña Layout) o editando `settings.layoutConfig`.
-- La pestaña **Widgets** del editor dev lista los widgets instalados con su toggle.
-- Caso de uso: paneles de estadísticas, notas, pomodoro, clima… cualquier HTML/JS autocontenido.
-
-## Tipo `shell` — interfaz completa
-
-Igual que `widget` (`widget.html` en iframe `sandbox="allow-scripts"`), pero cuando `settings.activeShell` apunta a su id, el shell **reemplaza toda el área de contenido** — es una app dentro de la app. Se selecciona en **Opciones → General → Interfaz**.
-
-Además de la API de datos de `widget`, los shells (y widgets) pueden **ejecutar acciones**:
-
-```js
-// iframe → host
-parent.postMessage({
-  type: "woop:action",
-  requestId: "r1",
-  action: "opportunity.update",
-  payload: { id: "...", status: "hired" }
-}, "*");
-
-// host → iframe (respuesta)
-// { type:"woop:response", requestId:"r1", ok:true, data:null }
-```
-
-Acciones: `opportunity.get/create/update/delete/search`, `event.create/update/delete`, `settings.get/set`. El host reenvía `woop:data` automáticamente tras cada mutación.
-
-## Tipo `dev` — modo dev
-
-No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` instalado y activo aparece el icono `</>` en el nav, que abre el editor (pestañas CSS/Layout/Widgets). Desactivar o eliminar el plugin oculta el icono.
-
-```json
-{ "id": "woop-dev-mode", "name": "Modo dev", "version": "1.0.0", "type": "dev" }
-```
 
 ## Ejemplos incluidos
 
@@ -256,7 +168,7 @@ No tiene `file` ni datos: **solo habilita el modo dev**. Con un plugin `dev` ins
 
 **Opciones → Plugins** lista todos los plugins detectados con su tipo, versión y carpeta. Desde ahí se puede:
 
-- **Instalar plugin…** — abre un selector de carpetas, valida el `manifest.json` y copia el plugin al directorio de datos (sin que el usuario tenga que buscar rutas). La carpeta elegida debe contener un plugin válido.
+- **Instalar plugins…** — abre un selector de carpetas (multi-selección), valida cada `manifest.json` y copia los plugins válidos al directorio de datos. Las carpetas que fallen se reportan sin impedir las demás.
 - **Abrir carpeta** — abre el directorio de plugins en el explorador de archivos (para instalación manual).
 - **Activar/desactivar** cada plugin (persiste en `settings.disabledPlugins` como CSV de ids). Un plugin deshabilitado no aporta traducciones ni aparece en los selects de idioma/tema.
 - **Eliminar** un plugin (borra su carpeta de forma permanente, con confirmación). Si era el idioma o tema activo, el ajuste se restablece.

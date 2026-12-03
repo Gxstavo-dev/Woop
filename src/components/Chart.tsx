@@ -3,8 +3,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -14,7 +12,7 @@ import {
 import { useOpportunitiesStore } from "../store/useOpportunities";
 import { useT, useLocale, useCssVar } from "../i18n/useT";
 
-export default function Charts({ variant = "line" }: { variant?: string }) {
+export default function Charts() {
   const t = useT();
   const locale = useLocale();
   const cv = useCssVar();
@@ -92,128 +90,55 @@ export default function Charts({ variant = "line" }: { variant?: string }) {
         </div>
       </div>
       <div className="min-h-0 w-full flex-1">
-        {variant === "dots" ? (
-          <DotsHeatmap data={data} />
-        ) : (
-          <ResponsiveContainer width="100%" height="100%">
-            {variant === "bars" ? (
-              <BarChart
-                data={data}
-                margin={{ top: 10, right: 10, bottom: 0, left: 10 }}
-              >
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 6"
-                  stroke={cv("--c-neutral-300")}
-                />
-                <XAxis
-                  dataKey="day"
-                  ticks={ticks}
-                  tickFormatter={(d) => `${d}`}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: cv("--c-neutral-500"), fontSize: 11 }}
-                />
-                <YAxis
-                  hide
-                  tickCount={5}
-                  allowDecimals={false}
-                  domain={[0, "dataMax + 1"]}
-                />
-                <Tooltip
-                  cursor={{ fill: cv("--c-neutral-100") }}
-                  contentStyle={tooltipStyle}
-                  labelFormatter={labelFmt}
-                  formatter={fmtVal}
-                />
-                <Bar
-                  dataKey="value"
-                  fill={cv("--c-blue-600")}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={14}
-                />
-              </BarChart>
-            ) : (
-              <LineChart
-                data={data}
-                margin={{ top: 10, right: 10, bottom: 0, left: 10 }}
-              >
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 6"
-                  stroke={cv("--c-neutral-300")}
-                />
-                <XAxis
-                  dataKey="day"
-                  ticks={ticks}
-                  tickFormatter={(d) => `${d}`}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: cv("--c-neutral-500"), fontSize: 11 }}
-                />
-                <YAxis
-                  hide
-                  tickCount={5}
-                  allowDecimals={false}
-                  domain={[0, "dataMax + 1"]}
-                />
-                <Tooltip
-                  cursor={{
-                    stroke: cv("--c-neutral-300"),
-                    strokeDasharray: "3 3",
-                  }}
-                  contentStyle={tooltipStyle}
-                  labelFormatter={labelFmt}
-                  formatter={fmtVal}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="value"
-                  stroke={cv("--c-neutral-900")}
-                  strokeWidth={2}
-                  dot={false}
-                  activeDot={{
-                    r: 4,
-                    fill: cv("--c-neutral-900"),
-                    stroke: cv("--c-app"),
-                    strokeWidth: 2,
-                  }}
-                />
-              </LineChart>
-            )}
-          </ResponsiveContainer>
-        )}
-      </div>
-    </section>
-  );
-}
-
-/** Heatmap estilo GitHub: cada celda es un día, intensidad = aplicaciones. */
-function DotsHeatmap({ data }: { data: { day: number; value: number }[] }) {
-  const cv = useCssVar();
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <div className="h-full w-full overflow-auto">
-      <div
-        className="grid gap-1"
-        style={{ gridTemplateColumns: "repeat(7, minmax(0,1fr))" }}
-      >
-        {data.map((d) => {
-          const level = d.value === 0 ? 0 : Math.min(4, Math.ceil((d.value / max) * 4));
-          const op = [0.12, 0.3, 0.55, 0.8, 1][level];
-          return (
-            <div
-              key={d.day}
-              title={`${d.day}: ${d.value}`}
-              className="aspect-square rounded-[4px]"
-              style={{
-                background: cv("--c-blue-600"),
-                opacity: op,
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 10, right: 10, bottom: 0, left: 10 }}
+          >
+            <CartesianGrid
+              vertical={false}
+              strokeDasharray="3 6"
+              stroke={cv("--c-neutral-300")}
+            />
+            <XAxis
+              dataKey="day"
+              ticks={ticks}
+              tickFormatter={(d) => `${d}`}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: cv("--c-neutral-500"), fontSize: 11 }}
+            />
+            <YAxis
+              hide
+              tickCount={5}
+              allowDecimals={false}
+              domain={[0, "dataMax + 1"]}
+            />
+            <Tooltip
+              cursor={{
+                stroke: cv("--c-neutral-300"),
+                strokeDasharray: "3 3",
+              }}
+              contentStyle={tooltipStyle}
+              labelFormatter={labelFmt}
+              formatter={fmtVal}
+            />
+            <Line
+              type="monotone"
+              dataKey="value"
+              stroke={cv("--c-neutral-900")}
+              strokeWidth={2}
+              dot={false}
+              activeDot={{
+                r: 4,
+                fill: cv("--c-neutral-900"),
+                stroke: cv("--c-app"),
+                strokeWidth: 2,
               }}
             />
-          );
-        })}
+          </LineChart>
+        </ResponsiveContainer>
       </div>
-    </div>
+    </section>
   );
 }

@@ -25,7 +25,6 @@ import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT } from "../../i18n/useT";
 import { pickImageDataUrl } from "../../utils/image";
 import {
-  enabledShells,
   installPlugin,
   langPluginList,
   parseDisabled,
@@ -311,18 +310,6 @@ function GeneralSection({ settings, saved, flash, update }: Ctx) {
           options={[
             { value: "0", label: t("general.sunday") },
             { value: "1", label: t("general.monday") },
-          ]}
-        />
-      </Row>
-      <Row label={t("general.interface")} description={t("general.interfaceDesc")}>
-        <Select
-          value={settings.activeShell}
-          onChange={(v) => flash(() => update("activeShell", v))}
-          options={[
-            { value: "", label: t("general.interfaceClassic") },
-            ...enabledShells(pluginEntries, settings.disabledPlugins).map(
-              (s) => ({ value: s.id, label: s.name }),
-            ),
           ]}
         />
       </Row>

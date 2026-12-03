@@ -23,7 +23,7 @@ Para cambiar el esquema o agregar datos semilla:
 2. Registrarlo en `src-tauri/src/lib.rs` dentro de `add_migrations` con `Migration { version, description, sql: include_str!(...), kind: MigrationKind::Up }`.
 3. `INSERT OR IGNORE` para seeds de `settings` (así reinstalar no duplica ni falla).
 
-Migraciones existentes: `001_init`, `002_settings_avatar`, `003_theme`, `004_appearance`, `005_color_theme`.
+Migraciones existentes: `001_init` a `011_remove_dev_shell` (011 elimina las claves `layoutConfig`, `userCss`, `activeShell` y `devMode` de `settings`).
 
 ## Capa `src/db/`
 

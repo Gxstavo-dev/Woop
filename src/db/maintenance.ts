@@ -1,4 +1,7 @@
 import { getDb } from "./client";
+import { SETTINGS_KEYS } from "./settings";
+
+const VALID_SETTING_KEYS = new Set<string>(SETTINGS_KEYS);
 
 export interface ExportPayload {
   version: 1;
@@ -35,10 +38,9 @@ export async function exportAllData(): Promise<ExportPayload> {
     requirements,
     events,
     settings: Object.fromEntries(
-      (settings as { key: string; value: string }[]).map((r) => [
-        r.key,
-        r.value,
-      ]),
+      (settings as { key: string; value: string }[])
+        .filter((r) => VALID_SETTING_KEYS.has(r.key))
+        .map((r) => [r.key, r.value]),
     ),
   };
 }
@@ -109,10 +111,12 @@ export async function importAllData(data: ExportPayload): Promise<void> {
   );
   await ins("requirements", (data.requirements ?? []) as Record<string, unknown>[]);
   await ins("events", (data.events ?? []) as Record<string, unknown>[]);
-  const settingsRows = Object.entries(data.settings ?? {}).map(([key, value]) => ({
-    key,
-    value: String(value),
-  }));
+  const settingsRows = Object.entries(data.settings ?? {})
+    .filter(([key]) => VALID_SETTING_KEYS.has(key))
+    .map(([key, value]) => ({
+      key,
+      value: String(value),
+    }));
   await ins("settings", settingsRows);
 }
 

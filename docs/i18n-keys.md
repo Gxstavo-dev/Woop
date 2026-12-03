@@ -1,4 +1,4 @@
-# Claves de traducción (171)
+# Claves de traducción (175)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -111,7 +111,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `detail.confirmDelete`
 - `detail.statusAria`
 
-## create (16)
+## create (17)
 
 - `create.newTitle`
 - `create.editTitle`
@@ -129,6 +129,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `create.required`
 - `create.urlInvalid`
 - `create.notNumeric`
+- `create.templatePlaceholder`
 
 ## settings (4)
 
@@ -188,10 +189,13 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `appearance.colorThemeDesc`
 - `appearance.themeDefault`
 
-## plugin (2)
+## plugin (5)
 
 - `plugin.type.lang`
 - `plugin.type.theme`
+- `plugin.type.snippets`
+- `plugin.type.font`
+- `plugin.type.template`
 
 ## plugins (9)
 

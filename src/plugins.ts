@@ -7,37 +7,24 @@ import { readDir, readTextFile } from "@tauri-apps/plugin-fs";
 // <appData>/plugins/ con un manifest.json y archivos de datos.
 //
 //   manifest.json → { "id": "...", "name": "...", "version": "1.0.0",
-//                     "type": "lang" | "theme" | "css" | "snippets" |
-//                              "shortcut" | "font" | "template" | "widget" |
-//                              "dev" | "shell",
+//                     "type": "lang" | "theme" | "snippets" |
+//                              "font" | "template",
 //                     "locale"?: "fr", "file": "<archivo de datos>" }
 //
 // type "lang":  el archivo es { "nav.search": "...", ... } — claves
 //               opcionales, las faltantes caen al idioma base (es/en).
 // type "theme": el archivo es { "vars": { "--c-blue-600": "#..." },
-//                 "dark": { "--c-blue-600": "#..." } } — overrides de las
-//               variables CSS del tema; "dark" solo aplica en modo oscuro.
-// type "css":      CSS libre inyectado en un <style> (se aplica después
-//                  de los themes, gana en empates de especificidad).
+//                 "dark": { "--c-blue-600": "#..." }, "css"?: "..." } —
+//               overrides de las variables CSS del tema; "dark" solo aplica
+//               en modo oscuro y "css" es CSS extra del tema.
 // type "snippets": { "requirements": ["..."], "benefits": ["..."] } —
 //                  sugerencias para el formulario de nueva oferta.
-// type "shortcut": { "search": "mod+k", "create": "mod+n",
-//                    "settings": "mod+," } — remapea los atajos globales;
-//                  "" desactiva la acción. "mod" = ctrl o cmd según SO.
 // type "font":    { "sans": "Inter", "mono": "JetBrains Mono" } —
 //                  familias del sistema; se inyectan como font-family.
 // type "template": { "templates": [ { "name": "...", "type": "job",
 //                  "company_name": "...", "benefits": [...],
 //                  "requirements": [...] } ] } — plantillas que rellenan
 //                  el formulario de nueva oferta.
-// type "widget":   "file" es un widget.html completo; corre en un iframe
-//                  sandbox="allow-scripts" y recibe datos por postMessage
-//                  (ver WidgetHost). Aparece como panel "widget:<id>".
-// type "dev":      no tiene "file"; su sola presencia (habilitado) muestra
-//                  el icono de modo dev en el nav y habilita el editor.
-// type "shell":    igual que widget (widget.html en iframe sandbox) pero
-//                  reemplaza TODA la UI cuando settings.activeShell = su id.
-//                  Misma API postMessage + acciones (ver WidgetHost).
 
 interface PluginBase {
   id: string;
@@ -61,21 +48,10 @@ export type ThemePluginEntry = PluginBase & {
   css?: string;
 };
 
-export type CssPluginEntry = PluginBase & {
-  kind: "css";
-  css: string;
-};
-
 export type SnippetsPluginEntry = PluginBase & {
   kind: "snippets";
   requirements: string[];
   benefits: string[];
-};
-
-export type ShortcutPluginEntry = PluginBase & {
-  kind: "shortcut";
-  /** acción → combo, ej. { "search": "mod+k" } */
-  shortcuts: Record<string, string>;
 };
 
 export type FontPluginEntry = PluginBase & {
@@ -101,31 +77,12 @@ export type TemplatePluginEntry = PluginBase & {
   templates: OfferTemplate[];
 };
 
-export type WidgetPluginEntry = PluginBase & {
-  kind: "widget";
-  html: string;
-};
-
-export type DevPluginEntry = PluginBase & {
-  kind: "dev";
-};
-
-export type ShellPluginEntry = PluginBase & {
-  kind: "shell";
-  html: string;
-};
-
 export type PluginEntry =
   | LangPluginEntry
   | ThemePluginEntry
-  | CssPluginEntry
   | SnippetsPluginEntry
-  | ShortcutPluginEntry
   | FontPluginEntry
-  | TemplatePluginEntry
-  | WidgetPluginEntry
-  | DevPluginEntry
-  | ShellPluginEntry;
+  | TemplatePluginEntry;
 
 export interface LangPluginInfo {
   id: string;
@@ -197,10 +154,8 @@ export const usePlugins = create<PluginState>((set) => ({
             await join(base, "manifest.json"),
           )) as Record<string, unknown> | null;
           if (!manifest || typeof manifest !== "object") continue;
-          // type "dev" no usa "file": solo su presencia habilita el modo dev
-          if (typeof manifest.file !== "string" && manifest.type !== "dev")
-            continue;
-          const file = manifest.file as string; // "dev" no lo usa
+          if (typeof manifest.file !== "string") continue;
+          const file = manifest.file;
           const id = typeof manifest.id === "string" ? manifest.id : entry.name;
           const name =
             typeof manifest.name === "string" ? manifest.name : id;
@@ -236,15 +191,6 @@ export const usePlugins = create<PluginState>((set) => ({
               dark: toStringMap(data?.dark),
               css: typeof data?.css === "string" ? data.css : undefined,
             });
-          } else if (manifest.type === "css") {
-            plugins.push({
-              kind: "css",
-              id,
-              name,
-              version,
-              folder,
-              css: await readTextFile(await join(base, file)),
-            });
           } else if (manifest.type === "snippets") {
             const data = (await readJson(await join(base, file))) as {
               requirements?: unknown;
@@ -258,17 +204,6 @@ export const usePlugins = create<PluginState>((set) => ({
               folder,
               requirements: toStringArray(data?.requirements),
               benefits: toStringArray(data?.benefits),
-            });
-          } else if (manifest.type === "shortcut") {
-            plugins.push({
-              kind: "shortcut",
-              id,
-              name,
-              version,
-              folder,
-              shortcuts: toStringMap(
-                await readJson(await join(base, file)),
-              ),
             });
           } else if (manifest.type === "font") {
             const data = (await readJson(await join(base, file))) as {
@@ -326,26 +261,6 @@ export const usePlugins = create<PluginState>((set) => ({
               version,
               folder,
               templates,
-            });
-          } else if (manifest.type === "dev") {
-            plugins.push({ kind: "dev", id, name, version, folder });
-          } else if (manifest.type === "shell") {
-            plugins.push({
-              kind: "shell",
-              id,
-              name,
-              version,
-              folder,
-              html: await readTextFile(await join(base, file)),
-            });
-          } else if (manifest.type === "widget") {
-            plugins.push({
-              kind: "widget",
-              id,
-              name,
-              version,
-              folder,
-              html: await readTextFile(await join(base, file)),
             });
           }
         } catch {
@@ -410,18 +325,6 @@ export function langPluginList(
     .map((e) => ({ id: e.id, name: e.name, locale: e.locale }));
 }
 
-/** CSS concatenado de los plugins css habilitados. */
-export function effectiveCss(
-  entries: PluginEntry[],
-  disabledCsv: string | undefined,
-): string {
-  const disabled = parseDisabled(disabledCsv);
-  return entries
-    .filter((e): e is CssPluginEntry => e.kind === "css" && !disabled.has(e.id))
-    .map((e) => e.css)
-    .join("\n");
-}
-
 /** Sugerencias de requisitos/beneficios mergeadas de plugins habilitados. */
 export function snippetSuggestions(
   entries: PluginEntry[],
@@ -450,20 +353,6 @@ export function snippetSuggestions(
     }
   }
   return { requirements, benefits };
-}
-
-/** acción → combo de atajo, mergeado de plugins shortcut habilitados. */
-export function shortcutBindings(
-  entries: PluginEntry[],
-  disabledCsv: string | undefined,
-): Record<string, string> {
-  const disabled = parseDisabled(disabledCsv);
-  const out: Record<string, string> = {};
-  for (const e of entries) {
-    if (e.kind !== "shortcut" || disabled.has(e.id)) continue;
-    Object.assign(out, e.shortcuts);
-  }
-  return out;
 }
 
 /** CSS de fuentes generado por plugins font habilitados (merge: último gana). */
@@ -510,37 +399,6 @@ export function offerTemplates(
     }
   }
   return out;
-}
-
-/** Widgets habilitados (paneles "widget:<id>" en el layout). */
-export function enabledWidgets(
-  entries: PluginEntry[],
-  disabledCsv: string | undefined,
-): WidgetPluginEntry[] {
-  const disabled = parseDisabled(disabledCsv);
-  return entries.filter(
-    (e): e is WidgetPluginEntry => e.kind === "widget" && !disabled.has(e.id),
-  );
-}
-
-/** Shells habilitados (candidatos para settings.activeShell). */
-export function enabledShells(
-  entries: PluginEntry[],
-  disabledCsv: string | undefined,
-): ShellPluginEntry[] {
-  const disabled = parseDisabled(disabledCsv);
-  return entries.filter(
-    (e): e is ShellPluginEntry => e.kind === "shell" && !disabled.has(e.id),
-  );
-}
-
-/** ¿Hay un plugin "dev" habilitado? Habilita el icono de modo dev. */
-export function devModeEnabled(
-  entries: PluginEntry[],
-  disabledCsv: string | undefined,
-): boolean {
-  const disabled = parseDisabled(disabledCsv);
-  return entries.some((e) => e.kind === "dev" && !disabled.has(e.id));
 }
 
 /** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */

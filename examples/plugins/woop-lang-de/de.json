@@ -3,7 +3,6 @@
   "nav.search": "Suchen",
   "nav.all": "Alle",
   "nav.settings": "Einstellungen",
-
   "common.cancel": "Abbrechen",
   "common.save": "Speichern",
   "common.loading": "Wird geladen…",
@@ -11,51 +10,42 @@
   "common.close": "Schließen",
   "common.edit": "Bearbeiten",
   "common.delete": "Löschen",
-
   "status.pending": "Ausstehend",
   "status.hired": "Eingestellt",
   "status.rejected": "Abgelehnt",
-
   "statusPlural.all": "Alle",
   "statusPlural.pending": "Ausstehend",
   "statusPlural.hired": "Eingestellt",
   "statusPlural.rejected": "Abgelehnt",
-
   "type.job": "Job",
   "type.freelance": "Freelance",
   "type.jobOffer": "Jobangebot",
-
   "period.hourly": "Stunde",
   "period.daily": "Tag",
   "period.weekly": "Woche",
   "period.biweekly": "Zwei Wochen",
   "period.monthly": "Monat",
   "period.project": "Projekt",
-
   "periodName.hourly": "Stunde",
   "periodName.daily": "Tag",
   "periodName.weekly": "Woche",
   "periodName.biweekly": "Zwei Wochen",
   "periodName.monthly": "Monat",
   "periodName.project": "Projekt",
-
   "periodDetail.hourly": "pro Stunde",
   "periodDetail.daily": "pro Tag",
   "periodDetail.weekly": "wöchentlich",
   "periodDetail.biweekly": "zweiwöchentlich",
   "periodDetail.monthly": "monatlich",
   "periodDetail.project": "pro Projekt",
-
   "recents.title": "Zuletzt",
   "recents.subtitle": "Der letzten 7 Tage",
   "recents.empty": "Keine aktuellen Chancen",
-
   "chart.title": "Chancen-Aktivität",
   "chart.prevMonth": "Vorheriger Monat",
   "chart.nextMonth": "Nächster Monat",
   "chart.tooltipDay": "{day} {month}",
   "chart.tooltipSeries": "Chancen",
-
   "calendar.dow.sun": "SO",
   "calendar.dow.mon": "MO",
   "calendar.dow.tue": "DI",
@@ -65,21 +55,17 @@
   "calendar.dow.sat": "SA",
   "calendar.legendOffer": "Angebot registriert",
   "calendar.legendEvent": "Termin / Ereignis",
-
   "search.placeholder": "Suche",
   "search.noResults": "Keine Ergebnisse für «{q}»",
   "search.empty": "Keine Einträge",
-
   "list.title": "Alle Chancen ({count})",
   "list.empty": "Keine Chancen vorhanden",
-
   "detail.title": "{type}-Informationen",
   "detail.requirements": "Anforderungen",
   "detail.edit": "Bearbeiten",
   "detail.delete": "Löschen",
   "detail.confirmDelete": "Löschen bestätigen?",
   "detail.statusAria": "Angebotsstatus",
-
   "create.newTitle": "Neues Angebot",
   "create.editTitle": "Angebot bearbeiten",
   "create.typePrefix": "Typ:",
@@ -96,12 +82,10 @@
   "create.required": "Erforderlich",
   "create.urlInvalid": "Ungültige URL",
   "create.notNumeric": "Muss numerisch sein",
-
   "settings.title": "Einstellungen",
   "settings.loading": "Wird geladen…",
   "settings.loadError": "Fehler beim Laden der Einstellungen: {error}",
   "settings.navAria": "Einstellungsbereiche",
-
   "section.general": "Allgemein",
   "section.appearance": "Darstellung",
   "section.plugins": "Plugins",
@@ -111,7 +95,6 @@
   "section.data": "Daten",
   "section.shortcuts": "Tastenkürzel",
   "section.about": "Über",
-
   "general.userName": "Benutzername",
   "general.userNameDesc": "Wird im Hauptbereich angezeigt.",
   "general.userNamePlaceholder": "Dein Name",
@@ -135,7 +118,6 @@
   "general.dateFormatDesc": "Wie Daten angezeigt werden.",
   "general.dateFormatLong": "31. November 2026",
   "general.dateFormatShort": "31.11.2026",
-
   "appearance.accent": "Akzentfarbe",
   "appearance.accentDesc": "Links, Chips und Hervorhebungen.",
   "appearance.accentDefault": "Standard",
@@ -143,39 +125,31 @@
   "appearance.colorTheme": "Farbschema",
   "appearance.colorThemeDesc": "Über Plugins installierte Designs.",
   "appearance.themeDefault": "Standard",
-
   "plugin.type.lang": "Sprache",
-  "plugin.type.theme": "Design",
-  "plugins.desc":
-    "Sprach- und Design-Plugins. Installiere sie mit der Schaltfläche oder lege den Ordner ins Datenverzeichnis. Deaktivierte werden nicht angewendet.",
+  "plugin.type.theme": "Thema",
+  "plugins.desc": "Sprach- und Design-Plugins. Installiere sie mit der Schaltfläche oder lege den Ordner ins Datenverzeichnis. Deaktivierte werden nicht angewendet.",
   "plugins.empty": "Keine Plugins installiert.",
   "plugins.enable": "{name} aktivieren",
   "plugins.disable": "{name} deaktivieren",
   "plugins.delete": "{name} löschen",
-  "plugins.confirmDelete":
-    "„{name}“ löschen? Der Ordner wird dauerhaft entfernt.",
+  "plugins.confirmDelete": "„{name}“ löschen? Der Ordner wird dauerhaft entfernt.",
   "plugins.install": "Plugin installieren…",
   "plugins.openFolder": "Ordner öffnen",
-  "plugins.installFailed":
-    "Installation fehlgeschlagen: {error}",
-
+  "plugins.installFailed": "Installation fehlgeschlagen: {error}",
   "salary.currency": "Standardwährung",
   "salary.currencyDesc": "Wird für neue Gehälter verwendet.",
   "salary.period": "Gehaltszeitraum",
   "salary.periodDesc": "Standard-Häufigkeit.",
-
   "benefits.desc": "Wiederverwendbarer Vorteil-Katalog für Angebote.",
   "benefits.addPlaceholder": "+ Hinzufügen",
   "benefits.inUse": "„{name}“ wird verwendet. Trotzdem löschen?",
   "benefits.confirmDelete": "Löschen",
-
   "reminders.remind": "Vor einem Termin erinnern",
   "reminders.remindDesc": "Vorab-Benachrichtigung.",
   "reminders.showTime": "Terminzeit anzeigen",
   "reminders.showTimeDesc": "Im Bereich „Diese Woche“.",
   "reminder.off": "Aus",
   "reminder.minutes": "{n} Minuten",
-
   "data.export": "Exportieren",
   "data.exportDesc": "Sicherung aller Daten.",
   "data.import": "Importieren",
@@ -183,21 +157,45 @@
   "data.chooseFile": "Datei wählen…",
   "data.importBadFormat": "Die Datei ist kein woop-Backup.",
   "data.importBadRead": "Die JSON-Datei konnte nicht gelesen werden.",
-  "data.importSummary":
-    "Es werden {opportunities} Angebote, {benefits} Vorteile, {events} Termine und {settings} Einstellungen importiert.",
+  "data.importSummary": "Es werden {opportunities} Angebote, {benefits} Vorteile, {events} Termine und {settings} Einstellungen importiert.",
   "data.importConfirm": "Importieren",
   "data.dangerZone": "Gefahrenzone",
-  "data.dangerDesc":
-    "Löscht alle Angebote, Vorteile, Termine und Einstellungen. Gib „{word}“ zur Bestätigung ein.",
+  "data.dangerDesc": "Löscht alle Angebote, Vorteile, Termine und Einstellungen. Gib „{word}“ zur Bestätigung ein.",
   "data.dangerWord": "LÖSCHEN",
   "data.dangerButton": "Alle Daten löschen",
-
   "shortcuts.search": "Suche",
   "shortcuts.newOffer": "Neues Angebot",
   "shortcuts.settings": "Einstellungen",
-
   "about.version": "Version",
   "about.repo": "Repository",
   "about.database": "Datenbank",
-  "about.showInFolder": "Im Ordner anzeigen"
+  "about.showInFolder": "Im Ordner anzeigen",
+  "dev.title": "Dev-Editor",
+  "dev.exit": "Beenden",
+  "dev.cssHint": "Eigenes CSS — wird beim Tippen live angewendet. Speichern, um es dauerhaft zu speichern.",
+  "dev.layoutHint": "Reihenfolge, Sichtbarkeit und props (variant) der Panels (JSON). Varianten: chart line|bars|dots, calendar month|agenda, recents list|table|dots.",
+  "dev.layoutInvalid": "Ungültiges JSON",
+  "dev.save": "Speichern",
+  "dev.saved": "Gespeichert",
+  "dev.reset": "Zurücksetzen",
+  "dev.widgetsHint": "Installierte Widgets. Aktiviere sie und füge sie im Tab Layout als \"widget:<id>\" hinzu.",
+  "dev.widgetsEmpty": "Keine Widgets installiert. Installiere eines über Optionen → Plugins.",
+  "nav.dev": "Dev",
+  "common.reset": "Zurücksetzen",
+  "recents.colCompany": "Unternehmen",
+  "recents.colDate": "Datum",
+  "recents.colStatus": "Status",
+  "calendar.agendaTitle": "Agenda",
+  "create.templatePlaceholder": "Vorlage…",
+  "general.interface": "Oberfläche",
+  "general.interfaceDesc": "Ersetzt die ganze App durch eine Plugin-Shell",
+  "general.interfaceClassic": "Klassisch (Standard)",
+  "plugin.type.css": "CSS",
+  "plugin.type.snippets": "Vorschläge",
+  "plugin.type.shortcut": "Tastenkürzel",
+  "plugin.type.font": "Schriftart",
+  "plugin.type.template": "Vorlagen",
+  "plugin.type.widget": "Widget",
+  "plugin.type.dev": "Dev",
+  "plugin.type.shell": "Shell"
 }

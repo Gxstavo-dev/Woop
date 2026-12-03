@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-el",
+  "name": "Ελληνικά",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "el",
+  "file": "el.json"
+}

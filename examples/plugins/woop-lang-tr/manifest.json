@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-tr",
+  "name": "Türkçe",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "tr",
+  "file": "tr.json"
+}

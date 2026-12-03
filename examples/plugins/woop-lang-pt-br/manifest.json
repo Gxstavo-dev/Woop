@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-pt-br",
+  "name": "Português (Brasil)",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "pt-BR",
+  "file": "pt-BR.json"
+}

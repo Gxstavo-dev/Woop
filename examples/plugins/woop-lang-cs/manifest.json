@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-cs",
+  "name": "Čeština",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "cs",
+  "file": "cs.json"
+}

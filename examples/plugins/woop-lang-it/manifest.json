@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-it",
+  "name": "Italiano",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "it",
+  "file": "it.json"
+}

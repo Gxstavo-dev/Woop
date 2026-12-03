@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-ko",
+  "name": "한국어",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "ko",
+  "file": "ko.json"
+}

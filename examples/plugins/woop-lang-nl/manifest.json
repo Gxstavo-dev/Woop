@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-nl",
+  "name": "Nederlands",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "nl",
+  "file": "nl.json"
+}

@@ -37,6 +37,7 @@ import {
 } from "../../plugins";
 import {
   clearAllData,
+  CSV_COLUMNS,
   exportAllData,
   importAllData,
   listBenefits,
@@ -54,9 +55,13 @@ import {
   type SalaryPeriod,
 } from "../../db";
 import { buildICalendar, type IcsEventInput } from "../../lib/ics";
+import CsvImportPanel from "../CsvImportPanel";
 
 const REPO_URL = "https://github.com/ale/woop";
 const DB_FILE = "woop.db";
+// Envía la página actual a woop://new (deep link). Documentado en docs/deep-links.md.
+const BOOKMARKLET =
+  "javascript:(()=>{var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);window.open('woop://new?url='+u+'&title='+t)})()";
 
 const SECTIONS = [
   { id: "general", icon: User },
@@ -909,6 +914,8 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
   const [importError, setImportError] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [dbPath, setDbPath] = useState("");
+  const [showCsvImport, setShowCsvImport] = useState(false);
+  const [bookmarkletCopied, setBookmarkletCopied] = useState(false);
 
   useEffect(() => {
     appDataDir().then((dir) => setDbPath(`${dir}/${DB_FILE}`));
@@ -934,7 +941,25 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
       });
       if (!path) return;
       const rows = await listOpportunities();
-      await writeTextFile(path, opportunitiesToCsv(rows));
+      const headerKey: Record<(typeof CSV_COLUMNS)[number], Parameters<
+        typeof t
+      >[0]> = {
+        id: "csvf.id",
+        type: "csvf.type",
+        company_name: "csvf.company",
+        source_url: "csvf.url",
+        location: "csvf.location",
+        salary_amount: "csvf.salary",
+        salary_currency: "csvf.currency",
+        salary_period: "csvf.period",
+        status: "csvf.status",
+        applied_at: "csvf.applied",
+        notes: "csvf.notes",
+      };
+      await writeTextFile(
+        path,
+        opportunitiesToCsv(rows, CSV_COLUMNS.map((c) => t(headerKey[c]))),
+      );
       await revealItemInDir(path);
     });
 
@@ -1072,6 +1097,43 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
               </button>
             </div>
           )}
+        </div>
+      </Row>
+
+      <Row label={t("data.importCsv")} description={t("data.importCsvDesc")}>
+        {showCsvImport ? (
+          <CsvImportPanel onDone={() => setShowCsvImport(false)} />
+        ) : (
+          <button
+            onClick={() => setShowCsvImport(true)}
+            className="w-fit cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
+          >
+            {t("data.importCsv")}
+          </button>
+        )}
+      </Row>
+
+      <Row label={t("data.deepLink")} description={t("data.deepLinkDesc")}>
+        <div className="flex flex-col gap-2">
+          <p className="text-[12px] text-neutral-500">{t("data.bookmarkletDesc")}</p>
+          <a
+            href={BOOKMARKLET}
+            draggable={false}
+            onClick={(e) => e.preventDefault()}
+            className="inline-flex w-fit cursor-grab items-center rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-[13px] text-neutral-700 hover:bg-neutral-100 active:cursor-grabbing"
+          >
+            {t("data.bookmarklet")}
+          </a>
+          <button
+            onClick={() => {
+              void navigator.clipboard.writeText(BOOKMARKLET);
+              setBookmarkletCopied(true);
+              setTimeout(() => setBookmarkletCopied(false), 1500);
+            }}
+            className="w-fit cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
+          >
+            {bookmarkletCopied ? t("data.bookmarkletCopied") : t("data.bookmarkletCopy")}
+          </button>
         </div>
       </Row>
 

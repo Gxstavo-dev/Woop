@@ -9,10 +9,18 @@ export type DrawerView =
   | "list"
   | "board";
 
+/** Datos iniciales para el formulario "Nueva oferta" (deep links, etc.). */
+export interface CreatePrefill {
+  company_name?: string;
+  source_url?: string;
+  location?: string;
+}
+
 interface DrawerState {
   view: DrawerView;
   selectedOpportunityId: string | null;
-  openCreate: (opportunityId?: string) => void;
+  createPrefill: CreatePrefill | null;
+  openCreate: (opportunityId?: string, prefill?: CreatePrefill) => void;
   openDetail: (opportunityId: string) => void;
   openSearch: () => void;
   openSettings: () => void;
@@ -24,13 +32,18 @@ interface DrawerState {
 export const useDrawerStore = create<DrawerState>((set) => ({
   view: "none",
   selectedOpportunityId: null,
-  openCreate: (opportunityId) =>
-    set({ view: "create", selectedOpportunityId: opportunityId ?? null }),
+  createPrefill: null,
+  openCreate: (opportunityId, prefill) =>
+    set({
+      view: "create",
+      selectedOpportunityId: opportunityId ?? null,
+      createPrefill: prefill ?? null,
+    }),
   openDetail: (opportunityId) =>
-    set({ view: "detail", selectedOpportunityId: opportunityId }),
-  openSearch: () => set({ view: "search", selectedOpportunityId: null }),
-  openSettings: () => set({ view: "settings", selectedOpportunityId: null }),
-  openList: () => set({ view: "list", selectedOpportunityId: null }),
-  openBoard: () => set({ view: "board", selectedOpportunityId: null }),
-  close: () => set({ view: "none", selectedOpportunityId: null }),
+    set({ view: "detail", selectedOpportunityId: opportunityId, createPrefill: null }),
+  openSearch: () => set({ view: "search", selectedOpportunityId: null, createPrefill: null }),
+  openSettings: () => set({ view: "settings", selectedOpportunityId: null, createPrefill: null }),
+  openList: () => set({ view: "list", selectedOpportunityId: null, createPrefill: null }),
+  openBoard: () => set({ view: "board", selectedOpportunityId: null, createPrefill: null }),
+  close: () => set({ view: "none", selectedOpportunityId: null, createPrefill: null }),
 }));

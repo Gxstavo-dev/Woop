@@ -1,6 +1,7 @@
-# Claves de traducción (295)
+# Claves de traducción (328)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
+
 
 ## nav (5)
 
@@ -128,7 +129,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `detail.notes`
 - `detail.tab.events`
 
-## create (17)
+## create (23)
 
 - `create.newTitle`
 - `create.editTitle`
@@ -147,6 +148,60 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `create.urlInvalid`
 - `create.notNumeric`
 - `create.templatePlaceholder`
+- `create.autofill`
+- `create.autofillHint`
+- `create.autofillLoading`
+- `create.autofill_ok`
+- `create.autofill_partial`
+- `create.autofill_fail`
+
+## csvf (19)
+
+- `csvf.id`
+- `csvf.choose`
+- `csvf.ignore`
+- `csvf.type`
+- `csvf.company`
+- `csvf.url`
+- `csvf.location`
+- `csvf.salary`
+- `csvf.currency`
+- `csvf.period`
+- `csvf.status`
+- `csvf.favorite`
+- `csvf.applied`
+- `csvf.notes`
+- `csvf.summary`
+- `csvf.rowError`
+- `csvf.confirm`
+- `csvf.importing`
+- `csvf.done`
+
+## data (23)
+
+- `data.importCsv`
+- `data.importCsvDesc`
+- `data.deepLink`
+- `data.deepLinkDesc`
+- `data.bookmarklet`
+- `data.bookmarkletDesc`
+- `data.bookmarkletCopy`
+- `data.bookmarkletCopied`
+- `data.export`
+- `data.exportDesc`
+- `data.import`
+- `data.importDesc`
+- `data.chooseFile`
+- `data.importBadFormat`
+- `data.importBadRead`
+- `data.importSummary`
+- `data.importConfirm`
+- `data.importAttachmentsNote`
+- `data.dangerZone`
+- `data.dangerDesc`
+- `data.dangerWord`
+- `data.dangerButton`
+- `data.exportIcs`
 
 ## settings (4)
 
@@ -253,24 +308,6 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
 - `reminder.off`
 - `reminder.minutes`
-
-## data (15)
-
-- `data.export`
-- `data.exportDesc`
-- `data.import`
-- `data.importDesc`
-- `data.chooseFile`
-- `data.importBadFormat`
-- `data.importBadRead`
-- `data.importSummary`
-- `data.importConfirm`
-- `data.importAttachmentsNote`
-- `data.dangerZone`
-- `data.dangerDesc`
-- `data.dangerWord`
-- `data.dangerButton`
-- `data.exportIcs`
 
 ## shortcuts (7)
 
@@ -410,4 +447,3 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `about.repo`
 - `about.database`
 - `about.showInFolder`
-

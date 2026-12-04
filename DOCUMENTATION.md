@@ -19,6 +19,9 @@ woop es una aplicación de escritorio para dar seguimiento a **oportunidades lab
 - **Adjuntos**: CVs y archivos (máx. 25 MB) guardados localmente en `<appData>/attachments/`.
 - **Etiquetas** con color y **favoritos** (estrella, `Ctrl+D` en el detalle) con filtros en lista y tablero.
 - Búsqueda global (`Ctrl+K`) que también encuentra en notas, historial, contactos y etiquetas.
+- **Autocompletado desde link**: en Nueva oferta, pega la URL y pulsa "Autocompletar" — woop descarga la página desde Rust (con límites anti-SSRF) y extrae título, empresa, ubicación y salario vía JSON-LD, Open Graph o `<title>` (mejor esfuerzo; extractores por dominio en `src/importers/`).
+- **Importar/exportar CSV**: exporta con encabezados traducidos (UTF-8 con BOM para Excel) e importa con pantalla de mapeo de columnas, vista previa y resumen de errores por fila.
+- **Deep links `woop://`**: `woop://new?url=…&title=…&company=…` abre Nueva oferta precargada (pensado para una futura extensión de navegador; formato en `docs/deep-links.md`, bookmarklet copiable en Opciones → Datos).
 
 ### Eventos y calendario
 

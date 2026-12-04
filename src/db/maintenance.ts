@@ -79,26 +79,32 @@ export async function exportAllData(): Promise<ExportPayload> {
   };
 }
 
-export function opportunitiesToCsv(opportunities: unknown[]): string {
+/** Columnas fijas del CSV (orden estable para import/export simétrico). */
+export const CSV_COLUMNS = [
+  "id",
+  "type",
+  "company_name",
+  "source_url",
+  "location",
+  "salary_amount",
+  "salary_currency",
+  "salary_period",
+  "status",
+  "applied_at",
+  "notes",
+] as const;
+
+export function opportunitiesToCsv(
+  opportunities: unknown[],
+  headers?: string[],
+): string {
   const rows = opportunities as Record<string, unknown>[];
-  const cols = [
-    "id",
-    "type",
-    "company_name",
-    "source_url",
-    "location",
-    "salary_amount",
-    "salary_currency",
-    "salary_period",
-    "status",
-    "applied_at",
-    "notes",
-  ];
+  const head = headers ?? [...CSV_COLUMNS];
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  return [
-    cols.join(","),
-    ...rows.map((r) => cols.map((c) => esc(r[c])).join(",")),
-  ].join("\n");
+  const body = rows.map((r) =>
+    CSV_COLUMNS.map((c) => esc(r[c])).join(","),
+  );
+  return "\uFEFF" + [head.join(","), ...body].join("\r\n") + "\r\n";
 }
 
 export interface ImportSummary {

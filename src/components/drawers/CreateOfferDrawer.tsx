@@ -5,6 +5,7 @@ import {
   CircleDollarSign,
   Link,
   MapPin,
+  Sparkles,
   X,
 } from "lucide-react";
 import Drawer from "../drawer/Drawer";
@@ -28,6 +29,7 @@ import {
   type OpportunityType,
   type SalaryPeriod,
 } from "../../db";
+import { importFromLink } from "../../lib/urlFetch";
 
 const PERIODS: SalaryPeriod[] = [
   "hourly",
@@ -85,7 +87,7 @@ function fromOpportunity(opp: OpportunityFull): FormState {
 
 export default function CreateOfferDrawer() {
   const t = useT();
-  const { view, selectedOpportunityId, close } = useDrawerStore();
+  const { view, selectedOpportunityId, createPrefill, close } = useDrawerStore();
   const open = view === "create";
   const editingId = selectedOpportunityId;
   const { create, update } = useOpportunitiesStore();
@@ -99,6 +101,8 @@ export default function CreateOfferDrawer() {
   const [templateId, setTemplateId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [catalog, setCatalog] = useState<Benefit[]>([]);
+  const [importing, setImporting] = useState(false);
+  const [importMsg, setImportMsg] = useState<"" | "ok" | "fail" | "partial">("");
 
   useEffect(() => {
     if (!open) return;
@@ -113,11 +117,15 @@ export default function CreateOfferDrawer() {
     } else {
       setForm({
         ...EMPTY,
+        company_name: createPrefill?.company_name ?? "",
+        source_url: createPrefill?.source_url ?? "",
+        location: createPrefill?.location ?? "",
         salary_period: (settings?.salaryPeriod as SalaryPeriod) ?? "weekly",
       });
       setErrors({});
+      setImportMsg("");
     }
-  }, [open, editingId, settings?.salaryPeriod]);
+  }, [open, editingId, settings?.salaryPeriod, createPrefill]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -167,6 +175,40 @@ export default function CreateOfferDrawer() {
       requirements: tp.requirements ?? f.requirements,
     }));
     setErrors({});
+  };
+
+  // Autocompletado desde el link: descarga vía Rust y rellena SOLO campos vacíos.
+  const autofill = async () => {
+    const url = form.source_url.trim();
+    if (!url || importing) return;
+    setImporting(true);
+    setImportMsg("");
+    try {
+      const { offer } = await importFromLink(url);
+      setForm((f) => {
+        const next = { ...f };
+        if (!next.company_name.trim()) {
+          next.company_name = offer.company ?? offer.title ?? "";
+        }
+        if (!next.location?.trim() && offer.location) next.location = offer.location;
+        if (!next.salary_amount && offer.salary_amount != null) {
+          next.salary_amount = String(offer.salary_amount);
+          if (offer.salary_period) next.salary_period = offer.salary_period;
+        }
+        if (next.requirements.length === 0 && offer.requirements?.length) {
+          next.requirements = offer.requirements;
+        }
+        // Se conserva el link original que pegó el usuario.
+        return next;
+      });
+      const gotSomething =
+        offer.company || offer.title || offer.location || offer.salary_amount != null;
+      setImportMsg(gotSomething ? "ok" : "partial");
+    } catch {
+      setImportMsg("fail");
+    } finally {
+      setImporting(false);
+    }
   };
 
   const benefitQuery = benefitInput.trim().toLowerCase();
@@ -297,15 +339,39 @@ export default function CreateOfferDrawer() {
           </span>
           <InlineField
             value={form.source_url}
-            onChange={(v) => set("source_url", v)}
+            onChange={(v) => {
+              set("source_url", v);
+              setImportMsg("");
+            }}
             placeholder="https://..."
             inputClassName="text-[13px] text-blue-600"
             className="flex-1"
           />
+          {!editingId && form.source_url.trim() && (
+            <button
+              type="button"
+              onClick={autofill}
+              disabled={importing}
+              title={t("create.autofillHint")}
+              className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100 disabled:opacity-50"
+            >
+              <Sparkles size={12} />
+              {importing ? t("create.autofillLoading") : t("create.autofill")}
+            </button>
+          )}
           {errors.source_url && (
             <p className="text-xs text-red-500">{errors.source_url}</p>
           )}
         </div>
+        {!editingId && importMsg && (
+          <p className={`-mt-3 pl-11 text-[12px] ${importMsg === "fail" ? "text-red-500" : "text-neutral-500"}`}>
+            {importMsg === "fail"
+              ? t("create.autofill_fail")
+              : importMsg === "partial"
+                ? t("create.autofill_partial")
+                : t("create.autofill_ok")}
+          </p>
+        )}
 
         <div className="flex items-center gap-3">
           <MapPin size={14} className="shrink-0 text-neutral-400" />

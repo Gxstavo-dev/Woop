@@ -1,4 +1,6 @@
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+mod fetch;
+
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)
@@ -347,6 +349,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_deep_link::init())
         .setup(|app| {
             if let Err(e) = setup_tray(app) {
                 eprintln!("no se pudo crear la bandeja del sistema: {e}");
@@ -357,7 +360,8 @@ pub fn run() {
             greet,
             install_plugin_dir,
             store_attachment,
-            open_quick_capture
+            open_quick_capture,
+            fetch::fetch_url
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

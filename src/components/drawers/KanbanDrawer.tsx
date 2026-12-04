@@ -12,6 +12,8 @@ import {
   type OpportunityStatus,
 } from "../../domain/status";
 import type { Opportunity, OpportunityType, SalaryPeriod } from "../../db";
+import OpportunityFilters from "../filters/OpportunityFilters";
+import FavoriteStar from "../detail/FavoriteStar";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -58,6 +60,7 @@ interface CardProps {
 function KanbanCard({ opp, selected, onSelect, onMove, onOpen }: CardProps) {
   const t = useT();
   const locale = useLocale();
+  const update = useOpportunitiesStore((s) => s.update);
   const meta = statusMeta(opp.status);
   const salary =
     opp.salary_amount != null
@@ -109,6 +112,12 @@ function KanbanCard({ opp, selected, onSelect, onMove, onOpen }: CardProps) {
         <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-neutral-900">
           {opp.company_name}
         </p>
+        <FavoriteStar
+          filled={!!opp.is_favorite}
+          onToggle={() =>
+            void update({ id: opp.id, is_favorite: !opp.is_favorite })
+          }
+        />
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
           title={t(`status.${opp.status}`)}
@@ -138,9 +147,12 @@ export default function KanbanDrawer() {
   const { view, openDetail, close } = useDrawerStore();
   const open = view === "board";
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
+  const oppTagIds = useOpportunitiesStore((s) => s.oppTagIds);
   const setStatus = useOpportunitiesStore((s) => s.setStatus);
 
   const [typeFilter, setTypeFilter] = useState<OpportunityType | "all">("all");
+  const [tagId, setTagId] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<OpportunityStatus>>(
     () => new Set(OPPORTUNITY_STATUSES.filter((s) => s.isFinal).map((s) => s.id)),
@@ -153,13 +165,15 @@ export default function KanbanDrawer() {
     const q = query.trim().toLowerCase();
     return opportunities.filter((o) => {
       if (typeFilter !== "all" && o.type !== typeFilter) return false;
+      if (favoritesOnly && !o.is_favorite) return false;
+      if (tagId && !(oppTagIds[o.id] ?? []).includes(tagId)) return false;
       if (!q) return true;
       return (
         o.company_name.toLowerCase().includes(q) ||
         (o.location ?? "").toLowerCase().includes(q)
       );
     });
-  }, [opportunities, typeFilter, query]);
+  }, [opportunities, oppTagIds, typeFilter, favoritesOnly, tagId, query]);
 
   const byStatus = useMemo(() => {
     const map = new Map<OpportunityStatus, Opportunity[]>();
@@ -221,6 +235,12 @@ export default function KanbanDrawer() {
             {typeChip("job", t("type.job"))}
             {typeChip("freelance", t("type.freelance"))}
           </div>
+          <OpportunityFilters
+            tagId={tagId}
+            favoritesOnly={favoritesOnly}
+            onTagChange={setTagId}
+            onFavoritesChange={setFavoritesOnly}
+          />
           <label className="ml-auto flex items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1">
             <Search size={13} className="text-neutral-400" />
             <input

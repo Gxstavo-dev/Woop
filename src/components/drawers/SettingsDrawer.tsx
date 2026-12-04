@@ -864,6 +864,13 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
                   settings: pendingImport.summary.settings,
                 })}
               </p>
+              {pendingImport.summary.attachments > 0 && (
+                <p className="w-full text-[12px] text-amber-600">
+                  {t("data.importAttachmentsNote", {
+                    count: pendingImport.summary.attachments,
+                  })}
+                </p>
+              )}
               <button
                 onClick={runImport}
                 className="cursor-pointer rounded-md bg-neutral-900 px-2 py-1 text-[12px] text-white"
@@ -919,6 +926,7 @@ function ShortcutsSection() {
     [t("shortcuts.newOffer"), `${MOD} N`],
     [t("shortcuts.board"), `${MOD} B`],
     [t("shortcuts.settings"), `${MOD} ,`],
+    [t("shortcuts.favorite"), `${MOD} D`],
     [t("common.close"), "Esc"],
   ];
   return (

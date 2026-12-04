@@ -1,7 +1,12 @@
+import { appDataDir, join } from "@tauri-apps/api/path";
+import { mkdir, writeTextFile } from "@tauri-apps/plugin-fs";
 import { getDb } from "./client";
-import { createOpportunity, listOpportunities } from "./opportunities";
+import { createOpportunity, listOpportunities, updateOpportunity } from "./opportunities";
 import { createEvent } from "./events";
 import { upsertBenefitByName } from "./benefits";
+import { addActivity } from "./activity";
+import { addContact } from "./contacts";
+import { ensureTag, setOpportunityTags } from "./tags";
 
 const BENEFITS = [
   "IMSS",
@@ -133,8 +138,9 @@ export async function seedDevData(): Promise<void> {
 
   for (const name of BENEFITS) await upsertBenefitByName(name);
 
+  const ids: string[] = [];
   for (const opp of SEED_OPPORTUNITIES) {
-    await createOpportunity({ ...opp, salary_currency: "MXN" });
+    ids.push(await createOpportunity({ ...opp, salary_currency: "MXN" }));
   }
 
   const recent = await listOpportunities({ limit: 2 });
@@ -155,6 +161,96 @@ export async function seedDevData(): Promise<void> {
       location: recent[1].location,
     });
   }
+
+  // --- Datos de enriquecimiento de ejemplo (Tarea 2) ---
+  // ids[4] = oferta "offer" (Dx Software UX), ids[2] = "interview" (DevOps),
+  // ids[7] = freelance Nortia.
+  const offerId = ids[4];
+  const interviewId = ids[2];
+  const freelanceId = ids[7];
+  if (!offerId || !interviewId || !freelanceId) return;
+
+  // Favorito + etiquetas
+  await updateOpportunity({ id: offerId, is_favorite: true });
+  const tagPriority = await ensureTag("Prioridad", "#f59e0b");
+  const tagRemote = await ensureTag("Remoto", "#3b82f6");
+  const tagInterview = await ensureTag("Entrevista", "#8b5cf6");
+  await setOpportunityTags(offerId, [tagPriority, tagRemote]);
+  await setOpportunityTags(interviewId, [tagInterview]);
+  await setOpportunityTags(freelanceId, [tagRemote]);
+
+  // Historial
+  await addActivity({
+    opportunity_id: offerId,
+    kind: "status_change",
+    meta: JSON.stringify({ from: "interview", to: "offer" }),
+    occurred_at: daysAgo(1),
+  });
+  await addActivity({
+    opportunity_id: offerId,
+    kind: "call",
+    body: "Llamada con reclutamiento: me contaron del equipo de diseño y el proceso final.",
+    occurred_at: daysAgo(2),
+  });
+  await addActivity({
+    opportunity_id: offerId,
+    kind: "email",
+    body: "Envié el caso de estudio que me pidieron. Esperar respuesta en 48 h.",
+    occurred_at: daysAgo(3),
+  });
+  await addActivity({
+    opportunity_id: interviewId,
+    kind: "note",
+    body: "Repasar Kubernetes y preparar preguntas sobre el cluster de producción.",
+    occurred_at: daysAgo(1),
+  });
+  await addActivity({
+    opportunity_id: freelanceId,
+    kind: "other",
+    body: "Me pidieron una prueba técnica con deadline el viernes.",
+    occurred_at: daysAgo(2),
+  });
+
+  // Contactos
+  await addContact({
+    opportunity_id: offerId,
+    name: "Mariana Solís",
+    role: "Head of Talent",
+    email: "mariana@dxsoftware.example",
+    phone: "+52 55 1234 5678",
+    linkedin_url: "https://linkedin.com/in/mariana-solis",
+    notes: "Muy amable, prefiere WhatsApp para lo urgente.",
+  });
+  await addContact({
+    opportunity_id: interviewId,
+    name: "Diego Ferrer",
+    role: "Engineering Manager",
+    email: "diego@dxsoftware.example",
+    notes: "Él conduce la entrevista técnica.",
+  });
+
+  // Adjunto de ejemplo: archivo de texto real en <appData>/attachments/<opp>/
+  const dir = await join(await appDataDir(), "attachments", offerId);
+  await mkdir(dir, { recursive: true });
+  const demoName = "portafolio-resumen.txt";
+  const demoContent =
+    "Portafolio de ejemplo — woop dev seed.\n\n" +
+    "Proyectos destacados, métricas y enlaces.\n";
+  await writeTextFile(await join(dir, demoName), demoContent);
+  await getDb().then((db) =>
+    db.execute(
+      `INSERT INTO attachments
+        (id, opportunity_id, kind, label, file_path, original_name, size_bytes)
+       VALUES (?, ?, 'other', 'Portafolio', ?, ?, ?)`,
+      [
+        crypto.randomUUID(),
+        offerId,
+        `attachments/${offerId}/${demoName}`,
+        demoName,
+        new TextEncoder().encode(demoContent).length,
+      ],
+    ),
+  );
 }
 
 export async function seedSameDayPair(): Promise<void> {

@@ -8,6 +8,8 @@ export interface DropdownOption {
   className?: string;
   /** dot de color a la izquierda (ej. indicador de estado) */
   dotClassName?: string;
+  /** color hex del dot (alternativa a dotClassName, p.ej. etiquetas) */
+  dotColor?: string;
 }
 
 interface DropdownSelectProps {
@@ -71,9 +73,10 @@ export default function DropdownSelect({
         }}
         className={`flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-200 bg-white pl-3 pr-8 text-left text-[13px] outline-none transition-colors hover:border-neutral-300 focus:border-neutral-400 ${buttonClassName}`}
       >
-        {selected?.dotClassName && (
+        {(selected?.dotClassName || selected?.dotColor) && (
           <span
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${selected.dotClassName}`}
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${selected.dotClassName ?? ""}`}
+            style={selected.dotColor ? { backgroundColor: selected.dotColor } : undefined}
           />
         )}
         <span className={`truncate ${selected?.className ?? "text-neutral-900"}`}>
@@ -99,9 +102,10 @@ export default function DropdownSelect({
                   i === active ? "bg-neutral-100" : ""
                 }`}
               >
-                {opt.dotClassName && (
+                {(opt.dotClassName || opt.dotColor) && (
                   <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${opt.dotClassName}`}
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${opt.dotClassName ?? ""}`}
+                    style={opt.dotColor ? { backgroundColor: opt.dotColor } : undefined}
                   />
                 )}
                 <span

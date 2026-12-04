@@ -13,8 +13,12 @@ woop es una aplicación de escritorio para dar seguimiento a **oportunidades lab
 - Crear, editar y eliminar ofertas de trabajo y proyectos freelance.
 - Cada oferta tiene: empresa, enlace de origen, ubicación, salario con periodo (hora/día/semana/mes/proyecto), beneficios y requisitos.
 - Seguimiento de estado con un **pipeline de 8 etapas**: guardada → postulada → entrevista → prueba técnica → oferta recibida → contratada / rechazada / retirada, con selector visual y `status_changed_at`.
-- **Vista Kanban** (nav o `Ctrl+B`): columnas por estado, drag & drop y movimiento por teclado, filtros por tipo y búsqueda.
-- Búsqueda global (`Ctrl+K`) y lista completa con contador.
+- **Vista Kanban** (nav o `Ctrl+B`): columnas por estado, drag & drop y movimiento por teclado, filtros por tipo, etiqueta, favoritas y búsqueda.
+- **Historial por oferta**: línea de tiempo con notas, llamadas, correos e entrevistas; los cambios de estado se registran solos.
+- **Contactos**: personas asociadas a cada oferta (email, teléfono, LinkedIn, notas).
+- **Adjuntos**: CVs y archivos (máx. 25 MB) guardados localmente en `<appData>/attachments/`.
+- **Etiquetas** con color y **favoritos** (estrella, `Ctrl+D` en el detalle) con filtros en lista y tablero.
+- Búsqueda global (`Ctrl+K`) que también encuentra en notas, historial, contactos y etiquetas.
 
 ### Eventos y calendario
 

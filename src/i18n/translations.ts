@@ -201,6 +201,8 @@ const es = {
   "data.importSummary":
     "Se importarán {opportunities} ofertas, {benefits} beneficios, {events} eventos y {settings} ajustes.",
   "data.importConfirm": "Importar",
+  "data.importAttachmentsNote":
+    "Los {count} adjuntos se importan solo como metadatos; los archivos no están incluidos en el respaldo.",
   "data.dangerZone": "Zona de peligro",
   "data.dangerDesc":
     "Borra todas las ofertas, beneficios, eventos y ajustes. Escribe «{word}» para confirmar.",
@@ -211,6 +213,7 @@ const es = {
   "shortcuts.newOffer": "Nueva oferta",
   "shortcuts.board": "Tablero",
   "shortcuts.settings": "Opciones",
+  "shortcuts.favorite": "Favorito",
 
   "kanban.viewList": "Lista",
   "kanban.viewBoard": "Tablero",
@@ -220,6 +223,49 @@ const es = {
   "kanban.collapse": "Contraer columna",
   "kanban.expand": "Expandir columna",
   "kanban.movedTo": "Movida a {status}",
+
+  "detail.tab.summary": "Resumen",
+  "detail.tab.history": "Historial",
+  "detail.tab.contacts": "Contactos",
+  "detail.tab.attachments": "Adjuntos",
+  "detail.notes": "Notas",
+
+  "history.add": "Añadir entrada",
+  "history.empty": "Sin actividad todavía",
+  "history.kindLabel": "Tipo de entrada",
+  "history.bodyPlaceholder": "Escribe qué pasó…",
+  "history.statusChange": "Cambio de estado",
+  "history.kind.note": "Nota",
+  "history.kind.call": "Llamada",
+  "history.kind.email": "Correo",
+  "history.kind.interview": "Entrevista",
+  "history.kind.status_change": "Estado",
+  "history.kind.other": "Otro",
+
+  "contacts.add": "Añadir contacto",
+  "contacts.empty": "Sin contactos todavía",
+  "contacts.name": "Nombre",
+  "contacts.role": "Cargo",
+  "contacts.email": "Correo",
+  "contacts.phone": "Teléfono",
+  "contacts.linkedin": "LinkedIn (URL)",
+  "contacts.notes": "Notas",
+  "contacts.copyEmail": "Copiar correo",
+  "contacts.openEmail": "Abrir correo",
+  "contacts.openLinkedin": "Abrir LinkedIn",
+
+  "attachments.add": "Adjuntar archivo",
+  "attachments.empty": "Sin archivos adjuntos",
+  "attachments.kindLabel": "Tipo de adjunto",
+  "attachments.kind.cv": "CV",
+  "attachments.kind.cover_letter": "Carta de presentación",
+  "attachments.kind.other": "Otro",
+  "attachments.label": "Etiqueta (opcional)",
+  "attachments.open": "Abrir",
+
+  "filters.allTags": "Todas las etiquetas",
+  "filters.byTag": "Filtrar por etiqueta",
+  "filters.favoritesOnly": "Solo favoritas",
 
   "about.version": "Versión",
   "about.repo": "Repositorio",
@@ -432,6 +478,8 @@ const en: Record<TranslationKey, string> = {
   "data.importSummary":
     "Will import {opportunities} offers, {benefits} benefits, {events} events and {settings} settings.",
   "data.importConfirm": "Import",
+  "data.importAttachmentsNote":
+    "The {count} attachments import as metadata only; the files are not included in the backup.",
   "data.dangerZone": "Danger zone",
   "data.dangerDesc":
     "Deletes all offers, benefits, events and settings. Type «{word}» to confirm.",
@@ -442,6 +490,7 @@ const en: Record<TranslationKey, string> = {
   "shortcuts.newOffer": "New offer",
   "shortcuts.board": "Board",
   "shortcuts.settings": "Settings",
+  "shortcuts.favorite": "Favorite",
 
   "kanban.viewList": "List",
   "kanban.viewBoard": "Board",
@@ -451,6 +500,49 @@ const en: Record<TranslationKey, string> = {
   "kanban.collapse": "Collapse column",
   "kanban.expand": "Expand column",
   "kanban.movedTo": "Moved to {status}",
+
+  "detail.tab.summary": "Summary",
+  "detail.tab.history": "History",
+  "detail.tab.contacts": "Contacts",
+  "detail.tab.attachments": "Attachments",
+  "detail.notes": "Notes",
+
+  "history.add": "Add entry",
+  "history.empty": "No activity yet",
+  "history.kindLabel": "Entry type",
+  "history.bodyPlaceholder": "Write what happened…",
+  "history.statusChange": "Status change",
+  "history.kind.note": "Note",
+  "history.kind.call": "Call",
+  "history.kind.email": "Email",
+  "history.kind.interview": "Interview",
+  "history.kind.status_change": "Status",
+  "history.kind.other": "Other",
+
+  "contacts.add": "Add contact",
+  "contacts.empty": "No contacts yet",
+  "contacts.name": "Name",
+  "contacts.role": "Role",
+  "contacts.email": "Email",
+  "contacts.phone": "Phone",
+  "contacts.linkedin": "LinkedIn (URL)",
+  "contacts.notes": "Notes",
+  "contacts.copyEmail": "Copy email",
+  "contacts.openEmail": "Open email",
+  "contacts.openLinkedin": "Open LinkedIn",
+
+  "attachments.add": "Attach file",
+  "attachments.empty": "No attachments",
+  "attachments.kindLabel": "Attachment type",
+  "attachments.kind.cv": "CV",
+  "attachments.kind.cover_letter": "Cover letter",
+  "attachments.kind.other": "Other",
+  "attachments.label": "Label (optional)",
+  "attachments.open": "Open",
+
+  "filters.allTags": "All tags",
+  "filters.byTag": "Filter by tag",
+  "filters.favoritesOnly": "Favorites only",
 
   "about.version": "Version",
   "about.repo": "Repository",

@@ -1,4 +1,4 @@
-# Claves de traducción (195)
+# Claves de traducción (235)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -113,7 +113,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `list.title`
 - `list.empty`
 
-## detail (6)
+## detail (11)
 
 - `detail.title`
 - `detail.requirements`
@@ -121,6 +121,11 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `detail.delete`
 - `detail.confirmDelete`
 - `detail.statusAria`
+- `detail.tab.summary`
+- `detail.tab.history`
+- `detail.tab.contacts`
+- `detail.tab.attachments`
+- `detail.notes`
 
 ## create (17)
 
@@ -246,7 +251,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `reminder.off`
 - `reminder.minutes`
 
-## data (13)
+## data (14)
 
 - `data.export`
 - `data.exportDesc`
@@ -257,17 +262,19 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `data.importBadRead`
 - `data.importSummary`
 - `data.importConfirm`
+- `data.importAttachmentsNote`
 - `data.dangerZone`
 - `data.dangerDesc`
 - `data.dangerWord`
 - `data.dangerButton`
 
-## shortcuts (4)
+## shortcuts (5)
 
 - `shortcuts.search`
 - `shortcuts.newOffer`
 - `shortcuts.board`
 - `shortcuts.settings`
+- `shortcuts.favorite`
 
 ## kanban (8)
 
@@ -279,6 +286,51 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `kanban.collapse`
 - `kanban.expand`
 - `kanban.movedTo`
+
+## history (11)
+
+- `history.add`
+- `history.empty`
+- `history.kindLabel`
+- `history.bodyPlaceholder`
+- `history.statusChange`
+- `history.kind.note`
+- `history.kind.call`
+- `history.kind.email`
+- `history.kind.interview`
+- `history.kind.status_change`
+- `history.kind.other`
+
+## contacts (11)
+
+- `contacts.add`
+- `contacts.empty`
+- `contacts.name`
+- `contacts.role`
+- `contacts.email`
+- `contacts.phone`
+- `contacts.linkedin`
+- `contacts.notes`
+- `contacts.copyEmail`
+- `contacts.openEmail`
+- `contacts.openLinkedin`
+
+## attachments (8)
+
+- `attachments.add`
+- `attachments.empty`
+- `attachments.kindLabel`
+- `attachments.kind.cv`
+- `attachments.kind.cover_letter`
+- `attachments.kind.other`
+- `attachments.label`
+- `attachments.open`
+
+## filters (3)
+
+- `filters.allTags`
+- `filters.byTag`
+- `filters.favoritesOnly`
 
 ## about (4)
 

@@ -10,10 +10,10 @@
 | Drawer | Vista (`useDrawerStore`) | Notas |
 |---|---|---|
 | `CreateOfferDrawer` | `create` | bottom sheet 734px; tipo job/freelance, campos inline, chips de beneficios (catálogo + datalist), requisitos con Enter/Backspace, Ctrl+Enter guarda; modo edición si hay `selectedOpportunityId` |
-| `OpportunityDetailDrawer` | `detail` | center 860px auto-height; link (plugin-opener), sueldo formateado, beneficios, requisitos numerados, select de estado estilizado, editar/eliminar con confirmación inline |
-| `SearchCommand` | `search` | top 860px @155px; foco automático, debounce 150ms, ↑↓/Enter/Esc, recientes sin query |
-| `OpportunitiesListDrawer` | `list` | center 640px; todas las ofertas con filtro por estado (9 chips) y toggle Lista/Tablero |
-| `KanbanDrawer` | `board` | center 1240px × 85vh; una columna por estado del pipeline con contador, tarjetas drag & drop (HTML5) y movimiento por teclado (Enter selecciona, ←/→ mueve, Enter abre detalle, Esc sale), columnas finales colapsables, filtro por tipo y búsqueda |
+| `OpportunityDetailDrawer` | `detail` | center 860px × 75vh; pestañas **Resumen** (datos, etiquetas, beneficios, requisitos, notas) / **Historial** (línea de tiempo: notas, llamadas, correos, entrevistas, cambios de estado; formulario rápido con fecha editable, editar/borrar) / **Contactos** (CRUD en línea, copiar email, mailto, LinkedIn, teléfono) / **Adjuntos** (CV/carta/otro, diálogo nativo, máx. 25 MB, abrir con app del sistema, borrar archivo); estrella de favorito en la cabecera (⌘D), select de estado, editar/eliminar con confirmación |
+| `SearchCommand` | `search` | top 860px @155px; foco automático, debounce 150ms, ↑↓/Enter/Esc, recientes sin query; la búsqueda cubre empresa, ubicación, URL, notas, historial, contactos y etiquetas |
+| `OpportunitiesListDrawer` | `list` | center 640px; todas las ofertas con filtro por estado (9 chips), "solo favoritas", filtro por etiqueta y toggle Lista/Tablero; estrella de favorito por fila |
+| `KanbanDrawer` | `board` | center 1240px × 85vh; una columna por estado del pipeline con contador, tarjetas drag & drop (HTML5) y movimiento por teclado (Enter selecciona, ←/→ mueve, Enter abre detalle, Esc sale), columnas finales colapsables, filtro por tipo, "solo favoritas", etiqueta y búsqueda; estrella de favorito en cada tarjeta |
 | `DayPickerDrawer` | `dayPicker` | center 400px; ofertas de un día concreto (abierto desde el calendario) |
 | `SettingsDrawer` | `settings` | center 860×556; secciones General/Apariencia/Salarios/Beneficios/Recordatorios/Datos/Atajos/Acerca de |
 
@@ -25,13 +25,15 @@
 - `Chart.tsx` — Recharts; `activityByDay()` del store con navegación ‹ › mensual; colores vía `useCssVar()` (panel `panels/ChartPanel.tsx`).
 - `Content.tsx` — layout fijo: fila con `ChartPanel` + `CalendarPanel` y `RecentsPanel` debajo.
 - `ui/Nav.tsx` — pill inferior: Nueva oferta (⌘N), Buscar (⌘K), Todas, Tablero (⌘B), Opciones (⌘,).
+- `detail/` — pestañas del detalle: `HistoryTab` (línea de tiempo + CRUD), `ContactsTab`, `AttachmentsTab`, `TagsEditor` (chips con color, autocompletado, crear con Enter), `FavoriteStar` (span con `role="button"` para usar dentro de filas/botones).
+- `filters/OpportunityFilters.tsx` — filtros compartidos de lista y kanban ("solo favoritas" + desplegable de etiquetas con punto de color).
 
 ## Stores (`src/store/`)
 
-- `useOpportunities` — `opportunities`, `events`, `activity`, `search()`, `reload()` (recarga todo tras mutaciones), `setStatus(id, status)` (cambio de estado optimista con rollback). Centinela `-1` en `activityYear/Month` para "mes actual".
+- `useOpportunities` — `opportunities`, `events`, `activity`, `oppTagIds` (mapa oferta→tag_ids), `tags` (con contador), `search()`, `reload()` (recarga todo tras mutaciones), `setStatus(id, status)` (cambio de estado optimista con rollback). Centinela `-1` en `activityYear/Month` para "mes actual".
 - `useSettings` — `settings`, `status` (idle/loading/ready/error), `init()`, `refresh()`, `update(key, value)` (persiste + actualiza estado).
 - `useDrawerStore` — `view`, `selectedOpportunityId`, `open*()`/`close()`. Vistas: none/create/detail/search/list/board.
-- `useGlobalShortcuts` — ⌘K/⌘N/⌘B/⌘,/Esc.
+- `useGlobalShortcuts` — ⌘K/⌘N/⌘B/⌘,/⌘D (favorito en detalle)/Esc.
 
 ## Estilo
 

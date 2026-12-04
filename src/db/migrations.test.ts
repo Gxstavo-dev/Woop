@@ -100,3 +100,72 @@ describe("migración 012_pipeline_status", () => {
     db.close();
   });
 });
+
+describe("migración 013_opportunity_enrichment", () => {
+  it("crea tablas de enriquecimiento con FK cascade y defaults", () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec("PRAGMA foreign_keys=ON");
+    const files = migrationFiles();
+    for (const f of files) applyMigration(db, f);
+
+    const now = "2026-01-01T00:00:00.000Z";
+    db.prepare(
+      `INSERT INTO opportunities
+        (id, type, company_name, salary_currency, salary_period, status, applied_at, created_at, updated_at)
+       VALUES ('o1', 'job', 'Acme', 'MXN', 'monthly', 'applied', ?, ?, ?)`,
+    ).run(now, now, now);
+
+    // is_favorite por defecto 0
+    expect(
+      (db.prepare("SELECT is_favorite FROM opportunities WHERE id='o1'").get() as {
+        is_favorite: number;
+      }).is_favorite,
+    ).toBe(0);
+
+    db.prepare(
+      `INSERT INTO opportunity_activity (id, opportunity_id, kind, body, occurred_at)
+       VALUES ('a1', 'o1', 'note', 'Llamé', ?)`,
+    ).run(now);
+    db.prepare(
+      `INSERT INTO contacts (id, opportunity_id, name) VALUES ('c1', 'o1', 'Ana')`,
+    ).run();
+    db.prepare(
+      `INSERT INTO attachments (id, opportunity_id, file_path, original_name, size_bytes)
+       VALUES ('at1', 'o1', 'attachments/o1/x.pdf', 'cv.pdf', 100)`,
+    ).run();
+    db.prepare("INSERT INTO tags (id, name, color) VALUES ('t1', 'Remoto', '#fff')").run();
+    db.prepare(
+      "INSERT INTO opportunity_tags (opportunity_id, tag_id) VALUES ('o1', 't1')",
+    ).run();
+
+    // CHECK de kind rechaza valores inválidos
+    expect(() =>
+      db
+        .prepare(
+          `INSERT INTO opportunity_activity (id, opportunity_id, kind, occurred_at)
+           VALUES ('a2', 'o1', 'bogus', ?)`,
+        )
+        .run(now),
+    ).toThrow();
+
+    // CASCADE: borrar la oportunidad elimina todo lo enriquecido
+    db.prepare("DELETE FROM opportunities WHERE id = 'o1'").run();
+    for (const t of [
+      "opportunity_activity",
+      "contacts",
+      "attachments",
+      "opportunity_tags",
+    ]) {
+      expect(
+        (db.prepare(`SELECT COUNT(*) AS c FROM ${t}`).get() as { c: number }).c,
+      ).toBe(0);
+    }
+    // tags es global: sobrevive
+    expect(
+      (db.prepare("SELECT COUNT(*) AS c FROM tags").get() as { c: number }).c,
+    ).toBe(1);
+
+    expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+    db.close();
+  });
+});

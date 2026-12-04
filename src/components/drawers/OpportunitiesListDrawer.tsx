@@ -6,6 +6,8 @@ import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT, useLocale } from "../../i18n/useT";
 import { OPPORTUNITY_STATUSES, statusMeta } from "../../domain/status";
 import { ViewToggle } from "./KanbanDrawer";
+import OpportunityFilters from "../filters/OpportunityFilters";
+import FavoriteStar from "../detail/FavoriteStar";
 import type { Opportunity, OpportunityStatus, SalaryPeriod } from "../../db";
 
 const FILTERS: { value: OpportunityStatus | "all" }[] = [
@@ -19,14 +21,21 @@ export default function OpportunitiesListDrawer() {
   const { view, openDetail, close } = useDrawerStore();
   const open = view === "list";
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
+  const oppTagIds = useOpportunitiesStore((s) => s.oppTagIds);
+  const update = useOpportunitiesStore((s) => s.update);
   const [filter, setFilter] = useState<OpportunityStatus | "all">("all");
+  const [tagId, setTagId] = useState("");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   const filtered = useMemo(
     () =>
-      filter === "all"
-        ? opportunities
-        : opportunities.filter((o) => o.status === filter),
-    [opportunities, filter],
+      opportunities.filter((o) => {
+        if (filter !== "all" && o.status !== filter) return false;
+        if (favoritesOnly && !o.is_favorite) return false;
+        if (tagId && !(oppTagIds[o.id] ?? []).includes(tagId)) return false;
+        return true;
+      }),
+    [opportunities, filter, favoritesOnly, tagId, oppTagIds],
   );
 
   const formatDate = (iso: string) =>
@@ -59,6 +68,13 @@ export default function OpportunitiesListDrawer() {
             {t(`statusPlural.${f.value}`)}
           </button>
         ))}
+        <span className="mx-1 h-4 w-px bg-neutral-200" />
+        <OpportunityFilters
+          tagId={tagId}
+          favoritesOnly={favoritesOnly}
+          onTagChange={setTagId}
+          onFavoritesChange={setFavoritesOnly}
+        />
         <span className="ml-auto">
           <ViewToggle />
         </span>
@@ -75,6 +91,12 @@ export default function OpportunitiesListDrawer() {
               onClick={() => openDetail(opp.id)}
               className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-100"
             >
+              <FavoriteStar
+                filled={!!opp.is_favorite}
+                onToggle={() =>
+                  void update({ id: opp.id, is_favorite: !opp.is_favorite })
+                }
+              />
               <BriefcaseBusiness
                 size={15}
                 className="shrink-0 text-neutral-400"

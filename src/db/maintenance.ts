@@ -5,39 +5,67 @@ import { normalizeLegacyStatus } from "../domain/status";
 const VALID_SETTING_KEYS = new Set<string>(SETTINGS_KEYS);
 
 export interface ExportPayload {
-  version: 1;
+  /** 2 = incluye historial, contactos, adjuntos (metadatos), etiquetas. */
+  version: number;
   exportedAt: string;
   opportunities: unknown[];
   benefits: { id: string; name: string }[];
   opportunity_benefits: { opportunity_id: string; benefit_id: string }[];
   requirements: unknown[];
   events: unknown[];
+  opportunity_activity?: unknown[];
+  contacts?: unknown[];
+  /** Solo metadatos: los archivos NO viajan en el backup. */
+  attachments?: unknown[];
+  tags?: unknown[];
+  opportunity_tags?: unknown[];
   settings: Record<string, string>;
 }
 
 export async function exportAllData(): Promise<ExportPayload> {
   const db = await getDb();
-  const [opportunities, benefits, opportunity_benefits, requirements, events, settings] =
-    await Promise.all([
-      db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
-      db.select<{ id: string; name: string }[]>("SELECT * FROM benefits"),
-      db.select<{ opportunity_id: string; benefit_id: string }[]>(
-        "SELECT * FROM opportunity_benefits",
-      ),
-      db.select<Record<string, unknown>[]>("SELECT * FROM requirements"),
-      db.select<Record<string, unknown>[]>("SELECT * FROM events"),
-      db.select<{ key: string; value: string }[]>(
-        "SELECT key, value FROM settings",
-      ),
-    ]);
+  const [
+    opportunities,
+    benefits,
+    opportunity_benefits,
+    requirements,
+    events,
+    opportunity_activity,
+    contacts,
+    attachments,
+    tags,
+    opportunity_tags,
+    settings,
+  ] = await Promise.all([
+    db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
+    db.select<{ id: string; name: string }[]>("SELECT * FROM benefits"),
+    db.select<{ opportunity_id: string; benefit_id: string }[]>(
+      "SELECT * FROM opportunity_benefits",
+    ),
+    db.select<Record<string, unknown>[]>("SELECT * FROM requirements"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM events"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM opportunity_activity"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM contacts"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM attachments"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM tags"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM opportunity_tags"),
+    db.select<{ key: string; value: string }[]>(
+      "SELECT key, value FROM settings",
+    ),
+  ]);
   return {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     opportunities,
     benefits,
     opportunity_benefits,
     requirements,
     events,
+    opportunity_activity,
+    contacts,
+    attachments,
+    tags,
+    opportunity_tags,
     settings: Object.fromEntries(
       (settings as { key: string; value: string }[])
         .filter((r) => VALID_SETTING_KEYS.has(r.key))
@@ -73,6 +101,8 @@ export interface ImportSummary {
   benefits: number;
   events: number;
   settings: number;
+  /** Adjuntos que viajan solo como metadatos (sin el archivo). */
+  attachments: number;
 }
 
 export function validateImport(data: unknown): ImportSummary | null {
@@ -87,6 +117,7 @@ export function validateImport(data: unknown): ImportSummary | null {
       typeof d.settings === "object" && d.settings !== null
         ? Object.keys(d.settings as object).length
         : 0,
+    attachments: Array.isArray(d.attachments) ? d.attachments.length : 0,
   };
 }
 
@@ -102,6 +133,7 @@ export async function importAllData(data: ExportPayload): Promise<void> {
     }
   };
   await ins("benefits", (data.benefits ?? []) as Record<string, unknown>[]);
+  await ins("tags", (data.tags ?? []) as Record<string, unknown>[]);
   // Backups viejos pueden traer status 'pending' (o valores ya inexistentes):
   // se normalizan al pipeline actual y se rellena status_changed_at si falta.
   const opportunities = ((data.opportunities ?? []) as Record<string, unknown>[]).map(
@@ -112,6 +144,10 @@ export async function importAllData(data: ExportPayload): Promise<void> {
         typeof r.status_changed_at === "string" && r.status_changed_at
           ? r.status_changed_at
           : (r.updated_at ?? r.applied_at ?? r.created_at ?? null),
+      // JSON no tiene INTEGER: booleanos se normalizan a 0/1.
+      ...(r.is_favorite !== undefined
+        ? { is_favorite: r.is_favorite ? 1 : 0 }
+        : {}),
     }),
   );
   await ins("opportunities", opportunities);
@@ -121,6 +157,19 @@ export async function importAllData(data: ExportPayload): Promise<void> {
   );
   await ins("requirements", (data.requirements ?? []) as Record<string, unknown>[]);
   await ins("events", (data.events ?? []) as Record<string, unknown>[]);
+  await ins(
+    "opportunity_activity",
+    (data.opportunity_activity ?? []) as Record<string, unknown>[],
+  );
+  await ins("contacts", (data.contacts ?? []) as Record<string, unknown>[]);
+  await ins(
+    "attachments",
+    (data.attachments ?? []) as Record<string, unknown>[],
+  );
+  await ins(
+    "opportunity_tags",
+    (data.opportunity_tags ?? []) as Record<string, unknown>[],
+  );
   const settingsRows = Object.entries(data.settings ?? {})
     .filter(([key]) => VALID_SETTING_KEYS.has(key))
     .map(([key, value]) => ({
@@ -132,9 +181,14 @@ export async function importAllData(data: ExportPayload): Promise<void> {
 
 export async function clearAllData(): Promise<void> {
   const db = await getDb();
+  await db.execute("DELETE FROM opportunity_activity");
+  await db.execute("DELETE FROM contacts");
+  await db.execute("DELETE FROM attachments");
+  await db.execute("DELETE FROM opportunity_tags");
   await db.execute("DELETE FROM opportunity_benefits");
   await db.execute("DELETE FROM requirements");
   await db.execute("DELETE FROM events");
   await db.execute("DELETE FROM opportunities");
   await db.execute("DELETE FROM benefits");
+  await db.execute("DELETE FROM tags");
 }

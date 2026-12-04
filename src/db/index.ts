@@ -5,4 +5,8 @@ export * from "./events";
 export * from "./benefits";
 export * from "./settings";
 export * from "./maintenance";
+export * from "./activity";
+export * from "./contacts";
+export * from "./attachments";
+export * from "./tags";
 export { seedDevData, seedSameDayPair } from "./seed";

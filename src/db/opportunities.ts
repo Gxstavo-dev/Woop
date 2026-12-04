@@ -1,4 +1,6 @@
 import { getDb } from "./client";
+import { getOpportunityTags } from "./tags";
+import { logStatusChange } from "./activity";
 import type {
   ActivityDay,
   Benefit,
@@ -40,8 +42,8 @@ export async function createOpportunity(input: OpportunityInput): Promise<string
   await db.execute(
     `INSERT INTO opportunities
       (id, type, company_name, source_url, location, salary_amount,
-       salary_currency, salary_period, status, status_changed_at, applied_at, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       salary_currency, salary_period, status, status_changed_at, is_favorite, applied_at, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       input.type,
@@ -53,6 +55,7 @@ export async function createOpportunity(input: OpportunityInput): Promise<string
       input.salary_period ?? "weekly",
       input.status ?? "saved",
       appliedAt,
+      input.is_favorite ? 1 : 0,
       appliedAt,
       input.notes ?? null,
     ],
@@ -89,23 +92,41 @@ export async function getOpportunityById(id: string): Promise<OpportunityFull | 
     "SELECT * FROM requirements WHERE opportunity_id = ? ORDER BY position",
     [id],
   );
-  return { ...opp, benefits, requirements };
+  const tags = await getOpportunityTags(id);
+  return { ...opp, benefits, requirements, tags };
 }
 
 export async function updateOpportunity(input: OpportunityUpdate): Promise<void> {
   const db = await getDb();
-  const { id, benefits, requirements, ...fields } = input;
-  const keys = Object.keys(fields).filter(
-    (k) => (fields as Record<string, unknown>)[k] !== undefined,
+  const { id, benefits, requirements, is_favorite, ...fields } = input;
+  const allFields: Record<string, unknown> = { ...fields };
+  if (is_favorite !== undefined) allFields.is_favorite = is_favorite ? 1 : 0;
+  const keys = Object.keys(allFields).filter(
+    (k) => allFields[k] !== undefined,
   );
   if (keys.length > 0) {
     const statusChanged = keys.includes("status");
+    let previousStatus: string | null = null;
+    if (statusChanged) {
+      const prev = await db.select<{ status: string }[]>(
+        "SELECT status FROM opportunities WHERE id = ?",
+        [id],
+      );
+      previousStatus = prev[0]?.status ?? null;
+    }
     const setClause = keys.map((k) => `${k} = ?`).join(", ");
-    const values = keys.map((k) => (fields as Record<string, unknown>)[k]);
+    const values = keys.map((k) => allFields[k]);
     await db.execute(
       `UPDATE opportunities SET ${setClause}${statusChanged ? ", status_changed_at = ?" : ""}, updated_at = ? WHERE id = ?`,
       [...values, ...(statusChanged ? [now()] : []), now(), id],
     );
+    if (
+      statusChanged &&
+      previousStatus &&
+      allFields.status !== previousStatus
+    ) {
+      await logStatusChange(db, id, previousStatus, String(allFields.status));
+    }
   }
   if (benefits !== undefined) {
     await db.execute(
@@ -137,6 +158,8 @@ export async function removeOpportunity(id: string): Promise<void> {
 export async function listOpportunities(filters?: {
   status?: string;
   type?: string;
+  favorite?: boolean;
+  tagId?: string;
   limit?: number;
 }): Promise<Opportunity[]> {
   const db = await getDb();
@@ -150,6 +173,15 @@ export async function listOpportunities(filters?: {
     where.push("type = ?");
     params.push(filters.type);
   }
+  if (filters?.favorite) {
+    where.push("is_favorite = 1");
+  }
+  if (filters?.tagId) {
+    where.push(
+      "EXISTS (SELECT 1 FROM opportunity_tags ot WHERE ot.opportunity_id = opportunities.id AND ot.tag_id = ?)",
+    );
+    params.push(filters.tagId);
+  }
   let sql = "SELECT * FROM opportunities";
   if (where.length) sql += ` WHERE ${where.join(" AND ")}`;
   sql += " ORDER BY applied_at DESC";
@@ -160,11 +192,21 @@ export async function listOpportunities(filters?: {
 export async function searchOpportunities(text: string): Promise<Opportunity[]> {
   const db = await getDb();
   const like = `%${text}%`;
+  // Busca en la oferta, sus notas, el historial, contactos y etiquetas.
   return db.select<Opportunity[]>(
-    `SELECT * FROM opportunities
-     WHERE company_name LIKE ? OR location LIKE ? OR source_url LIKE ?
-     ORDER BY applied_at DESC LIMIT 50`,
-    [like, like, like],
+    `SELECT DISTINCT o.* FROM opportunities o
+     WHERE o.company_name LIKE ? OR o.location LIKE ? OR o.source_url LIKE ?
+        OR o.notes LIKE ?
+        OR EXISTS (SELECT 1 FROM opportunity_activity a
+                   WHERE a.opportunity_id = o.id AND a.body LIKE ?)
+        OR EXISTS (SELECT 1 FROM contacts c
+                   WHERE c.opportunity_id = o.id
+                     AND (c.name LIKE ? OR c.email LIKE ? OR c.notes LIKE ?))
+        OR EXISTS (SELECT 1 FROM opportunity_tags ot
+                   JOIN tags t ON t.id = ot.tag_id
+                   WHERE ot.opportunity_id = o.id AND t.name LIKE ?)
+     ORDER BY o.applied_at DESC LIMIT 50`,
+    [like, like, like, like, like, like, like, like, like],
   );
 }
 

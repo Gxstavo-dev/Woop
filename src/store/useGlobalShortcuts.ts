@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useDrawerStore } from "./useDrawerStore";
+import { useOpportunitiesStore } from "./useOpportunities";
 
 const KEY_ALIASES: Record<string, string> = {
   space: " ",
@@ -17,13 +18,19 @@ function normalizeKey(e: KeyboardEvent): string {
 }
 
 export function useGlobalShortcuts() {
-  const { view, openCreate, openSearch, openSettings, openBoard, close } =
+  const { view, selectedOpportunityId, openCreate, openSearch, openSettings, openBoard, close } =
     useDrawerStore();
+  const opportunities = useOpportunitiesStore((s) => s.opportunities);
+  const update = useOpportunitiesStore((s) => s.update);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       const key = normalizeKey(e);
+      const toggleFavorite = () => {
+        const opp = opportunities.find((o) => o.id === selectedOpportunityId);
+        if (opp) void update({ id: opp.id, is_favorite: !opp.is_favorite });
+      };
       const run =
         mod && !e.altKey && !e.shiftKey
           ? key === "k"
@@ -34,7 +41,9 @@ export function useGlobalShortcuts() {
                 ? () => (view === "board" ? close() : openBoard())
                 : key === ","
                   ? () => (view === "settings" ? close() : openSettings())
-                  : null
+                  : key === "d" && view === "detail"
+                    ? toggleFavorite
+                    : null
           : null;
       if (run) {
         e.preventDefault();
@@ -43,5 +52,5 @@ export function useGlobalShortcuts() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, openCreate, openSearch, openSettings, openBoard, close]);
+  }, [view, selectedOpportunityId, opportunities, update, openCreate, openSearch, openSettings, openBoard, close]);
 }

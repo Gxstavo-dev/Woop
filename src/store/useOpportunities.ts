@@ -11,12 +11,14 @@ import {
   createOpportunity,
   listAllEvents,
   listOpportunities,
+  listOpportunityTagLinks,
+  listTags,
   removeOpportunity,
   searchOpportunities,
   updateOpportunity,
   type ActivityDay,
 } from "../db";
-import type { AppEvent } from "../db/types";
+import type { AppEvent, TagWithCount } from "../db/types";
 import { seedDevData, seedSameDayPair } from "../db/seed";
 
 interface OpportunitiesState {
@@ -26,6 +28,9 @@ interface OpportunitiesState {
   activity: ActivityDay[];
   activityYear: number;
   activityMonth: number;
+  /** opportunity_id → tag_ids, para filtros de etiquetas en lista/kanban. */
+  oppTagIds: Record<string, string[]>;
+  tags: TagWithCount[];
   status: "idle" | "loading" | "ready" | "error";
   init: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -47,13 +52,20 @@ async function reload(
   const storedMonth = get().activityMonth;
   const year = storedYear >= 0 ? storedYear : now.getFullYear();
   const month = storedMonth >= 0 ? storedMonth : now.getMonth();
-  const [opportunities, counts, events, activity] = await Promise.all([
-    listOpportunities(),
-    countByType(),
-    listAllEvents(),
-    activityByDay(year, month),
-  ]);
-  set({ opportunities, counts, events, activity });
+  const [opportunities, counts, events, activity, tagLinks, tags] =
+    await Promise.all([
+      listOpportunities(),
+      countByType(),
+      listAllEvents(),
+      activityByDay(year, month),
+      listOpportunityTagLinks(),
+      listTags(),
+    ]);
+  const oppTagIds: Record<string, string[]> = {};
+  for (const l of tagLinks) {
+    (oppTagIds[l.opportunity_id] ??= []).push(l.tag_id);
+  }
+  set({ opportunities, counts, events, activity, oppTagIds, tags });
 }
 
 export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
@@ -63,6 +75,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   activity: [],
   activityYear: -1,
   activityMonth: -1,
+  oppTagIds: {},
+  tags: [],
   status: "idle",
 
   init: async () => {

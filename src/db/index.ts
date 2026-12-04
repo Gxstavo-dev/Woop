@@ -9,4 +9,5 @@ export * from "./activity";
 export * from "./contacts";
 export * from "./attachments";
 export * from "./tags";
+export * from "./followups";
 export { seedDevData, seedSameDayPair } from "./seed";

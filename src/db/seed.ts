@@ -161,6 +161,16 @@ export async function seedDevData(): Promise<void> {
       location: recent[1].location,
     });
   }
+  // Evento recurrente de ejemplo (Tarea 3): retrospectiva semanal.
+  if (recent[0]) {
+    await createEvent({
+      opportunity_id: recent[0].id,
+      title: "Daily standup",
+      starts_at: inDays(1),
+      ends_at: new Date(new Date(inDays(1)).getTime() + 900_000).toISOString(),
+      recurrence_rule: "FREQ=WEEKLY",
+    });
+  }
 
   // --- Datos de enriquecimiento de ejemplo (Tarea 2) ---
   // ids[4] = oferta "offer" (Dx Software UX), ids[2] = "interview" (DevOps),

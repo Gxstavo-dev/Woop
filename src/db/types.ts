@@ -25,6 +25,8 @@ export interface Opportunity {
   status_changed_at: string | null;
   /** 0/1 — SQLite INTEGER. */
   is_favorite: number;
+  /** Posponer el aviso de seguimiento hasta esta fecha (ISO). */
+  follow_up_snoozed_until: string | null;
   applied_at: string;
   notes: string | null;
   created_at: string;
@@ -51,6 +53,23 @@ export interface AppEvent {
   ends_at: string | null;
   location: string | null;
   created_at: string;
+  /** Subconjunto RRULE: "FREQ=WEEKLY;INTERVAL=1;UNTIL=...". Null = no recurrente. */
+  recurrence_rule: string | null;
+  /** ISO separados por coma: ocurrencias excluidas de la serie. */
+  recurrence_exdates: string | null;
+  /** Reservado: id de la serie padre si esta fila fuera una excepción. */
+  recurrence_parent_id: string | null;
+}
+
+/** Ocurrencia expandida de un evento (puede ser virtual si es recurrente). */
+export interface EventOccurrence extends AppEvent {
+  /** Instante real de esta ocurrencia (para exdates/notificaciones). */
+  occurrence_start: string;
+  is_recurrence: boolean;
+  /** Id sintético "<eventId>@<occurrenceISO>" para claves de UI. */
+  occurrence_id: string;
+  /** DTSTART original de la serie (para editar "toda la serie" sin desplazarla). */
+  series_starts_at: string;
 }
 
 export interface EventWithOpportunity extends AppEvent {
@@ -74,6 +93,17 @@ export interface Settings {
   accentColor: string;
   colorTheme: string;
   disabledPlugins: string;
+  /** Avisos de seguimiento automático. */
+  followUpEnabled: boolean;
+  followUpDays: string;
+  /** CSV de OpportunityStatus. */
+  followUpStatuses: string;
+  /** JSON array de plantillas con variables {{empresa}} {{puesto}} {{dias}} {{nombre}}. */
+  followUpTemplates: string;
+  /** Cerrar ventana la oculta a la bandeja. */
+  closeToTray: boolean;
+  /** Atajo global para captura rápida (formato Tauri, p.ej. "Ctrl+Shift+W"). */
+  quickCaptureShortcut: string;
 }
 
 export interface OpportunityFull extends Opportunity {
@@ -162,6 +192,16 @@ export interface EventInput {
   starts_at: string;
   ends_at?: string | null;
   location?: string | null;
+  /** Regla RRULE serializada; null/vacío = evento simple. */
+  recurrence_rule?: string | null;
+}
+
+/** Edición de una serie: qué ocurrencia concreta excepcionar. */
+export interface EventSeriesEdit {
+  /** ISO de la ocurrencia afectada (para exdate al borrar/editar "solo esta"). */
+  occurrence_start: string;
+  /** Datos del evento simple que sustituye a la ocurrencia (edición). */
+  replacement?: Omit<EventInput, "opportunity_id">;
 }
 
 export interface ActivityDay {

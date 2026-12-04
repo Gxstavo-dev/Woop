@@ -19,6 +19,8 @@ export interface ExportPayload {
   attachments?: unknown[];
   tags?: unknown[];
   opportunity_tags?: unknown[];
+  /** Estado de notificaciones por ocurrencia (opcional en backups viejos). */
+  event_notifications?: unknown[];
   settings: Record<string, string>;
 }
 
@@ -35,6 +37,7 @@ export async function exportAllData(): Promise<ExportPayload> {
     attachments,
     tags,
     opportunity_tags,
+    event_notifications,
     settings,
   ] = await Promise.all([
     db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
@@ -52,6 +55,7 @@ export async function exportAllData(): Promise<ExportPayload> {
     db.select<{ key: string; value: string }[]>(
       "SELECT key, value FROM settings",
     ),
+    db.select<Record<string, unknown>[]>("SELECT * FROM event_notifications"),
   ]);
   return {
     version: 2,
@@ -66,6 +70,7 @@ export async function exportAllData(): Promise<ExportPayload> {
     attachments,
     tags,
     opportunity_tags,
+    event_notifications,
     settings: Object.fromEntries(
       (settings as { key: string; value: string }[])
         .filter((r) => VALID_SETTING_KEYS.has(r.key))
@@ -170,6 +175,10 @@ export async function importAllData(data: ExportPayload): Promise<void> {
     "opportunity_tags",
     (data.opportunity_tags ?? []) as Record<string, unknown>[],
   );
+  await ins(
+    "event_notifications",
+    (data.event_notifications ?? []) as Record<string, unknown>[],
+  );
   const settingsRows = Object.entries(data.settings ?? {})
     .filter(([key]) => VALID_SETTING_KEYS.has(key))
     .map(([key, value]) => ({
@@ -188,6 +197,7 @@ export async function clearAllData(): Promise<void> {
   await db.execute("DELETE FROM opportunity_benefits");
   await db.execute("DELETE FROM requirements");
   await db.execute("DELETE FROM events");
+  await db.execute("DELETE FROM event_notifications");
   await db.execute("DELETE FROM opportunities");
   await db.execute("DELETE FROM benefits");
   await db.execute("DELETE FROM tags");

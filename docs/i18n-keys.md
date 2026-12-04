@@ -1,4 +1,4 @@
-# Claves de traducción (235)
+# Claves de traducción (295)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -113,7 +113,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `list.title`
 - `list.empty`
 
-## detail (11)
+## detail (12)
 
 - `detail.title`
 - `detail.requirements`
@@ -126,6 +126,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `detail.tab.contacts`
 - `detail.tab.attachments`
 - `detail.notes`
+- `detail.tab.events`
 
 ## create (17)
 
@@ -166,7 +167,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `section.shortcuts`
 - `section.about`
 
-## general (20)
+## general (22)
 
 - `general.userName`
 - `general.userNameDesc`
@@ -188,6 +189,8 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `general.dateFormatDesc`
 - `general.dateFormatLong`
 - `general.dateFormatShort`
+- `general.closeToTray`
+- `general.closeToTrayDesc`
 
 ## theme (3)
 
@@ -251,7 +254,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `reminder.off`
 - `reminder.minutes`
 
-## data (14)
+## data (15)
 
 - `data.export`
 - `data.exportDesc`
@@ -267,14 +270,17 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `data.dangerDesc`
 - `data.dangerWord`
 - `data.dangerButton`
+- `data.exportIcs`
 
-## shortcuts (5)
+## shortcuts (7)
 
 - `shortcuts.search`
 - `shortcuts.newOffer`
 - `shortcuts.board`
 - `shortcuts.settings`
 - `shortcuts.favorite`
+- `shortcuts.quickCapture`
+- `shortcuts.quickCaptureDesc`
 
 ## kanban (8)
 
@@ -332,9 +338,76 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `filters.byTag`
 - `filters.favoritesOnly`
 
+## events (22)
+
+- `events.count`
+- `events.add`
+- `events.titlePlaceholder`
+- `events.startsAt`
+- `events.endsAt`
+- `events.locationPlaceholder`
+- `events.repeat`
+- `events.every`
+- `events.freq.none`
+- `events.freq.daily`
+- `events.freq.weekly`
+- `events.freq.monthly`
+- `events.unit.daily`
+- `events.unit.weekly`
+- `events.unit.monthly`
+- `events.seriesWarning`
+- `events.scope.single`
+- `events.scope.series`
+- `events.confirmDeleteOne`
+- `events.confirmDeleteSeries`
+- `events.exportIcs`
+- `events.empty`
+
+## notify (6)
+
+- `notify.permission`
+- `notify.permissionDesc`
+- `notify.permGranted`
+- `notify.permDenied`
+- `notify.permDefault`
+- `notify.permUnsupported`
+
+## followUp (21)
+
+- `followUp.settingsTitle`
+- `followUp.enabled`
+- `followUp.enabledDesc`
+- `followUp.days`
+- `followUp.daysDesc`
+- `followUp.statuses`
+- `followUp.statusesDesc`
+- `followUp.templates`
+- `followUp.templatesDesc`
+- `followUp.addTemplate`
+- `followUp.templateVars`
+- `followUp.title`
+- `followUp.silentDays`
+- `followUp.contacted`
+- `followUp.snooze`
+- `followUp.snoozeTip`
+- `followUp.archive`
+- `followUp.copyTemplate`
+- `followUp.copied`
+- `followUp.templateN`
+- `followUp.loggedNote`
+
+## quickCapture (5)
+
+- `quickCapture.title`
+- `quickCapture.company`
+- `quickCapture.url`
+- `quickCapture.save`
+- `quickCapture.error`
+
 ## about (4)
 
 - `about.version`
 - `about.repo`
 - `about.database`
 - `about.showInFolder`
+

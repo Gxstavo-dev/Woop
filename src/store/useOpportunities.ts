@@ -9,6 +9,7 @@ import {
   activityByDay,
   countByType,
   createOpportunity,
+  getAllSettings,
   listAllEvents,
   listOpportunities,
   listOpportunityTagLinks,
@@ -18,12 +19,18 @@ import {
   updateOpportunity,
   type ActivityDay,
 } from "../db";
-import type { AppEvent, TagWithCount } from "../db/types";
+import type { EventOccurrence, TagWithCount } from "../db/types";
+import {
+  listFollowUps,
+  parseFollowUpStatuses,
+  type FollowUpCandidate,
+} from "../db";
 import { seedDevData, seedSameDayPair } from "../db/seed";
 
 interface OpportunitiesState {
   opportunities: Opportunity[];
-  events: AppEvent[];
+  events: EventOccurrence[];
+  followUps: FollowUpCandidate[];
   counts: { job: number; freelance: number };
   activity: ActivityDay[];
   activityYear: number;
@@ -34,6 +41,7 @@ interface OpportunitiesState {
   status: "idle" | "loading" | "ready" | "error";
   init: () => Promise<void>;
   refresh: () => Promise<void>;
+  refreshFollowUps: () => Promise<void>;
   loadActivity: (year: number, month: number) => Promise<void>;
   search: (text: string) => Promise<Opportunity[]>;
   create: (input: OpportunityInput) => Promise<string>;
@@ -52,7 +60,7 @@ async function reload(
   const storedMonth = get().activityMonth;
   const year = storedYear >= 0 ? storedYear : now.getFullYear();
   const month = storedMonth >= 0 ? storedMonth : now.getMonth();
-  const [opportunities, counts, events, activity, tagLinks, tags] =
+  const [opportunities, counts, events, activity, tagLinks, tags, followUps] =
     await Promise.all([
       listOpportunities(),
       countByType(),
@@ -60,17 +68,28 @@ async function reload(
       activityByDay(year, month),
       listOpportunityTagLinks(),
       listTags(),
+      loadFollowUps(),
     ]);
   const oppTagIds: Record<string, string[]> = {};
   for (const l of tagLinks) {
     (oppTagIds[l.opportunity_id] ??= []).push(l.tag_id);
   }
-  set({ opportunities, counts, events, activity, oppTagIds, tags });
+  set({ opportunities, counts, events, activity, oppTagIds, tags, followUps });
+}
+
+async function loadFollowUps(): Promise<FollowUpCandidate[]> {
+  const s = await getAllSettings();
+  if (s.followUpEnabled === false) return [];
+  return listFollowUps(
+    parseFollowUpStatuses(s.followUpStatuses),
+    parseInt(s.followUpDays, 10) || 7,
+  );
 }
 
 export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   opportunities: [],
   events: [],
+  followUps: [],
   counts: { job: 0, freelance: 0 },
   activity: [],
   activityYear: -1,
@@ -96,6 +115,10 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   },
 
   refresh: () => reload(set, get),
+
+  refreshFollowUps: async () => {
+    set({ followUps: await loadFollowUps() });
+  },
 
   loadActivity: async (year, month) => {
     set({ activityYear: year, activityMonth: month });

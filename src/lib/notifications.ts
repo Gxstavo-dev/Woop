@@ -1,0 +1,104 @@
+// Scheduler de notificaciones nativas: revisa cada 30 s los eventos cuyo
+// recordatorio ya venció y los seguimientos "sin respuesta" pendientes.
+// Persiste en SQLite (event_notifications) / localStorage (follow-ups) para
+// sobrevivir a reinicios y no repetir avisos.
+
+import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
+import {
+  collectDueNotifications,
+  getAllSettings,
+  listFollowUps,
+  parseFollowUpStatuses,
+} from "../db";
+
+const TICK_MS = 30_000;
+const FOLLOWUP_STORE_KEY = "woop:followup-notified";
+
+export type NotifyPermission = "granted" | "denied" | "default" | "unsupported";
+
+export async function checkNotifyPermission(): Promise<NotifyPermission> {
+  try {
+    if (await isPermissionGranted()) return "granted";
+    const res = await requestPermission();
+    return res === "granted" ? "granted" : res === "denied" ? "denied" : "default";
+  } catch {
+    return "unsupported";
+  }
+}
+
+function loadNotifiedSet(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(FOLLOWUP_STORE_KEY) ?? "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveNotifiedSet(set: Set<string>) {
+  try {
+    // Mantenerlo acotado: solo los últimos ~500 avisos.
+    const arr = [...set].slice(-500);
+    localStorage.setItem(FOLLOWUP_STORE_KEY, JSON.stringify(arr));
+  } catch { /* almacenamiento lleno: se reintentará en el próximo ciclo */ }
+}
+
+async function tick(): Promise<void> {
+  const settings = await getAllSettings();
+
+  // --- Eventos con recordatorio ---
+  const reminder = parseInt(settings.reminderMinutes, 10) || 0;
+  if (reminder > 0 && (await isPermissionGranted())) {
+    const due = await collectDueNotifications(reminder);
+    for (const d of due) {
+      const when = new Date(d.starts_at).toLocaleString();
+      sendNotification({
+        title: `woop — ${d.title}`,
+        body: d.company_name
+          ? `${d.company_name} · ${when}`
+          : when,
+      });
+    }
+    if (due.length) {
+      // Refresca el calendario por si la ventana estaba oculta.
+      window.dispatchEvent(new CustomEvent("woop:data-changed"));
+    }
+  }
+
+  // --- Seguimiento automático (una notificación por ciclo de silencio) ---
+  if (settings.followUpEnabled !== false) {
+    const days = parseInt(settings.followUpDays, 10) || 7;
+    const candidates = await listFollowUps(
+      parseFollowUpStatuses(settings.followUpStatuses),
+      days,
+    );
+    if (candidates.length && (await isPermissionGranted())) {
+      const notified = loadNotifiedSet();
+      let changed = false;
+      for (const c of candidates) {
+        // Clave por oportunidad + último contacto: si el usuario actúa
+        // (nueva actividad), lastTouch cambia y vuelve a poder avisar.
+        const key = `${c.opportunity.id}|${c.lastTouch}`;
+        if (notified.has(key)) continue;
+        notified.add(key);
+        changed = true;
+        sendNotification({
+          title: `woop — seguimiento pendiente`,
+          body: `${c.opportunity.company_name}: sin respuesta hace ${c.daysSilent} días`,
+        });
+      }
+      if (changed) saveNotifiedSet(notified);
+    }
+  }
+}
+
+/** Arranca el scheduler; devuelve función para detenerlo. */
+export function startNotificationScheduler(): () => void {
+  void checkNotifyPermission(); // pide permiso la primera vez
+  void tick();
+  const id = setInterval(() => void tick().catch(console.error), TICK_MS);
+  return () => clearInterval(id);
+}

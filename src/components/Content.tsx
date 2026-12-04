@@ -1,6 +1,7 @@
 import ChartPanel from "./panels/ChartPanel";
 import CalendarPanel from "./panels/CalendarPanel";
 import RecentsPanel from "./panels/RecentsPanel";
+import FollowUpsPanel from "./panels/FollowUpsPanel";
 
 export default function Content() {
   return (
@@ -9,6 +10,7 @@ export default function Content() {
         <ChartPanel />
         <CalendarPanel />
       </div>
+      <FollowUpsPanel />
       <RecentsPanel />
     </section>
   );

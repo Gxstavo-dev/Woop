@@ -17,10 +17,11 @@ import TagsEditor from "../detail/TagsEditor";
 import HistoryTab from "../detail/HistoryTab";
 import ContactsTab from "../detail/ContactsTab";
 import AttachmentsTab from "../detail/AttachmentsTab";
+import EventsTab from "../detail/EventsTab";
 
-type Tab = "summary" | "history" | "contacts" | "attachments";
+type Tab = "summary" | "history" | "contacts" | "attachments" | "events";
 
-const TABS: Tab[] = ["summary", "history", "contacts", "attachments"];
+const TABS: Tab[] = ["summary", "history", "contacts", "attachments", "events"];
 
 export default function OpportunityDetailDrawer() {
   const t = useT();
@@ -190,6 +191,9 @@ export default function OpportunityDetailDrawer() {
             {tab === "history" && <HistoryTab opportunityId={opp.id} />}
             {tab === "contacts" && <ContactsTab opportunityId={opp.id} />}
             {tab === "attachments" && <AttachmentsTab opportunityId={opp.id} />}
+            {tab === "events" && (
+              <EventsTab opportunityId={opp.id} companyName={opp.company_name} />
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-3 border-t border-neutral-100 px-6 py-3">

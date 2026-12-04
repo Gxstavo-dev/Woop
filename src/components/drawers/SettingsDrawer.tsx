@@ -16,6 +16,8 @@ import {
   Puzzle,
   User,
 } from "lucide-react";
+import { checkNotifyPermission, type NotifyPermission } from "../../lib/notifications";
+import { parseFollowUpStatuses } from "../../db";
 import Drawer from "../drawer/Drawer";
 import InlineField from "../fields/InlineField";
 import StyledSelect from "../fields/StyledSelect";
@@ -39,6 +41,7 @@ import {
   importAllData,
   listBenefits,
   listOpportunities,
+  listRawEvents,
   opportunitiesToCsv,
   removeBenefit,
   countBenefitUsage,
@@ -50,6 +53,7 @@ import {
   type Settings,
   type SalaryPeriod,
 } from "../../db";
+import { buildICalendar, type IcsEventInput } from "../../lib/ics";
 
 const REPO_URL = "https://github.com/ale/woop";
 const DB_FILE = "woop.db";
@@ -323,6 +327,13 @@ function GeneralSection({ settings, saved, flash, update }: Ctx) {
             value: v,
             label: t(v === "long" ? "general.dateFormatLong" : "general.dateFormatShort"),
           }))}
+        />
+      </Row>
+      <Row label={t("general.closeToTray")} description={t("general.closeToTrayDesc")}>
+        <Toggle
+          checked={settings.closeToTray}
+          onChange={(v) => flash(() => update("closeToTray", v))}
+          label={t("general.closeToTray")}
         />
       </Row>
       <SavedIndicator show={saved} />
@@ -711,14 +722,107 @@ function BenefitsSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
   );
 }
 
+function NotificationPermissionRow() {
+  const t = useT();
+  const [perm, setPerm] = useState<NotifyPermission | null>(null);
+  useEffect(() => {
+    void checkNotifyPermission().then(setPerm);
+  }, []);
+  const label =
+    perm === "granted"
+      ? t("notify.permGranted")
+      : perm === "denied"
+        ? t("notify.permDenied")
+        : perm === "default"
+          ? t("notify.permDefault")
+          : t("notify.permUnsupported");
+  const cls =
+    perm === "granted"
+      ? "text-emerald-600"
+      : perm === "denied"
+        ? "text-red-500"
+        : "text-neutral-500";
+  return (
+    <Row label={t("notify.permission")} description={t("notify.permissionDesc")}>
+      <span className={`text-[13px] ${cls}`}>{label}</span>
+    </Row>
+  );
+}
+
+function FollowUpTemplatesEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  const t = useT();
+  let templates: string[] = [];
+  try {
+    const arr = JSON.parse(value);
+    if (Array.isArray(arr)) templates = arr.filter((x) => typeof x === "string");
+  } catch { /* JSON inválido: se muestra como una sola plantilla */ }
+  if (!templates.length && value.trim()) templates = [value];
+
+  const setAt = (i: number, v: string) => {
+    const next = [...templates];
+    next[i] = v;
+    onChange(JSON.stringify(next));
+  };
+  const removeAt = (i: number) => onChange(JSON.stringify(templates.filter((_, j) => j !== i)));
+  const add = () => onChange(JSON.stringify([...templates, ""]));
+
+  return (
+    <div className="flex w-full flex-col gap-2">
+      {templates.map((tpl, i) => (
+        <div key={i} className="flex items-start gap-2">
+          <textarea
+            value={tpl}
+            onChange={(e) => setAt(i, e.target.value)}
+            rows={2}
+            className="min-w-0 flex-1 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-[12px] outline-none focus:border-neutral-400"
+          />
+          <button
+            type="button"
+            onClick={() => removeAt(i)}
+            className="mt-1 cursor-pointer rounded-md px-2 py-1 text-[11px] text-neutral-400 hover:bg-neutral-100 hover:text-red-500"
+          >
+            {t("common.delete")}
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={add}
+        className="w-fit cursor-pointer rounded-lg border border-neutral-200 px-3 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100"
+      >
+        {t("followUp.addTemplate")}
+      </button>
+      <p className="text-[11px] text-neutral-400">{t("followUp.templateVars")}</p>
+    </div>
+  );
+}
+
+const FOLLOWUP_STATUS_CHOICES = ["applied", "interview", "technical_test", "offer"] as const;
+
 function RemindersSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
   const reminderOptions = REMINDER_VALUES.map((v) => ({
     value: v,
     label: v === "0" ? t("reminder.off") : t("reminder.minutes", { n: v }),
   }));
+  const activeStatuses = parseFollowUpStatuses(settings.followUpStatuses);
+  const toggleStatus = (s: string) => {
+    const next = activeStatuses.includes(s as never)
+      ? activeStatuses.filter((x) => x !== s)
+      : [...activeStatuses, s as (typeof activeStatuses)[number]];
+    void flash(() =>
+      update("followUpStatuses", next.length ? next.join(",") : settings.followUpStatuses),
+    );
+  };
   return (
     <div>
+      <NotificationPermissionRow />
       <Row label={t("reminders.remind")} description={t("reminders.remindDesc")}>
         <Select
           value={settings.reminderMinutes}
@@ -735,6 +839,57 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
           checked={settings.showEventTime}
           onChange={(v) => flash(() => update("showEventTime", v))}
           label={t("reminders.showTime")}
+        />
+      </Row>
+
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+        {t("followUp.settingsTitle")}
+      </h3>
+      <Row label={t("followUp.enabled")} description={t("followUp.enabledDesc")}>
+        <Toggle
+          checked={settings.followUpEnabled}
+          onChange={(v) => flash(() => update("followUpEnabled", v))}
+          label={t("followUp.enabled")}
+        />
+      </Row>
+      <Row label={t("followUp.days")} description={t("followUp.daysDesc")}>
+        <input
+          type="number"
+          min={1}
+          max={365}
+          value={settings.followUpDays}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (/^\d*$/.test(v)) void flash(() => update("followUpDays", v || "7"));
+          }}
+          className="h-8 w-24 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+        />
+      </Row>
+      <Row label={t("followUp.statuses")} description={t("followUp.statusesDesc")}>
+        <div className="flex flex-wrap gap-1.5">
+          {FOLLOWUP_STATUS_CHOICES.map((s) => {
+            const on = activeStatuses.includes(s);
+            return (
+              <button
+                key={s}
+                type="button"
+                onClick={() => toggleStatus(s)}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 text-[12px] transition-colors ${
+                  on
+                    ? "border-neutral-900 bg-neutral-900 text-white"
+                    : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-100"
+                }`}
+              >
+                {t(`status.${s}`)}
+              </button>
+            );
+          })}
+        </div>
+      </Row>
+      <Row label={t("followUp.templates")} description={t("followUp.templatesDesc")}>
+        <FollowUpTemplatesEditor
+          value={settings.followUpTemplates}
+          onChange={(v) => void flash(() => update("followUpTemplates", v))}
         />
       </Row>
       <SavedIndicator show={saved} />
@@ -780,6 +935,32 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
       if (!path) return;
       const rows = await listOpportunities();
       await writeTextFile(path, opportunitiesToCsv(rows));
+      await revealItemInDir(path);
+    });
+
+  const exportIcs = () =>
+    flash(async () => {
+      const path = await save({
+        defaultPath: "woop-eventos.ics",
+        filters: [{ name: "iCalendar", extensions: ["ics"] }],
+      });
+      if (!path) return;
+      const rows = await listRawEvents();
+      const reminder = parseInt(
+        (await useSettingsStore.getState().settings?.reminderMinutes) ?? "30",
+        10,
+      );
+      const icsEvents: IcsEventInput[] = rows.map((ev) => ({
+        uid: ev.id,
+        title: ev.title,
+        startsAt: ev.starts_at,
+        endsAt: ev.ends_at,
+        location: ev.location,
+        reminderMinutes: reminder,
+        recurrenceRule: ev.recurrence_rule,
+        exdates: ev.recurrence_exdates?.split(",").filter(Boolean) ?? [],
+      }));
+      await writeTextFile(path, buildICalendar(icsEvents));
       await revealItemInDir(path);
     });
 
@@ -830,6 +1011,12 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
             className="cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
           >
             CSV
+          </button>
+          <button
+            onClick={exportIcs}
+            className="cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
+          >
+            {t("data.exportIcs")}
           </button>
         </div>
       </Row>
@@ -919,7 +1106,7 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
   );
 }
 
-function ShortcutsSection() {
+function ShortcutsSection({ settings, flash, update }: Ctx) {
   const t = useT();
   const rows: [string, string][] = [
     [t("shortcuts.search"), `${MOD} K`],
@@ -930,20 +1117,38 @@ function ShortcutsSection() {
     [t("common.close"), "Esc"],
   ];
   return (
-    <table className="w-full max-w-md text-[13px]">
-      <tbody>
-        {rows.map(([label, keys]) => (
-          <tr key={label} className="border-b border-neutral-200 last:border-b-0">
-            <td className="py-2.5 text-neutral-900">{label}</td>
-            <td className="py-2.5 text-right">
-              <kbd className="rounded-md border border-neutral-200 bg-neutral-50 px-1.5 py-0.5 text-[12px] text-neutral-600">
-                {keys}
-              </kbd>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="flex flex-col gap-4">
+      <table className="w-full max-w-md text-[13px]">
+        <tbody>
+          {rows.map(([label, keys]) => (
+            <tr key={label} className="border-b border-neutral-200 last:border-b-0">
+              <td className="py-2.5 text-neutral-900">{label}</td>
+              <td className="py-2.5 text-right">
+                <kbd className="rounded-md border border-neutral-200 bg-neutral-50 px-1.5 py-0.5 text-[12px] text-neutral-600">
+                  {keys}
+                </kbd>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="flex max-w-md items-center gap-3">
+        <div className="flex-1">
+          <p className="text-[13px] text-neutral-900">{t("shortcuts.quickCapture")}</p>
+          <p className="mt-0.5 text-[12px] text-neutral-500">
+            {t("shortcuts.quickCaptureDesc")}
+          </p>
+        </div>
+        <input
+          value={settings.quickCaptureShortcut}
+          onChange={(e) =>
+            void flash(() => update("quickCaptureShortcut", e.target.value))
+          }
+          placeholder="Ctrl+Shift+W"
+          className="h-8 w-36 rounded-lg border border-neutral-200 bg-white px-2 text-[12px] outline-none focus:border-neutral-400"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -1051,7 +1256,7 @@ export default function SettingsDrawer() {
               {section === "benefits" && <BenefitsSection {...ctx} />}
               {section === "reminders" && <RemindersSection {...ctx} />}
               {section === "data" && <DataSection {...ctx} />}
-              {section === "shortcuts" && <ShortcutsSection />}
+              {section === "shortcuts" && <ShortcutsSection {...ctx} />}
               {section === "about" && <AboutSection />}
             </>
           )}

@@ -15,6 +15,12 @@ export const SETTINGS_KEYS = [
   "accentColor",
   "colorTheme",
   "disabledPlugins",
+  "followUpEnabled",
+  "followUpDays",
+  "followUpStatuses",
+  "followUpTemplates",
+  "closeToTray",
+  "quickCaptureShortcut",
 ] as const;
 
 const DEFAULTS: Settings = {
@@ -31,6 +37,15 @@ const DEFAULTS: Settings = {
   accentColor: "",
   colorTheme: "",
   disabledPlugins: "",
+  followUpEnabled: true,
+  followUpDays: "7",
+  followUpStatuses: "applied,interview,technical_test",
+  followUpTemplates: JSON.stringify([
+    "Hola {{nombre}}, gracias por el proceso en {{empresa}} para {{puesto}}. Sigo interesado/a y quería saber si hay novedades. ¿Puedo ayudarte en algo más?",
+    "Hi {{nombre}}, following up on the {{puesto}} role at {{empresa}} — still very interested. Any updates on next steps?",
+  ]),
+  closeToTray: false,
+  quickCaptureShortcut: "Ctrl+Shift+W",
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -41,6 +56,30 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "reminderMinutes")
     return (["0", "10", "30", "60"].includes(raw) ? raw : "30") as Settings[K];
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
+  if (key === "followUpEnabled" || key === "closeToTray")
+    return (raw !== "false") as Settings[K];
+  if (key === "followUpDays") {
+    const n = parseInt(raw, 10);
+    return (Number.isFinite(n) && n >= 1 && n <= 365 ? String(n) : "7") as Settings[K];
+  }
+  if (key === "followUpStatuses") {
+    const valid = new Set([
+      "saved", "applied", "interview", "technical_test", "offer", "hired", "rejected", "withdrawn",
+    ]);
+    const list = raw.split(",").map((s) => s.trim()).filter((s) => valid.has(s));
+    return (list.length ? list.join(",") : "applied,interview,technical_test") as Settings[K];
+  }
+  if (key === "followUpTemplates") {
+    try {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.every((x) => typeof x === "string"))
+        return raw as Settings[K];
+    } catch { /* cae al default */ }
+    return DEFAULTS.followUpTemplates as Settings[K];
+  }
+  if (key === "quickCaptureShortcut") {
+    return (raw.trim() || "Ctrl+Shift+W") as Settings[K];
+  }
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
   return raw as Settings[K];
@@ -94,5 +133,11 @@ export async function getAllSettings(): Promise<Settings> {
     accentColor: get("accentColor"),
     colorTheme: get("colorTheme"),
     disabledPlugins: get("disabledPlugins"),
+    followUpEnabled: get("followUpEnabled"),
+    followUpDays: get("followUpDays"),
+    followUpStatuses: get("followUpStatuses"),
+    followUpTemplates: get("followUpTemplates"),
+    closeToTray: get("closeToTray"),
+    quickCaptureShortcut: get("quickCaptureShortcut"),
   };
 }

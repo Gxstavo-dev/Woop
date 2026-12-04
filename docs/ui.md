@@ -23,10 +23,12 @@
 - `Recents.tsx` — últimas 7 días (`applied_at`), máx. 6, click abre detalle (panel `panels/RecentsPanel.tsx`).
 - `Calendario.tsx` — mensual; `onSelect(date)`; marca días con `applied_at` (neutral) y eventos (`starts_at`, azul); leyenda; respeta `firstDayOfWeek` (panel `panels/CalendarPanel.tsx`).
 - `Chart.tsx` — Recharts; `activityByDay()` del store con navegación ‹ › mensual; colores vía `useCssVar()` (panel `panels/ChartPanel.tsx`).
-- `Content.tsx` — layout fijo: fila con `ChartPanel` + `CalendarPanel` y `RecentsPanel` debajo.
+- `Content.tsx` — layout fijo: fila con `ChartPanel` + `CalendarPanel`, `FollowUpsPanel` (si hay pendientes) y `RecentsPanel` debajo.
 - `ui/Nav.tsx` — pill inferior: Nueva oferta (⌘N), Buscar (⌘K), Todas, Tablero (⌘B), Opciones (⌘,).
-- `detail/` — pestañas del detalle: `HistoryTab` (línea de tiempo + CRUD), `ContactsTab`, `AttachmentsTab`, `TagsEditor` (chips con color, autocompletado, crear con Enter), `FavoriteStar` (span con `role="button"` para usar dentro de filas/botones).
+- `detail/` — pestañas del detalle: `HistoryTab` (línea de tiempo + CRUD), `ContactsTab`, `AttachmentsTab`, `TagsEditor` (chips con color, autocompletado, crear con Enter), `FavoriteStar` (span con `role="button"` para usar dentro de filas/botones), `EventsTab` (CRUD de eventos con recurrencia diaria/semanal/mensual, intervalo, edición/borrado "solo esta" vs "toda la serie" vía exdates, export .ics por evento).
 - `filters/OpportunityFilters.tsx` — filtros compartidos de lista y kanban ("solo favoritas" + desplegable de etiquetas con punto de color).
+- `panels/FollowUpsPanel.tsx` — "Pendientes de seguimiento" en el dashboard (solo si hay candidatos): días en silencio, "Ya les escribí" (registra nota y reinicia contador), "Posponer 3 días", "Archivar (retirada)" y copiar plantilla renderizada.
+- `QuickCapture.tsx` — ventana `quick-capture` (misma app, label distinto en `main.tsx`): empresa + link + tipo → oferta en `saved`; se abre con el atajo global o desde la bandeja.
 
 ## Stores (`src/store/`)
 
@@ -34,6 +36,7 @@
 - `useSettings` — `settings`, `status` (idle/loading/ready/error), `init()`, `refresh()`, `update(key, value)` (persiste + actualiza estado).
 - `useDrawerStore` — `view`, `selectedOpportunityId`, `open*()`/`close()`. Vistas: none/create/detail/search/list/board.
 - `useGlobalShortcuts` — ⌘K/⌘N/⌘B/⌘,/⌘D (favorito en detalle)/Esc.
+- `useDesktopIntegrations` (en `src/lib/desktop.ts`) — notificaciones nativas cada 30 s, atajo global de captura rápida (`quickCaptureShortcut`, default Ctrl+Shift+W), acción "Nueva oferta" de la bandeja del sistema y "cerrar a la bandeja" (`closeToTray`).
 
 ## Estilo
 

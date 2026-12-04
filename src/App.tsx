@@ -11,6 +11,7 @@ import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
+import { useDesktopIntegrations } from "./lib/desktop";
 import { accentScale } from "./utils/color";
 import {
   fontCss,
@@ -62,6 +63,7 @@ export default function App() {
   );
 
   useGlobalShortcuts();
+  useDesktopIntegrations();
 
   useEffect(() => {
     initOpportunities();

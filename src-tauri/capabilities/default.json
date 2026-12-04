@@ -1,10 +1,16 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capability for the main window",
-  "windows": ["main"],
+  "description": "Capability for the app windows",
+  "windows": ["main", "quick-capture"],
   "permissions": [
     "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-close",
+    "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
+    "core:window:allow-start-dragging",
     "opener:default",
     "opener:allow-open-path",
     "sql:default",
@@ -20,6 +26,11 @@
     "fs:allow-mkdir",
     "fs:allow-write-text-file",
     "fs:allow-exists",
+    "notification:default",
+    "notification:allow-is-permission-granted",
+    "notification:allow-request-permission",
+    "notification:allow-notify",
+    "global-shortcut:default",
     {
       "identifier": "fs:scope",
       "allow": [

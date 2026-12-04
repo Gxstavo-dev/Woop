@@ -171,6 +171,81 @@ fn store_attachment(
     })
 }
 
+/// Muestra (o crea) la ventana pequeña de captura rápida.
+#[tauri::command]
+fn open_quick_capture(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+
+    if let Some(w) = app.get_webview_window("quick-capture") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    WebviewWindowBuilder::new(
+        &app,
+        "quick-capture",
+        WebviewUrl::App("index.html".into()),
+    )
+    .title("woop — captura rápida")
+    .inner_size(480.0, 320.0)
+    .min_inner_size(420.0, 280.0)
+    .decorations(false)
+    .resizable(true)
+    .always_on_top(true)
+    .build()
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn show_main_window(app: &tauri::AppHandle) {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+}
+
+fn setup_tray(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    use tauri::{
+        menu::{Menu, MenuItem},
+        tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+        Emitter,
+    };
+
+    let open_i = MenuItem::with_id(app, "tray-open", "Abrir woop", true, None::<&str>)?;
+    let new_i = MenuItem::with_id(app, "tray-new", "Nueva oferta", true, None::<&str>)?;
+    let quit_i = MenuItem::with_id(app, "tray-quit", "Salir", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&open_i, &new_i, &quit_i])?;
+
+    TrayIconBuilder::new()
+        .icon(app.default_window_icon().unwrap().clone())
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "tray-open" => show_main_window(app),
+            "tray-new" => {
+                show_main_window(app);
+                let _ = app.emit("woop:tray-action", "new-offer");
+            }
+            "tray-quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main_window(tray.app_handle());
+            }
+        })
+        .build(app)?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -258,16 +333,31 @@ pub fn run() {
                             sql: include_str!("../migrations/013_opportunity_enrichment.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 14,
+                            description: "event notifications, recurrence, follow-up snooze",
+                            sql: include_str!("../migrations/014_events_notifications.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .setup(|app| {
+            if let Err(e) = setup_tray(app) {
+                eprintln!("no se pudo crear la bandeja del sistema: {e}");
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             greet,
             install_plugin_dir,
-            store_attachment
+            store_attachment,
+            open_quick_capture
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

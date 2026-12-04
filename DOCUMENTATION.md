@@ -22,18 +22,22 @@ woop es una aplicación de escritorio para dar seguimiento a **oportunidades lab
 
 ### Eventos y calendario
 
-- Eventos asociados (entrevistas, deadlines, recordatorios) con fecha/hora.
-- Panel de calendario mensual con ofertas y eventos marcados.
-- Recordatorios configurables (avisar X minutos antes) y opción de mostrar la hora.
+- Eventos asociados (entrevistas, deadlines) con fecha/hora, **recurrentes** (diario/semanal/mensual con intervalo) y edición "solo esta ocurrencia" vs "toda la serie".
+- Panel de calendario mensual con ofertas y eventos marcados (las ocurrencias recurrentes se expanden al consultar).
+- **Notificaciones nativas** del sistema: el scheduler revisa cada 30 s los eventos cuyo recordatorio (`reminderMinutes` en Opciones) ya venció, sin repetir avisos tras reiniciar la app.
+- **Exportar a .ics** (RFC 5545) por evento o todos desde Opciones → Datos, con `VALARM` y `RRULE`/`EXDATE` para series — se puede suscribir desde Google/Outlook/Apple Calendar.
+- **Seguimiento automático**: detecta ofertas "sin respuesta" (estados y días configurables), muestra la lista "Pendientes de seguimiento" en el dashboard con acciones (ya escribí / posponer / archivar) y plantillas de mensaje editables con variables.
+- **Bandeja del sistema**: menú Abrir / Nueva oferta / Salir, opción "cerrar a la bandeja" y **captura rápida global** (`Ctrl+Shift+W` por defecto, configurable) que abre una ventanita para registrar empresa + enlace.
 
 ### Paneles de contenido
 
-La pantalla principal tiene un layout fijo con tres paneles:
+La pantalla principal tiene un layout fijo con paneles:
 
 | Panel | Qué muestra |
 |---|---|
 | **Gráfica** | Actividad de ofertas por día/mes (línea temporal con navegación mensual) |
 | **Calendario** | Mes actual con ofertas y eventos marcados |
+| **Pendientes de seguimiento** | Ofertas sin respuesta (solo si hay) con acciones rápidas |
 | **Recientes** | Últimas ofertas de los 7 días |
 
 ### Personalización

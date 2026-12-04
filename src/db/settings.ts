@@ -21,6 +21,8 @@ export const SETTINGS_KEYS = [
   "followUpTemplates",
   "closeToTray",
   "quickCaptureShortcut",
+  "weeklyGoal",
+  "weeklyGoalNotify",
 ] as const;
 
 const DEFAULTS: Settings = {
@@ -46,6 +48,8 @@ const DEFAULTS: Settings = {
   ]),
   closeToTray: false,
   quickCaptureShortcut: "Ctrl+Shift+W",
+  weeklyGoal: "5",
+  weeklyGoalNotify: false,
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -56,8 +60,12 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "reminderMinutes")
     return (["0", "10", "30", "60"].includes(raw) ? raw : "30") as Settings[K];
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
-  if (key === "followUpEnabled" || key === "closeToTray")
+  if (key === "followUpEnabled" || key === "closeToTray" || key === "weeklyGoalNotify")
     return (raw !== "false") as Settings[K];
+  if (key === "weeklyGoal") {
+    const n = parseInt(raw, 10);
+    return (Number.isFinite(n) && n >= 1 && n <= 100 ? String(n) : "5") as Settings[K];
+  }
   if (key === "followUpDays") {
     const n = parseInt(raw, 10);
     return (Number.isFinite(n) && n >= 1 && n <= 365 ? String(n) : "7") as Settings[K];
@@ -139,5 +147,7 @@ export async function getAllSettings(): Promise<Settings> {
     followUpTemplates: get("followUpTemplates"),
     closeToTray: get("closeToTray"),
     quickCaptureShortcut: get("quickCaptureShortcut"),
+    weeklyGoal: get("weeklyGoal"),
+    weeklyGoalNotify: get("weeklyGoalNotify"),
   };
 }

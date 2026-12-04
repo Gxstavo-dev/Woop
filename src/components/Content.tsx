@@ -2,6 +2,7 @@ import ChartPanel from "./panels/ChartPanel";
 import CalendarPanel from "./panels/CalendarPanel";
 import RecentsPanel from "./panels/RecentsPanel";
 import FollowUpsPanel from "./panels/FollowUpsPanel";
+import WeeklyGoalBar from "./panels/WeeklyGoalBar";
 
 export default function Content() {
   return (
@@ -10,6 +11,7 @@ export default function Content() {
         <ChartPanel />
         <CalendarPanel />
       </div>
+      <WeeklyGoalBar />
       <FollowUpsPanel />
       <RecentsPanel />
     </section>

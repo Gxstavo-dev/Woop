@@ -25,7 +25,7 @@ las reglas generales y una lista ordenada de tareas. Ejecútalas EN ORDEN.
 - [x] Tarea 2: Historial, contactos, adjuntos, etiquetas y favoritos
 - [x] Tarea 3: Notificaciones, seguimiento automático, recurrentes, .ics, bandeja
 - [x] Tarea 4: Captura rápida (link, CSV, deep link)
-- [ ] Tarea 5: Estadísticas y comparador
+- [x] Tarea 5: Estadísticas y comparador
 - [ ] Tarea 6: Campos de Freelance
 - [ ] Tarea 7: Respaldo automático y calendario externo
 - [ ] Tarea 8: Calidad de vida (papelera, duplicar, updater, cifrado)

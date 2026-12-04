@@ -7,6 +7,7 @@ import { useT, useLocale } from "../../i18n/useT";
 import { OPPORTUNITY_STATUSES, statusMeta } from "../../domain/status";
 import { ViewToggle } from "./KanbanDrawer";
 import OpportunityFilters from "../filters/OpportunityFilters";
+import CompareCheckbox, { CompareButton } from "../filters/CompareCheckbox";
 import FavoriteStar from "../detail/FavoriteStar";
 import type { Opportunity, OpportunityStatus, SalaryPeriod } from "../../db";
 
@@ -75,7 +76,8 @@ export default function OpportunitiesListDrawer() {
           onTagChange={setTagId}
           onFavoritesChange={setFavoritesOnly}
         />
-        <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-2">
+          <CompareButton />
           <ViewToggle />
         </span>
       </div>
@@ -91,6 +93,7 @@ export default function OpportunitiesListDrawer() {
               onClick={() => openDetail(opp.id)}
               className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-100"
             >
+              <CompareCheckbox id={opp.id} />
               <FavoriteStar
                 filled={!!opp.is_favorite}
                 onToggle={() =>

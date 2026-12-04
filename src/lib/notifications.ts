@@ -14,6 +14,7 @@ import {
   listFollowUps,
   parseFollowUpStatuses,
 } from "../db";
+import { weeklyGoalStatus } from "./weeklyGoal";
 
 const TICK_MS = 30_000;
 const FOLLOWUP_STORE_KEY = "woop:followup-notified";
@@ -92,6 +93,23 @@ async function tick(): Promise<void> {
       }
       if (changed) saveNotifiedSet(notified);
     }
+  }
+
+  // --- Meta semanal: aviso el viernes si falta poco ---
+  if (settings.weeklyGoalNotify === true && (await isPermissionGranted())) {
+    try {
+      const wg = await weeklyGoalStatus();
+      if (wg.isFriday && wg.behind) {
+        const key = `woop:weekly-goal-${wg.weekKey}`;
+        if (!localStorage.getItem(key)) {
+          localStorage.setItem(key, "1");
+          sendNotification({
+            title: "woop — meta semanal",
+            body: `Llevas ${wg.appliedThisWeek}/${wg.goal} postulaciones esta semana`,
+          });
+        }
+      }
+    } catch { /* la meta es best-effort */ }
   }
 }
 

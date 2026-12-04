@@ -8,6 +8,8 @@ import SearchCommand from "./components/drawers/SearchCommand";
 import OpportunitiesListDrawer from "./components/drawers/OpportunitiesListDrawer";
 import KanbanDrawer from "./components/drawers/KanbanDrawer";
 import SettingsDrawer from "./components/drawers/SettingsDrawer";
+import StatsDrawer from "./components/drawers/StatsDrawer";
+import CompareDrawer from "./components/drawers/CompareDrawer";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
@@ -133,6 +135,8 @@ export default function App() {
       <SearchCommand />
       <OpportunitiesListDrawer />
       <KanbanDrawer />
+      <StatsDrawer />
+      <CompareDrawer />
       <SettingsDrawer />
     </main>
   );

@@ -14,6 +14,7 @@ import {
 import type { Opportunity, OpportunityType, SalaryPeriod } from "../../db";
 import OpportunityFilters from "../filters/OpportunityFilters";
 import FavoriteStar from "../detail/FavoriteStar";
+import CompareCheckbox, { CompareButton } from "../filters/CompareCheckbox";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -109,6 +110,7 @@ function KanbanCard({ opp, selected, onSelect, onMove, onOpen }: CardProps) {
       }`}
     >
       <div className="flex items-start justify-between gap-2">
+        <CompareCheckbox id={opp.id} />
         <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-neutral-900">
           {opp.company_name}
         </p>
@@ -241,6 +243,7 @@ export default function KanbanDrawer() {
             onTagChange={setTagId}
             onFavoritesChange={setFavoritesOnly}
           />
+          <CompareButton />
           <label className="ml-auto flex items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1">
             <Search size={13} className="text-neutral-400" />
             <input

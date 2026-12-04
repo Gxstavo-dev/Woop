@@ -1,10 +1,10 @@
-import { Columns3, List, Plus, Search, Settings } from "lucide-react";
+import { BarChart3, Columns3, List, Plus, Search, Settings } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
 import { useT } from "../i18n/useT";
 
 export default function Nav() {
   const t = useT();
-  const { view, openCreate, openSearch, openSettings, openList, openBoard, close } =
+  const { view, openCreate, openSearch, openSettings, openList, openBoard, openStats, close } =
     useDrawerStore();
 
   const navList = [
@@ -31,6 +31,12 @@ export default function Nav() {
       index: 6,
       icon: Columns3,
       onClick: () => (view === "board" ? close() : openBoard()),
+    },
+    {
+      label: t("nav.stats"),
+      index: 7,
+      icon: BarChart3,
+      onClick: () => (view === "stats" ? close() : openStats()),
     },
     {
       label: t("nav.settings"),

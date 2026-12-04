@@ -21,6 +21,8 @@ export interface ExportPayload {
   opportunity_tags?: unknown[];
   /** Estado de notificaciones por ocurrencia (opcional en backups viejos). */
   event_notifications?: unknown[];
+  /** Valores mensuales estimados por beneficio (comparador). */
+  benefit_values?: unknown[];
   settings: Record<string, string>;
 }
 
@@ -37,8 +39,9 @@ export async function exportAllData(): Promise<ExportPayload> {
     attachments,
     tags,
     opportunity_tags,
-    event_notifications,
     settings,
+    event_notifications,
+    benefit_values,
   ] = await Promise.all([
     db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
     db.select<{ id: string; name: string }[]>("SELECT * FROM benefits"),
@@ -56,6 +59,7 @@ export async function exportAllData(): Promise<ExportPayload> {
       "SELECT key, value FROM settings",
     ),
     db.select<Record<string, unknown>[]>("SELECT * FROM event_notifications"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM benefit_values"),
   ]);
   return {
     version: 2,
@@ -71,6 +75,7 @@ export async function exportAllData(): Promise<ExportPayload> {
     tags,
     opportunity_tags,
     event_notifications,
+    benefit_values,
     settings: Object.fromEntries(
       (settings as { key: string; value: string }[])
         .filter((r) => VALID_SETTING_KEYS.has(r.key))
@@ -185,6 +190,10 @@ export async function importAllData(data: ExportPayload): Promise<void> {
     "event_notifications",
     (data.event_notifications ?? []) as Record<string, unknown>[],
   );
+  await ins(
+    "benefit_values",
+    (data.benefit_values ?? []) as Record<string, unknown>[],
+  );
   const settingsRows = Object.entries(data.settings ?? {})
     .filter(([key]) => VALID_SETTING_KEYS.has(key))
     .map(([key, value]) => ({
@@ -204,6 +213,7 @@ export async function clearAllData(): Promise<void> {
   await db.execute("DELETE FROM requirements");
   await db.execute("DELETE FROM events");
   await db.execute("DELETE FROM event_notifications");
+  await db.execute("DELETE FROM benefit_values");
   await db.execute("DELETE FROM opportunities");
   await db.execute("DELETE FROM benefits");
   await db.execute("DELETE FROM tags");

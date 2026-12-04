@@ -10,4 +10,6 @@ export * from "./contacts";
 export * from "./attachments";
 export * from "./tags";
 export * from "./followups";
+export * from "./stats";
+export * from "./benefitValues";
 export { seedDevData, seedSameDayPair } from "./seed";

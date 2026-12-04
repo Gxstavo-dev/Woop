@@ -1,14 +1,15 @@
-# Claves de traducción (328)
+# Claves de traducción (374)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
 
-## nav (5)
+## nav (6)
 
 - `nav.newOffer`
 - `nav.search`
 - `nav.all`
 - `nav.board`
+- `nav.stats`
 - `nav.settings`
 
 ## common (7)
@@ -203,6 +204,59 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `data.dangerButton`
 - `data.exportIcs`
 
+## stats (22)
+
+- `stats.applied`
+- `stats.responseRate`
+- `stats.interviewRate`
+- `stats.successRate`
+- `stats.avgResponse`
+- `stats.medianResponse`
+- `stats.days`
+- `stats.funnel`
+- `stats.weekly`
+- `stats.sources`
+- `stats.salaries`
+- `stats.count`
+- `stats.empty`
+- `stats.perMonth`
+- `stats.salaryNote`
+- `stats.range.7d`
+- `stats.range.30d`
+- `stats.range.90d`
+- `stats.range.all`
+- `stats.type.all`
+- `stats.type.job`
+- `stats.type.freelance`
+
+## compare (15)
+
+- `compare.title`
+- `compare.needTwo`
+- `compare.select`
+- `compare.open`
+- `compare.clear`
+- `compare.type`
+- `compare.location`
+- `compare.viewMap`
+- `compare.salary`
+- `compare.perMonth`
+- `compare.tags`
+- `compare.benefits`
+- `compare.benefitValue`
+- `compare.total`
+- `compare.hint`
+
+## goal (7)
+
+- `goal.settingsTitle`
+- `goal.weeklyGoal`
+- `goal.weeklyGoalDesc`
+- `goal.notify`
+- `goal.notifyDesc`
+- `goal.title`
+- `goal.streak`
+
 ## settings (4)
 
 - `settings.title`
@@ -309,11 +363,12 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `reminder.off`
 - `reminder.minutes`
 
-## shortcuts (7)
+## shortcuts (8)
 
 - `shortcuts.search`
 - `shortcuts.newOffer`
 - `shortcuts.board`
+- `shortcuts.stats`
 - `shortcuts.settings`
 - `shortcuts.favorite`
 - `shortcuts.quickCapture`

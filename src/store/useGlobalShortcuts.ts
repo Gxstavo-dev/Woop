@@ -18,7 +18,7 @@ function normalizeKey(e: KeyboardEvent): string {
 }
 
 export function useGlobalShortcuts() {
-  const { view, selectedOpportunityId, openCreate, openSearch, openSettings, openBoard, close } =
+  const { view, selectedOpportunityId, openCreate, openSearch, openSettings, openBoard, openStats, close } =
     useDrawerStore();
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
   const update = useOpportunitiesStore((s) => s.update);
@@ -39,7 +39,9 @@ export function useGlobalShortcuts() {
               ? () => (view === "create" ? close() : openCreate())
               : key === "b"
                 ? () => (view === "board" ? close() : openBoard())
-                : key === ","
+                : key === "i"
+                  ? () => (view === "stats" ? close() : openStats())
+                  : key === ","
                   ? () => (view === "settings" ? close() : openSettings())
                   : key === "d" && view === "detail"
                     ? toggleFavorite
@@ -52,5 +54,5 @@ export function useGlobalShortcuts() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, selectedOpportunityId, opportunities, update, openCreate, openSearch, openSettings, openBoard, close]);
+  }, [view, selectedOpportunityId, opportunities, update, openCreate, openSearch, openSettings, openBoard, openStats, close]);
 }

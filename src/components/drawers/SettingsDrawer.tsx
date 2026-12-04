@@ -897,6 +897,30 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
           onChange={(v) => void flash(() => update("followUpTemplates", v))}
         />
       </Row>
+
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+        {t("goal.settingsTitle")}
+      </h3>
+      <Row label={t("goal.weeklyGoal")} description={t("goal.weeklyGoalDesc")}>
+        <input
+          type="number"
+          min={1}
+          max={100}
+          value={settings.weeklyGoal}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (/^\d*$/.test(v)) void flash(() => update("weeklyGoal", v || "5"));
+          }}
+          className="h-8 w-24 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+        />
+      </Row>
+      <Row label={t("goal.notify")} description={t("goal.notifyDesc")}>
+        <Toggle
+          checked={settings.weeklyGoalNotify}
+          onChange={(v) => flash(() => update("weeklyGoalNotify", v))}
+          label={t("goal.notify")}
+        />
+      </Row>
       <SavedIndicator show={saved} />
     </div>
   );
@@ -1174,6 +1198,7 @@ function ShortcutsSection({ settings, flash, update }: Ctx) {
     [t("shortcuts.search"), `${MOD} K`],
     [t("shortcuts.newOffer"), `${MOD} N`],
     [t("shortcuts.board"), `${MOD} B`],
+    [t("shortcuts.stats"), `${MOD} I`],
     [t("shortcuts.settings"), `${MOD} ,`],
     [t("shortcuts.favorite"), `${MOD} D`],
     [t("common.close"), "Esc"],

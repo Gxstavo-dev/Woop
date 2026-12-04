@@ -38,8 +38,9 @@ src/
   store/
     useOpportunities.ts    # ofertas, eventos, actividad, búsqueda
     useSettings.ts         # settings tipados + update()
-    useDrawerStore.ts      # vista activa: none/create/detail/search/list/board/settings
-    useGlobalShortcuts.ts  # ⌘K ⌘N ⌘B ⌘,
+    useDrawerStore.ts      # vista activa: none/create/detail/search/list/board/
+                           # stats/compare/settings
+    useGlobalShortcuts.ts  # ⌘K ⌘N ⌘B ⌘I ⌘, ⌘D
   components/
     TitleBar.tsx           # barra superior arrastrable (logo + avatar + nombre)
     Content.tsx            # layout principal fijo (chart + calendar + recents)
@@ -51,7 +52,9 @@ src/
     drawer/Drawer.tsx      # Drawer base reutilizable
     fields/InlineField.tsx # campo inline con lápiz
     drawers/               # CreateOffer, OpportunityDetail, SearchCommand,
-                           # OpportunitiesList, Kanban, Settings, DayPicker
+                           # OpportunitiesList, Kanban, Stats, Compare, Settings,
+                           # DayPicker
+    importers/             # extractores de enlaces (JSON-LD/OG/title) + tests
 src-tauri/
   migrations/00N_*.sql     # migraciones versionadas
   capabilities/default.json

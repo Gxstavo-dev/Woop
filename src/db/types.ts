@@ -104,6 +104,10 @@ export interface Settings {
   closeToTray: boolean;
   /** Atajo global para captura rápida (formato Tauri, p.ej. "Ctrl+Shift+W"). */
   quickCaptureShortcut: string;
+  /** Meta semanal de postulaciones (string numérico, default "5"). */
+  weeklyGoal: string;
+  /** Aviso nativo los viernes si la meta semanal no se cumple. */
+  weeklyGoalNotify: boolean;
 }
 
 export interface OpportunityFull extends Opportunity {

@@ -341,6 +341,12 @@ pub fn run() {
                             sql: include_str!("../migrations/014_events_notifications.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 15,
+                            description: "benefit monthly values for comparator",
+                            sql: include_str!("../migrations/015_benefit_values.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

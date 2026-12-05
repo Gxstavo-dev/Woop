@@ -212,3 +212,67 @@ export interface ActivityDay {
   day: number;
   count: number;
 }
+
+export type FreelanceRateType = "hourly" | "fixed";
+export type PaymentStatus = "unpaid" | "invoiced" | "partial" | "paid";
+
+export interface FreelanceDetails {
+  opportunity_id: string;
+  client_name: string | null;
+  rate_type: FreelanceRateType | null;
+  rate_amount: number | null;
+  currency: string;
+  estimated_hours: number | null;
+  due_date: string | null;
+  payment_status: PaymentStatus;
+  /** Derivado de la suma de `payments` (misma moneda). */
+  paid_amount: number;
+  invoiced_at: string | null;
+  paid_at: string | null;
+  payment_notes: string | null;
+}
+
+export interface Payment {
+  id: string;
+  opportunity_id: string;
+  amount: number;
+  currency: string;
+  paid_at: string;
+  note: string | null;
+}
+
+export interface FreelanceInput {
+  client_name?: string | null;
+  rate_type?: FreelanceRateType | null;
+  rate_amount?: number | null;
+  currency?: string;
+  estimated_hours?: number | null;
+  due_date?: string | null;
+  payment_status?: PaymentStatus;
+  invoiced_at?: string | null;
+  paid_at?: string | null;
+  payment_notes?: string | null;
+}
+
+/** Oferta freelance con sus detalles de cobro (para la vista Cobros). */
+export interface FreelanceJob extends FreelanceDetails {
+  company_name: string;
+  source_url: string | null;
+  location: string | null;
+  status: OpportunityStatus;
+}
+
+/** Helpers derivados del freelance. */
+export function freelanceTotal(d: FreelanceDetails): number | null {
+  if (d.rate_amount == null) return null;
+  if (d.rate_type === "hourly") {
+    return d.estimated_hours == null ? null : d.rate_amount * d.estimated_hours;
+  }
+  return d.rate_amount; // fixed
+}
+
+export function freelanceOutstanding(d: FreelanceDetails): number | null {
+  const total = freelanceTotal(d);
+  if (total == null) return null;
+  return Math.max(0, total - d.paid_amount);
+}

@@ -22,11 +22,16 @@ import {
   usePlugins,
 } from "../../plugins";
 import {
+  getFreelanceDetails,
   getOpportunityById,
   listBenefits,
+  upsertFreelanceDetails,
   type Benefit,
+  type FreelanceDetails,
+  type FreelanceRateType,
   type OpportunityFull,
   type OpportunityType,
+  type PaymentStatus,
   type SalaryPeriod,
 } from "../../db";
 import { importFromLink } from "../../lib/urlFetch";
@@ -40,6 +45,25 @@ const PERIODS: SalaryPeriod[] = [
   "project",
 ];
 
+const PAYMENT_STATUSES: PaymentStatus[] = [
+  "unpaid",
+  "invoiced",
+  "partial",
+  "paid",
+];
+
+/** Total estimado del freelance en el formulario (rate × hours o fijo). */
+function freelanceTotalPreview(f: FreelanceForm): number | null {
+  const rate = Number(f.rate_amount);
+  if (!Number.isFinite(rate) || rate <= 0) return null;
+  if (f.rate_type === "hourly") {
+    const h = Number(f.estimated_hours);
+    return Number.isFinite(h) && h > 0 ? rate * h : null;
+  }
+  if (f.rate_type === "fixed") return rate;
+  return null;
+}
+
 const isValidUrl = (v: string) => {
   if (!v.trim()) return true;
   try {
@@ -48,6 +72,28 @@ const isValidUrl = (v: string) => {
   } catch {
     return false;
   }
+};
+
+interface FreelanceForm {
+  client_name: string;
+  rate_type: FreelanceRateType | "";
+  rate_amount: string;
+  currency: string;
+  estimated_hours: string;
+  due_date: string;
+  payment_status: PaymentStatus;
+  payment_notes: string;
+}
+
+const EMPTY_FREELANCE: FreelanceForm = {
+  client_name: "",
+  rate_type: "",
+  rate_amount: "",
+  currency: "MXN",
+  estimated_hours: "",
+  due_date: "",
+  payment_status: "unpaid",
+  payment_notes: "",
 };
 
 interface FormState {
@@ -59,6 +105,7 @@ interface FormState {
   salary_period: SalaryPeriod;
   benefits: string[];
   requirements: string[];
+  freelance: FreelanceForm;
 }
 
 const EMPTY: FormState = {
@@ -70,9 +117,24 @@ const EMPTY: FormState = {
   salary_period: "weekly",
   benefits: [],
   requirements: [],
+  freelance: EMPTY_FREELANCE,
 };
 
-function fromOpportunity(opp: OpportunityFull): FormState {
+function fromFreelance(d: FreelanceDetails | null): FreelanceForm {
+  if (!d) return EMPTY_FREELANCE;
+  return {
+    client_name: d.client_name ?? "",
+    rate_type: d.rate_type ?? "",
+    rate_amount: d.rate_amount?.toString() ?? "",
+    currency: d.currency || "MXN",
+    estimated_hours: d.estimated_hours?.toString() ?? "",
+    due_date: d.due_date?.slice(0, 10) ?? "",
+    payment_status: d.payment_status,
+    payment_notes: d.payment_notes ?? "",
+  };
+}
+
+function fromOpportunity(opp: OpportunityFull, fl?: FreelanceDetails | null): FormState {
   return {
     type: opp.type,
     company_name: opp.company_name,
@@ -82,6 +144,7 @@ function fromOpportunity(opp: OpportunityFull): FormState {
     salary_period: opp.salary_period,
     benefits: opp.benefits.map((b) => b.name),
     requirements: opp.requirements.map((r) => r.text),
+    freelance: fromFreelance(fl ?? null),
   };
 }
 
@@ -110,8 +173,10 @@ export default function CreateOfferDrawer() {
     if (editingId) {
       getOpportunityById(editingId).then((opp) => {
         if (opp) {
-          setForm(fromOpportunity(opp));
-          setErrors({});
+          void getFreelanceDetails(editingId).then((fl) => {
+            setForm(fromOpportunity(opp, fl));
+            setErrors({});
+          });
         }
       });
     } else {
@@ -268,10 +333,21 @@ export default function CreateOfferDrawer() {
       benefits: form.benefits,
       requirements: form.requirements,
     };
-    if (editingId) {
-      await update({ id: editingId, ...payload });
-    } else {
-      await create(payload);
+    const oppId = editingId
+      ? (await update({ id: editingId, ...payload }), editingId)
+      : await create(payload);
+    if (form.type === "freelance") {
+      const fl = form.freelance;
+      await upsertFreelanceDetails(oppId, {
+        client_name: fl.client_name.trim() || null,
+        rate_type: fl.rate_type || null,
+        rate_amount: fl.rate_amount ? Number(fl.rate_amount) : null,
+        currency: fl.currency || "MXN",
+        estimated_hours: fl.estimated_hours ? Number(fl.estimated_hours) : null,
+        due_date: fl.due_date || null,
+        payment_status: fl.payment_status,
+        payment_notes: fl.payment_notes.trim() || null,
+      });
     }
     close();
   };
@@ -409,6 +485,151 @@ export default function CreateOfferDrawer() {
           )}
         </div>
 
+        {form.type === "freelance" && (
+          <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4">
+            <p className="text-[12px] font-medium uppercase tracking-wide text-neutral-400">
+              {t("freelance.blockTitle")}
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.client")}</span>
+                <InlineField
+                  value={form.freelance.client_name}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: { ...f.freelance, client_name: v },
+                    }))
+                  }
+                  placeholder={t("freelance.clientPlaceholder")}
+                  className="border border-neutral-200 rounded-lg px-2 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.rateType")}</span>
+                <StyledSelect
+                  value={form.freelance.rate_type}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: {
+                        ...f.freelance,
+                        rate_type: v as FreelanceRateType | "",
+                      },
+                    }))
+                  }
+                  options={[
+                    { value: "", label: "—" },
+                    { value: "hourly", label: t("freelance.rateHourly") },
+                    { value: "fixed", label: t("freelance.rateFixed") },
+                  ]}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.rate")}</span>
+                <InlineField
+                  value={form.freelance.rate_amount}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: { ...f.freelance, rate_amount: v },
+                    }))
+                  }
+                  placeholder="0.00"
+                  type="number"
+                  className="border border-neutral-200 rounded-lg px-2 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.currency")}</span>
+                <InlineField
+                  value={form.freelance.currency}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: { ...f.freelance, currency: v.toUpperCase().slice(0, 4) },
+                    }))
+                  }
+                  placeholder="MXN"
+                  className="border border-neutral-200 rounded-lg px-2 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.hours")}</span>
+                <InlineField
+                  value={form.freelance.estimated_hours}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: { ...f.freelance, estimated_hours: v },
+                    }))
+                  }
+                  placeholder="0"
+                  type="number"
+                  className="border border-neutral-200 rounded-lg px-2 py-1.5"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.dueDate")}</span>
+                <input
+                  type="date"
+                  value={form.freelance.due_date}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: { ...f.freelance, due_date: e.target.value },
+                    }))
+                  }
+                  className="h-9 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] text-neutral-500">{t("freelance.paymentStatus")}</span>
+                <StyledSelect
+                  value={form.freelance.payment_status}
+                  onChange={(v) =>
+                    setForm((f) => ({
+                      ...f,
+                      freelance: {
+                        ...f.freelance,
+                        payment_status: v as PaymentStatus,
+                      },
+                    }))
+                  }
+                  options={PAYMENT_STATUSES.map((s) => ({
+                    value: s,
+                    label: t(`payStatus.${s}`),
+                  }))}
+                />
+              </label>
+            </div>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] text-neutral-500">{t("freelance.notes")}</span>
+              <input
+                value={form.freelance.payment_notes}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    freelance: { ...f.freelance, payment_notes: e.target.value },
+                  }))
+                }
+                placeholder={t("freelance.notesPlaceholder")}
+                className="rounded-lg border border-neutral-200 px-2 py-1.5 text-[13px] outline-none focus:border-neutral-400"
+              />
+            </label>
+            {(() => {
+              const total = freelanceTotalPreview(form.freelance);
+              if (total == null) return null;
+              return (
+                <p className="text-[13px] text-neutral-600">
+                  {t("freelance.estimatedTotal")}: <strong>{total.toLocaleString()} {form.freelance.currency || "MXN"}</strong>
+                </p>
+              );
+            })()}
+          </div>
+        )}
+
+        {form.type !== "freelance" && (
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
             <Boxes size={14} className="shrink-0 text-neutral-400" />
@@ -450,6 +671,7 @@ export default function CreateOfferDrawer() {
             />
           </div>
         </div>
+        )}
 
         <div className="flex flex-col gap-2">
           <span className="pl-8 text-[13px] text-neutral-500">

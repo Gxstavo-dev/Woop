@@ -11,6 +11,7 @@ import {
 import {
   collectDueNotifications,
   getAllSettings,
+  listDueFreelance,
   listFollowUps,
   parseFollowUpStatuses,
 } from "../db";
@@ -93,6 +94,33 @@ async function tick(): Promise<void> {
       }
       if (changed) saveNotifiedSet(notified);
     }
+  }
+
+  // --- Vencimiento de cobros freelance (una vez al día por proyecto) ---
+  if (await isPermissionGranted()) {
+    try {
+      const due = await listDueFreelance(3);
+      const today = new Date().toISOString().slice(0, 10);
+      const notified = loadNotifiedSet();
+      let changed = false;
+      for (const j of due) {
+        const key = `freelance-due|${j.opportunity_id}|${j.due_date?.slice(0, 10)}|${today}`;
+        if (notified.has(key)) continue;
+        notified.add(key);
+        changed = true;
+        const daysLeft = Math.ceil(
+          (new Date(j.due_date!).getTime() - Date.now()) / 86_400_000,
+        );
+        sendNotification({
+          title: "woop — cobro por vencer",
+          body:
+            daysLeft < 0
+              ? `${j.client_name || j.company_name}: venció hace ${-daysLeft} día(s)`
+              : `${j.client_name || j.company_name}: vence en ${daysLeft} día(s)`,
+        });
+      }
+      if (changed) saveNotifiedSet(notified);
+    } catch { /* best-effort */ }
   }
 
   // --- Meta semanal: aviso el viernes si falta poco ---

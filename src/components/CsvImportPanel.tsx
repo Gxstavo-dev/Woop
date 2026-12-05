@@ -9,6 +9,7 @@ import {
   type CsvField,
 } from "../lib/csvImport";
 import { createOpportunity } from "../db/opportunities";
+import { upsertFreelanceDetails } from "../db/freelance";
 import { useOpportunitiesStore } from "../store/useOpportunities";
 import StyledSelect from "./fields/StyledSelect";
 
@@ -24,6 +25,13 @@ const FIELD_LABELS = {
   is_favorite: "csvf.favorite",
   applied_at: "csvf.applied",
   notes: "csvf.notes",
+  client_name: "csvf.client",
+  rate_type: "csvf.rateType",
+  rate_amount: "csvf.rate",
+  currency: "csvf.freelanceCurrency",
+  estimated_hours: "csvf.hours",
+  due_date: "csvf.due",
+  payment_status: "csvf.payStatus",
 } as const;
 
 interface Props {
@@ -69,7 +77,13 @@ export default function CsvImportPanel({ onDone }: Props) {
         continue;
       }
       try {
-        await createOpportunity(r.input);
+        const id = await createOpportunity(r.input);
+        if (r.freelance) {
+          await upsertFreelanceDetails(id, {
+            ...r.freelance,
+            currency: r.freelance.currency ?? "MXN",
+          });
+        }
         ok++;
       } catch {
         failed++;

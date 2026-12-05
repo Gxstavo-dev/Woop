@@ -17,6 +17,8 @@ SQLite vía `tauri-plugin-sql`. La conexión es `sqlite:woop.db` (resuelve a `~/
 | `attachments` | metadatos de archivos: `kind` (cv/cover_letter/other), `file_path` relativo a `<appData>/attachments/<oppId>/`, tamaño (013) |
 | `tags` + `opportunity_tags` | etiquetas globales con color (nombre único NOCASE) y vínculo N:M (013) |
 | `benefit_values` | valor mensual estimado por beneficio (PK `benefit_id` → `benefits`, CASCADE), `monthly_value`, `currency` (015) |
+| `freelance_details` | datos de cobro freelance 1:1 con `opportunities` (PK `opportunity_id`, CASCADE): cliente, tarifa (hourly/fixed), horas, vencimiento, estado de pago, `paid_amount` derivado (016) |
+| `payments` | cobros parciales por proyecto freelance (`opportunity_id` CASCADE, amount, currency, paid_at, note) (016) |
 | `settings` | clave/valor para todos los ajustes |
 
 `opportunities.is_favorite` (INTEGER 0/1, columna añadida en 013) marca favoritos. Los cambios de estado se registran automáticamente en `opportunity_activity` con `kind='status_change'` y `meta={"from","to"}` desde `updateOpportunity`.
@@ -31,7 +33,7 @@ Para cambiar el esquema o agregar datos semilla:
 2. Registrarlo en `src-tauri/src/lib.rs` dentro de `add_migrations` con `Migration { version, description, sql: include_str!(...), kind: MigrationKind::Up }`.
 3. `INSERT OR IGNORE` para seeds de `settings` (así reinstalar no duplica ni falla).
 
-Migraciones existentes: `001_init` a `015_benefit_values` (011 elimina claves de dev/shell; 012 reconstruye `opportunities` + hijas con el CHECK del pipeline y `status_changed_at`, mapeando `pending` → `applied`; 013 añade historial/contactos/adjuntos/etiquetas/`is_favorite`; 014 añade recurrencia/exdates a `events`, `event_notifications`, `opportunities.follow_up_snoozed_until`; 015 añade `benefit_values`).
+Migraciones existentes: `001_init` a `016_freelance` (011 elimina claves de dev/shell; 012 reconstruye `opportunities` + hijas con el CHECK del pipeline y `status_changed_at`, mapeando `pending` → `applied`; 013 añade historial/contactos/adjuntos/etiquetas/`is_favorite`; 014 añade recurrencia/exdates a `events`, `event_notifications`, `opportunities.follow_up_snoozed_until`; 015 añade `benefit_values`; 016 añade `freelance_details` + `payments`).
 
 Ojo con reconstrucciones de tabla: sqlx ejecuta migraciones en transacción con `foreign_keys=ON`, así que `PRAGMA foreign_keys=OFF` y `legacy_alter_table` no sirven — hay que renombrar y recrear también las tablas hijas (ver 012).
 
@@ -47,6 +49,7 @@ Ojo con reconstrucciones de tabla: sqlx ejecuta migraciones en transacción con 
 - `events.ts` — CRUD + recurrencia: `listEventsInRange`/`listAllEvents` expanden RRULE (subconjunto DAILY/WEEKLY/MONTHLY con INTERVAL/UNTIL/COUNT, en `src/domain/recurrence.ts`) a `EventOccurrence`; `editEventOccurrence`/`deleteEventOccurrence` implementan "solo esta" (exdate + evento sustituto con `recurrence_parent_id`) vs "toda la serie"; `collectDueNotifications` devuelve ocurrencias cuyo recordatorio venció y las marca en `event_notifications` (sobrevive reinicios, ignora eventos >1 h pasados).
 - `followups.ts` — `listFollowUps(statuses, days)`: ofertas en esos estados sin actividad (max de `applied_at`, `status_changed_at`, última `opportunity_activity`) en N días y sin `follow_up_snoozed_until` vigente; `snoozeFollowUp`, `parseFollowUpStatuses`, `renderFollowUpTemplate` (variables `{{empresa}} {{puesto}} {{dias}} {{nombre}}`).
 - `benefitValues.ts` — CRUD de `benefit_values` para el comparador.
+- `freelance.ts` — `freelance_details` 1:1 (`upsertFreelanceDetails`, `paid_amount` se recalcula sumando `payments` de la misma moneda) + CRUD de `payments`; consultas para la vista Cobros (`listFreelanceJobs`, `paidByMonth`, `listDueFreelance` para avisos de vencimiento) y `listOpportunitiesForCsv` (JOIN aplanado para el CSV).
 - `stats.ts` — métricas de la vista Estadísticas: embudo (vía `opportunity_activity` `status_change` + inferencia del estado actual), tasas de respuesta/entrevista/éxito, días medios y mediana hasta primera respuesta, buckets semanales, fuentes por dominio y sueldo normalizado a mensual por moneda (`toMonthly`: hora×173.3, día×34.7, semana×4.33, quincena×2.17; proyectos excluidos). `computeStats` es puro y testeado en `stats.test.ts`.
 - `maintenance.ts` — export JSON `version: 2` incluye todas las tablas nuevas (adjuntos solo como metadatos, `event_notifications` como estado de avisos); `importAllData` normaliza estados legacy, `is_favorite` booleano→0/1 y avisa de adjuntos sin archivo; `clearAllData` borra todo incluido `tags`.
 - `seed.ts` — solo corre con `import.meta.env.DEV`; incluye `seedSameDayPair()` (dos ofertas el mismo día para probar el DayPicker) protegido por una clave en `settings`.

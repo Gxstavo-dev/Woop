@@ -23,6 +23,9 @@ export interface ExportPayload {
   event_notifications?: unknown[];
   /** Valores mensuales estimados por beneficio (comparador). */
   benefit_values?: unknown[];
+  /** Detalles freelance 1:1 y cobros parciales (migración 016). */
+  freelance_details?: unknown[];
+  payments?: unknown[];
   settings: Record<string, string>;
 }
 
@@ -42,6 +45,8 @@ export async function exportAllData(): Promise<ExportPayload> {
     settings,
     event_notifications,
     benefit_values,
+    freelance_details,
+    payments,
   ] = await Promise.all([
     db.select<Record<string, unknown>[]>("SELECT * FROM opportunities"),
     db.select<{ id: string; name: string }[]>("SELECT * FROM benefits"),
@@ -60,6 +65,8 @@ export async function exportAllData(): Promise<ExportPayload> {
     ),
     db.select<Record<string, unknown>[]>("SELECT * FROM event_notifications"),
     db.select<Record<string, unknown>[]>("SELECT * FROM benefit_values"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM freelance_details"),
+    db.select<Record<string, unknown>[]>("SELECT * FROM payments"),
   ]);
   return {
     version: 2,
@@ -76,6 +83,8 @@ export async function exportAllData(): Promise<ExportPayload> {
     opportunity_tags,
     event_notifications,
     benefit_values,
+    freelance_details,
+    payments,
     settings: Object.fromEntries(
       (settings as { key: string; value: string }[])
         .filter((r) => VALID_SETTING_KEYS.has(r.key))
@@ -97,6 +106,13 @@ export const CSV_COLUMNS = [
   "status",
   "applied_at",
   "notes",
+  "client_name",
+  "rate_type",
+  "rate_amount",
+  "currency",
+  "estimated_hours",
+  "due_date",
+  "payment_status",
 ] as const;
 
 export function opportunitiesToCsv(
@@ -194,6 +210,11 @@ export async function importAllData(data: ExportPayload): Promise<void> {
     "benefit_values",
     (data.benefit_values ?? []) as Record<string, unknown>[],
   );
+  await ins(
+    "freelance_details",
+    (data.freelance_details ?? []) as Record<string, unknown>[],
+  );
+  await ins("payments", (data.payments ?? []) as Record<string, unknown>[]);
   const settingsRows = Object.entries(data.settings ?? {})
     .filter(([key]) => VALID_SETTING_KEYS.has(key))
     .map(([key, value]) => ({
@@ -214,6 +235,8 @@ export async function clearAllData(): Promise<void> {
   await db.execute("DELETE FROM events");
   await db.execute("DELETE FROM event_notifications");
   await db.execute("DELETE FROM benefit_values");
+  await db.execute("DELETE FROM payments");
+  await db.execute("DELETE FROM freelance_details");
   await db.execute("DELETE FROM opportunities");
   await db.execute("DELETE FROM benefits");
   await db.execute("DELETE FROM tags");

@@ -1,7 +1,7 @@
 // Importación CSV de oportunidades: mapeo de columnas, normalización
 // y validación fila a fila con resumen de errores.
 
-import type { OpportunityInput, OpportunityStatus, OpportunityType, SalaryPeriod } from "../db/types";
+import type { FreelanceInput, OpportunityInput, OpportunityStatus, OpportunityType, PaymentStatus, SalaryPeriod } from "../db/types";
 import { normalizeLegacyStatus, OPPORTUNITY_STATUSES } from "../domain/status";
 
 export type CsvField =
@@ -15,7 +15,14 @@ export type CsvField =
   | "status"
   | "is_favorite"
   | "applied_at"
-  | "notes";
+  | "notes"
+  | "client_name"
+  | "rate_type"
+  | "rate_amount"
+  | "currency"
+  | "estimated_hours"
+  | "due_date"
+  | "payment_status";
 
 export const CSV_FIELDS: CsvField[] = [
   "type",
@@ -29,6 +36,13 @@ export const CSV_FIELDS: CsvField[] = [
   "is_favorite",
   "applied_at",
   "notes",
+  "client_name",
+  "rate_type",
+  "rate_amount",
+  "currency",
+  "estimated_hours",
+  "due_date",
+  "payment_status",
 ];
 
 /** mapping: índice de columna CSV → campo de oportunidad ("" = ignorar). */
@@ -46,6 +60,13 @@ const HEADER_HINTS: [RegExp, CsvField][] = [
   [/fecha.*(postul|apli)|applied|postulacion|application/i, "applied_at"],
   [/tipo|type|modalidad/i, "type"],
   [/nota|note|comentario|comment|observ/i, "notes"],
+  [/cliente|client|customer/i, "client_name"],
+  [/tarifa.*tipo|rate.*type|por.*(hora|hora|hora)|hourly|fixed|fijo/i, "rate_type"],
+  [/tarifa|rate|precio|fee|honorarios/i, "rate_amount"],
+  [/moneda.*(freelance|proyecto)|currency/i, "currency"],
+  [/horas|hours|estimad/i, "estimated_hours"],
+  [/vencimiento|due|entrega|deadline|limite/i, "due_date"],
+  [/pago|payment|cobro|paid/i, "payment_status"],
 ];
 
 /** Adivina el mapeo por nombre de encabezado. */
@@ -124,6 +145,8 @@ function normDate(v: string): string | undefined {
 
 export interface CsvRowResult {
   input?: OpportunityInput;
+  /** Detalles freelance si la fila trae columnas de freelance. */
+  freelance?: FreelanceInput;
   error?: string;
   rowNumber: number; // 1-based incluyendo encabezado
 }
@@ -169,6 +192,46 @@ export function rowsToOpportunities(
       applied_at: normDate(get("applied_at")),
       notes: get("notes") || null,
     };
-    return { input, rowNumber };
+
+    // Columnas freelance: solo se emiten si hay al menos un dato.
+    const num = (v: string) => {
+      const n = Number(v.replace(/[^\d.,-]/g, "").replace(",", "."));
+      return Number.isFinite(n) ? n : null;
+    };
+    const freelance: FreelanceInput = {
+      client_name: get("client_name") || null,
+      rate_type: (() => {
+        const s = get("rate_type").toLowerCase();
+        return s === "hourly" || /hora|hour/.test(s)
+          ? "hourly"
+          : s === "fixed" || /fijo|fixed|project|proyecto/.test(s)
+            ? "fixed"
+            : null;
+      })(),
+      rate_amount: num(get("rate_amount")),
+      currency: get("currency") || undefined,
+      estimated_hours: num(get("estimated_hours")),
+      due_date: normDate(get("due_date")) ?? null,
+      payment_status: (() => {
+        const s = get("payment_status").trim().toLowerCase();
+        if (!s) return "unpaid" as PaymentStatus;
+        const map: Record<string, PaymentStatus> = {
+          unpaid: "unpaid", "sin pagar": "unpaid", pendiente: "unpaid",
+          invoiced: "invoiced", facturada: "invoiced", facturado: "invoiced",
+          partial: "partial", parcial: "partial", "pago parcial": "partial",
+          paid: "paid", pagada: "paid", pagado: "paid", cobrada: "paid",
+          cobrando: "partial",
+        };
+        return map[s] ?? "unpaid";
+      })(),
+    };
+    const hasFreelance =
+      freelance.client_name ||
+      freelance.rate_type ||
+      freelance.rate_amount != null ||
+      freelance.estimated_hours != null ||
+      freelance.due_date ||
+      get("payment_status");
+    return { input, freelance: hasFreelance ? freelance : undefined, rowNumber };
   });
 }

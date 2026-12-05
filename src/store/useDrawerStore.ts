@@ -9,7 +9,8 @@ export type DrawerView =
   | "list"
   | "board"
   | "stats"
-  | "compare";
+  | "compare"
+  | "payments";
 
 /** Datos iniciales para el formulario "Nueva oferta" (deep links, etc.). */
 export interface CreatePrefill {
@@ -30,6 +31,7 @@ interface DrawerState {
   openBoard: () => void;
   openStats: () => void;
   openCompare: () => void;
+  openPayments: () => void;
   close: () => void;
 }
 
@@ -51,5 +53,6 @@ export const useDrawerStore = create<DrawerState>((set) => ({
   openBoard: () => set({ view: "board", selectedOpportunityId: null, createPrefill: null }),
   openStats: () => set({ view: "stats", selectedOpportunityId: null, createPrefill: null }),
   openCompare: () => set({ view: "compare", selectedOpportunityId: null, createPrefill: null }),
+  openPayments: () => set({ view: "payments", selectedOpportunityId: null, createPrefill: null }),
   close: () => set({ view: "none", selectedOpportunityId: null, createPrefill: null }),
 }));

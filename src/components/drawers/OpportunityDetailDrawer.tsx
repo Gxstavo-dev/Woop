@@ -18,6 +18,7 @@ import HistoryTab from "../detail/HistoryTab";
 import ContactsTab from "../detail/ContactsTab";
 import AttachmentsTab from "../detail/AttachmentsTab";
 import EventsTab from "../detail/EventsTab";
+import FreelancePanel from "../detail/FreelancePanel";
 
 type Tab = "summary" | "history" | "contacts" | "attachments" | "events";
 
@@ -152,14 +153,18 @@ export default function OpportunityDetailDrawer() {
                   />
                 </div>
 
-                {opp.benefits.length > 0 && (
-                  <div className="flex flex-wrap gap-x-6 gap-y-1.5 pl-6 lg:pl-24">
-                    {opp.benefits.map((b) => (
-                      <span key={b.id} className="text-[13px] text-blue-600">
-                        {b.name}
-                      </span>
-                    ))}
-                  </div>
+                {opp.type === "freelance" ? (
+                  <FreelancePanel opportunityId={opp.id} />
+                ) : (
+                  opp.benefits.length > 0 && (
+                    <div className="flex flex-wrap gap-x-6 gap-y-1.5 pl-6 lg:pl-24">
+                      {opp.benefits.map((b) => (
+                        <span key={b.id} className="text-[13px] text-blue-600">
+                          {b.name}
+                        </span>
+                      ))}
+                    </div>
+                  )
                 )}
 
                 {opp.requirements.length > 0 && (

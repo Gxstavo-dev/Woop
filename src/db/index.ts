@@ -12,4 +12,5 @@ export * from "./tags";
 export * from "./followups";
 export * from "./stats";
 export * from "./benefitValues";
+export * from "./freelance";
 export { seedDevData, seedSameDayPair } from "./seed";

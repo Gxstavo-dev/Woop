@@ -347,6 +347,12 @@ pub fn run() {
                             sql: include_str!("../migrations/015_benefit_values.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 16,
+                            description: "freelance details and payments",
+                            sql: include_str!("../migrations/016_freelance.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),

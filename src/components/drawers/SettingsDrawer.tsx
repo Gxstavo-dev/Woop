@@ -41,7 +41,7 @@ import {
   exportAllData,
   importAllData,
   listBenefits,
-  listOpportunities,
+  listOpportunitiesForCsv,
   listRawEvents,
   opportunitiesToCsv,
   removeBenefit,
@@ -964,7 +964,7 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
         filters: [{ name: "CSV", extensions: ["csv"] }],
       });
       if (!path) return;
-      const rows = await listOpportunities();
+      const rows = await listOpportunitiesForCsv();
       const headerKey: Record<(typeof CSV_COLUMNS)[number], Parameters<
         typeof t
       >[0]> = {
@@ -979,6 +979,13 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
         status: "csvf.status",
         applied_at: "csvf.applied",
         notes: "csvf.notes",
+        client_name: "csvf.client",
+        rate_type: "csvf.rateType",
+        rate_amount: "csvf.rate",
+        currency: "csvf.freelanceCurrency",
+        estimated_hours: "csvf.hours",
+        due_date: "csvf.due",
+        payment_status: "csvf.payStatus",
       };
       await writeTextFile(
         path,

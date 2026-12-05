@@ -1,15 +1,16 @@
-# Claves de traducción (374)
+# Claves de traducción (416)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
 
-## nav (6)
+## nav (7)
 
 - `nav.newOffer`
 - `nav.search`
 - `nav.all`
 - `nav.board`
 - `nav.stats`
+- `nav.payments`
 - `nav.settings`
 
 ## common (7)
@@ -156,7 +157,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `create.autofill_partial`
 - `create.autofill_fail`
 
-## csvf (19)
+## csvf (26)
 
 - `csvf.id`
 - `csvf.choose`
@@ -177,6 +178,13 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `csvf.confirm`
 - `csvf.importing`
 - `csvf.done`
+- `csvf.client`
+- `csvf.rateType`
+- `csvf.rate`
+- `csvf.freelanceCurrency`
+- `csvf.hours`
+- `csvf.due`
+- `csvf.payStatus`
 
 ## data (23)
 
@@ -256,6 +264,49 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `goal.notifyDesc`
 - `goal.title`
 - `goal.streak`
+
+## freelance (21)
+
+- `freelance.blockTitle`
+- `freelance.client`
+- `freelance.clientPlaceholder`
+- `freelance.rateType`
+- `freelance.rateHourly`
+- `freelance.rateFixed`
+- `freelance.rate`
+- `freelance.currency`
+- `freelance.hours`
+- `freelance.dueDate`
+- `freelance.paymentStatus`
+- `freelance.notes`
+- `freelance.notesPlaceholder`
+- `freelance.estimatedTotal`
+- `freelance.paid`
+- `freelance.outstanding`
+- `freelance.payments`
+- `freelance.addPayment`
+- `freelance.amountPlaceholder`
+- `freelance.paymentNote`
+- `freelance.empty`
+
+## payStatus (4)
+
+- `payStatus.unpaid`
+- `payStatus.invoiced`
+- `payStatus.partial`
+- `payStatus.paid`
+
+## payments (9)
+
+- `payments.title`
+- `payments.pending`
+- `payments.outstanding`
+- `payments.pendingOnly`
+- `payments.allClients`
+- `payments.allCurrencies`
+- `payments.monthly`
+- `payments.noPayments`
+- `payments.empty`
 
 ## settings (4)
 

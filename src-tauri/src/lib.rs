@@ -200,6 +200,76 @@ fn open_quick_capture(app: tauri::AppHandle) -> Result<(), String> {
     Ok(())
 }
 
+/// Escribe un archivo de texto en una carpeta elegida por el usuario
+/// (respaldo automático / woop-eventos.ics). En Rust para no depender
+/// del scope del plugin fs. `name` debe ser un nombre de archivo plano.
+#[tauri::command]
+fn backup_write_file(dir: String, name: String, contents: String) -> Result<(), String> {
+    let safe_name = !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        && !name.contains("..");
+    if !safe_name {
+        return Err("nombre de archivo inválido".into());
+    }
+    let dir_path = std::path::PathBuf::from(&dir);
+    std::fs::create_dir_all(&dir_path)
+        .map_err(|e| format!("no se pudo crear la carpeta: {e}"))?;
+    std::fs::write(dir_path.join(&name), contents)
+        .map_err(|e| format!("no se pudo escribir el archivo: {e}"))
+}
+
+/// Lista los archivos de `dir` que empiezan por `prefix` (rotación de respaldos).
+#[tauri::command]
+fn backup_list_files(dir: String, prefix: String) -> Result<Vec<String>, String> {
+    let dir_path = std::path::PathBuf::from(&dir);
+    let entries = match std::fs::read_dir(&dir_path) {
+        Ok(e) => e,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) => return Err(format!("no se pudo leer la carpeta: {e}")),
+    };
+    let mut names: Vec<String> = entries
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
+        .filter_map(|e| e.file_name().to_str().map(String::from))
+        .filter(|n| n.starts_with(&prefix))
+        .collect();
+    names.sort();
+    Ok(names)
+}
+
+/// Borra un archivo dentro de `dir` (rotación). `name` plano, sin rutas.
+#[tauri::command]
+fn backup_delete_file(dir: String, name: String) -> Result<(), String> {
+    let safe_name = !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        && !name.contains("..");
+    if !safe_name {
+        return Err("nombre de archivo inválido".into());
+    }
+    std::fs::remove_file(std::path::PathBuf::from(&dir).join(&name))
+        .map_err(|e| format!("no se pudo borrar el archivo: {e}"))
+}
+
+/// Lee un archivo de texto por ruta absoluta (restaurar respaldo elegido
+/// por el usuario, posiblemente fuera del scope del plugin fs).
+#[tauri::command]
+fn backup_read_file(path: String) -> Result<String, String> {
+    const MAX_BYTES: u64 = 64 * 1024 * 1024;
+    let p = std::path::PathBuf::from(&path);
+    let meta = std::fs::metadata(&p).map_err(|e| format!("no se pudo leer: {e}"))?;
+    if !meta.is_file() {
+        return Err("la ruta no es un archivo".into());
+    }
+    if meta.len() > MAX_BYTES {
+        return Err("el archivo es demasiado grande".into());
+    }
+    std::fs::read_to_string(&p).map_err(|e| format!("no se pudo leer el archivo: {e}"))
+}
+
 fn show_main_window(app: &tauri::AppHandle) {
     use tauri::Manager;
     if let Some(w) = app.get_webview_window("main") {
@@ -373,7 +443,11 @@ pub fn run() {
             install_plugin_dir,
             store_attachment,
             open_quick_capture,
-            fetch::fetch_url
+            fetch::fetch_url,
+            backup_write_file,
+            backup_list_files,
+            backup_delete_file,
+            backup_read_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -11,6 +11,8 @@ import {
   unregister,
 } from "@tauri-apps/plugin-global-shortcut";
 import { startNotificationScheduler } from "./notifications";
+import { runBackup, shouldRunBackup, syncExternalCalendar } from "./backup";
+import { getAllSettings } from "../db";
 import { useSettingsStore } from "../store/useSettings";
 import { useOpportunitiesStore } from "../store/useOpportunities";
 import { useDrawerStore } from "../store/useDrawerStore";
@@ -27,6 +29,34 @@ export function useDesktopIntegrations() {
 
   // Scheduler de notificaciones nativas (eventos + seguimiento).
   useEffect(() => startNotificationScheduler(), []);
+
+  // Respaldo automático: revisa cada minuto si toca (daily/weekly) y
+  // sincroniza woop-eventos.ics en la carpeta elegida.
+  useEffect(() => {
+    let cancelled = false;
+    let icsSynced = false;
+    const check = async () => {
+      try {
+        const s = await getAllSettings();
+        if (!s.backupDir) return;
+        if (!icsSynced) {
+          icsSynced = true;
+          void syncExternalCalendar(s.backupDir);
+        }
+        if (shouldRunBackup(s.lastBackupAt, s.backupFrequency, new Date())) {
+          await runBackup({ frequency: s.backupFrequency }).catch(console.error);
+        }
+      } catch { /* respaldo best-effort */ }
+    };
+    void check();
+    const id = setInterval(() => {
+      if (!cancelled) void check();
+    }, 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, []);
 
   // Bandeja: "Nueva oferta" abre el formulario en la ventana principal.
   useEffect(() => {
@@ -70,15 +100,24 @@ export function useDesktopIntegrations() {
     };
   }, [shortcut]);
 
-  // "Cerrar a la bandeja": intercepta el cierre de la ventana principal.
+  // Cierre de ventana: "cerrar a la bandeja" (oculta) + respaldo "al cerrar".
   const closeToTray = settings?.closeToTray === true;
   useEffect(() => {
-    if (!closeToTray) return;
     const win = getCurrentWindow();
     if (win.label !== "main") return;
     const unlisten = win.onCloseRequested((e) => {
-      e.preventDefault();
-      void win.hide();
+      if (closeToTray) {
+        e.preventDefault();
+        void win.hide();
+      }
+      // Respaldo "al cerrar": corre en ambos casos (ocultar o cerrar).
+      void getAllSettings()
+        .then((s) =>
+          s.backupFrequency === "onclose" && s.backupDir
+            ? runBackup({ frequency: "onclose" }).catch(console.error)
+            : Promise.resolve(),
+        )
+        .catch(() => {});
     });
     return () => {
       void unlisten.then((f) => f());

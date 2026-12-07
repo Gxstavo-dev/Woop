@@ -27,7 +27,7 @@ las reglas generales y una lista ordenada de tareas. Ejecútalas EN ORDEN.
 - [x] Tarea 4: Captura rápida (link, CSV, deep link)
 - [x] Tarea 5: Estadísticas y comparador
 - [x] Tarea 6: Campos de Freelance
-- [ ] Tarea 7: Respaldo automático y calendario externo
+- [x] Tarea 7: Respaldo automático y calendario externo
 - [ ] Tarea 8: Calidad de vida (papelera, duplicar, updater, cifrado)
 - [ ] Tarea 9 (opcional): IA con API key propia
 

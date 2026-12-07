@@ -108,6 +108,16 @@ export interface Settings {
   weeklyGoal: string;
   /** Aviso nativo los viernes si la meta semanal no se cumple. */
   weeklyGoalNotify: boolean;
+  /** Carpeta para respaldo automático y woop-eventos.ics (vacío = off). */
+  backupDir: string;
+  /** Frecuencia del respaldo automático. */
+  backupFrequency: "off" | "onclose" | "daily" | "weekly";
+  /** Cuántos respaldos conservar (rotación). */
+  backupKeep: string;
+  /** Cifrar los respaldos manuales con contraseña (WebCrypto AES-GCM). */
+  backupEncrypt: boolean;
+  /** ISO del último respaldo automático exitoso. */
+  lastBackupAt: string;
 }
 
 export interface OpportunityFull extends Opportunity {

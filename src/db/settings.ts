@@ -23,6 +23,11 @@ export const SETTINGS_KEYS = [
   "quickCaptureShortcut",
   "weeklyGoal",
   "weeklyGoalNotify",
+  "backupDir",
+  "backupFrequency",
+  "backupKeep",
+  "backupEncrypt",
+  "lastBackupAt",
 ] as const;
 
 const DEFAULTS: Settings = {
@@ -50,6 +55,11 @@ const DEFAULTS: Settings = {
   quickCaptureShortcut: "Ctrl+Shift+W",
   weeklyGoal: "5",
   weeklyGoalNotify: false,
+  backupDir: "",
+  backupFrequency: "off",
+  backupKeep: "10",
+  backupEncrypt: false,
+  lastBackupAt: "",
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -60,7 +70,7 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "reminderMinutes")
     return (["0", "10", "30", "60"].includes(raw) ? raw : "30") as Settings[K];
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
-  if (key === "followUpEnabled" || key === "closeToTray" || key === "weeklyGoalNotify")
+  if (key === "followUpEnabled" || key === "closeToTray" || key === "weeklyGoalNotify" || key === "backupEncrypt")
     return (raw !== "false") as Settings[K];
   if (key === "weeklyGoal") {
     const n = parseInt(raw, 10);
@@ -88,6 +98,16 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "quickCaptureShortcut") {
     return (raw.trim() || "Ctrl+Shift+W") as Settings[K];
   }
+  if (key === "backupFrequency")
+    return (["off", "onclose", "daily", "weekly"].includes(raw)
+      ? raw
+      : "off") as Settings[K];
+  if (key === "backupKeep") {
+    const n = parseInt(raw, 10);
+    return (Number.isFinite(n) && n >= 1 && n <= 100 ? String(n) : "10") as Settings[K];
+  }
+  if (key === "backupEncrypt")
+    return (raw === "true") as Settings[K];
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
   return raw as Settings[K];
@@ -149,5 +169,10 @@ export async function getAllSettings(): Promise<Settings> {
     quickCaptureShortcut: get("quickCaptureShortcut"),
     weeklyGoal: get("weeklyGoal"),
     weeklyGoalNotify: get("weeklyGoalNotify"),
+    backupDir: get("backupDir"),
+    backupFrequency: get("backupFrequency"),
+    backupKeep: get("backupKeep"),
+    backupEncrypt: get("backupEncrypt"),
+    lastBackupAt: get("lastBackupAt"),
   };
 }

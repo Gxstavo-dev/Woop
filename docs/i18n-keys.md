@@ -1,4 +1,4 @@
-# Claves de traducción (416)
+# Claves de traducción (444)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -307,6 +307,37 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `payments.monthly`
 - `payments.noPayments`
 - `payments.empty`
+
+## backup (28)
+
+- `backup.title`
+- `backup.folder`
+- `backup.folderDesc`
+- `backup.none`
+- `backup.choose`
+- `backup.frequency`
+- `backup.frequencyDesc`
+- `backup.freqOff`
+- `backup.freqOnClose`
+- `backup.freqDaily`
+- `backup.freqWeekly`
+- `backup.keep`
+- `backup.keepDesc`
+- `backup.encrypt`
+- `backup.encryptDesc`
+- `backup.now`
+- `backup.nowDesc`
+- `backup.lastAt`
+- `backup.icsNote`
+- `backup.running`
+- `backup.done`
+- `backup.pickDir`
+- `backup.passwordPlaceholder`
+- `backup.restore`
+- `backup.restoreDesc`
+- `backup.chooseFile`
+- `backup.restoreEncrypted`
+- `backup.restoreSummary`
 
 ## settings (4)
 

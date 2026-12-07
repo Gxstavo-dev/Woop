@@ -55,6 +55,12 @@ import {
   type SalaryPeriod,
 } from "../../db";
 import { buildICalendar, type IcsEventInput } from "../../lib/ics";
+import {
+  loadBackupPayload,
+  readBackupPreview,
+  runBackup,
+  type BackupPreview,
+} from "../../lib/backup";
 import CsvImportPanel from "../CsvImportPanel";
 
 const REPO_URL = "https://github.com/ale/woop";
@@ -926,7 +932,23 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
   );
 }
 
-function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
+function backupDescText(
+  settings: Settings,
+  t: ReturnType<typeof useT>,
+): string {
+  const parts: string[] = [t("backup.nowDesc")];
+  if (settings.lastBackupAt) {
+    parts.push(
+      t("backup.lastAt", {
+        date: new Date(settings.lastBackupAt).toLocaleString(),
+      }),
+    );
+  }
+  if (settings.backupDir) parts.push(t("backup.icsNote"));
+  return parts.join(" ");
+}
+
+function DataSection({ settings, saved, flash, update }: Ctx) {
   const t = useT();
   const refreshAll = useOpportunitiesStore((s) => s.refresh);
   const refreshSettings = useSettingsStore((s) => s.refresh);
@@ -940,6 +962,15 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
   const [dbPath, setDbPath] = useState("");
   const [showCsvImport, setShowCsvImport] = useState(false);
   const [bookmarkletCopied, setBookmarkletCopied] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupMsg, setBackupMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [backupPassword, setBackupPassword] = useState("");
+  const [pendingBackup, setPendingBackup] = useState<{
+    path: string;
+    raw: string;
+    preview: BackupPreview;
+  } | null>(null);
+  const [restorePassword, setRestorePassword] = useState("");
 
   useEffect(() => {
     appDataDir().then((dir) => setDbPath(`${dir}/${DB_FILE}`));
@@ -1043,6 +1074,70 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
       await importAllData(pendingImport.data);
       await Promise.all([refreshAll(), refreshSettings()]);
       setPendingImport(null);
+    });
+
+  const pickBackupDir = () =>
+    flash(async () => {
+      const dir = await openDialog({ directory: true, title: t("backup.pickDir") });
+      if (typeof dir === "string") await update("backupDir", dir);
+    });
+
+  const backupNow = () =>
+    flash(async () => {
+      setBackupBusy(true);
+      setBackupMsg(null);
+      try {
+        const encrypt = settings.backupEncrypt && backupPassword.length > 0;
+        const r = await runBackup({
+          encrypt,
+          password: encrypt ? backupPassword : undefined,
+          frequency: settings.backupFrequency,
+        });
+        setBackupMsg({ ok: true, text: t("backup.done", { file: r.file }) });
+        setBackupPassword("");
+        await refreshSettings();
+      } catch (e) {
+        setBackupMsg({ ok: false, text: String(e) });
+      } finally {
+        setBackupBusy(false);
+      }
+    });
+
+  const pickBackupFile = () =>
+    flash(async () => {
+      const path = await openDialog({
+        directory: false,
+        multiple: false,
+        filters: [
+          { name: "woop backup", extensions: ["json", "enc"] },
+          { name: "JSON", extensions: ["json"] },
+        ],
+      });
+      if (typeof path !== "string") return;
+      try {
+        const { raw, preview } = await readBackupPreview(path);
+        setPendingBackup({ path, raw, preview });
+        setRestorePassword("");
+        setImportError("");
+      } catch {
+        setImportError(t("data.importBadRead"));
+      }
+    });
+
+  const confirmBackupRestore = () =>
+    flash(async () => {
+      if (!pendingBackup) return;
+      try {
+        const payload = await loadBackupPayload(
+          pendingBackup.raw,
+          pendingBackup.preview.encrypted ? restorePassword : undefined,
+        );
+        await importAllData(payload);
+        await Promise.all([refreshAll(), refreshSettings()]);
+        setPendingBackup(null);
+      } catch (e) {
+        setImportError(String(e));
+      }
     });
 
   const deleteAll = () =>
@@ -1165,6 +1260,131 @@ function DataSection({ saved, flash }: Omit<Ctx, "settings" | "update">) {
           >
             {bookmarkletCopied ? t("data.bookmarkletCopied") : t("data.bookmarkletCopy")}
           </button>
+        </div>
+      </Row>
+
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+        {t("backup.title")}
+      </h3>
+      <Row label={t("backup.folder")} description={t("backup.folderDesc")}>
+        <div className="flex items-center gap-2">
+          <span className="max-w-56 truncate text-[12px] text-neutral-500">
+            {settings.backupDir || t("backup.none")}
+          </span>
+          <button
+            onClick={pickBackupDir}
+            className="cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
+          >
+            {t("backup.choose")}
+          </button>
+        </div>
+      </Row>
+      <Row label={t("backup.frequency")} description={t("backup.frequencyDesc")}>
+        <StyledSelect
+          value={settings.backupFrequency}
+          onChange={(v) =>
+            flash(() => update("backupFrequency", v as Settings["backupFrequency"]))
+          }
+          options={[
+            { value: "off", label: t("backup.freqOff") },
+            { value: "onclose", label: t("backup.freqOnClose") },
+            { value: "daily", label: t("backup.freqDaily") },
+            { value: "weekly", label: t("backup.freqWeekly") },
+          ]}
+          className="w-40"
+        />
+      </Row>
+      <Row label={t("backup.keep")} description={t("backup.keepDesc")}>
+        <input
+          type="number"
+          min={1}
+          max={100}
+          value={settings.backupKeep}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (/^\d*$/.test(v)) void flash(() => update("backupKeep", v || "10"));
+          }}
+          className="h-8 w-24 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+        />
+      </Row>
+      <Row label={t("backup.encrypt")} description={t("backup.encryptDesc")}>
+        <Toggle
+          checked={settings.backupEncrypt}
+          onChange={(v) => flash(() => update("backupEncrypt", v))}
+          label={t("backup.encrypt")}
+        />
+      </Row>
+      <Row label={t("backup.now")} description={backupDescText(settings, t)}>
+        <div className="flex flex-col gap-2">
+          {settings.backupEncrypt && (
+            <input
+              type="password"
+              value={backupPassword}
+              onChange={(e) => setBackupPassword(e.target.value)}
+              placeholder={t("backup.passwordPlaceholder")}
+              className="h-8 w-56 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+            />
+          )}
+          <button
+            onClick={backupNow}
+            disabled={backupBusy || !settings.backupDir}
+            className="w-fit cursor-pointer rounded-lg bg-neutral-900 px-3 py-1.5 text-[13px] text-white hover:bg-neutral-700 disabled:opacity-40"
+          >
+            {backupBusy ? t("backup.running") : t("backup.now")}
+          </button>
+          {backupMsg && (
+            <p className={`text-[12px] ${backupMsg.ok ? "text-green-600" : "text-red-500"}`}>
+              {backupMsg.text}
+            </p>
+          )}
+        </div>
+      </Row>
+      <Row label={t("backup.restore")} description={t("backup.restoreDesc")}>
+        <div className="flex flex-col gap-2">
+          <button
+            onClick={pickBackupFile}
+            className="w-fit cursor-pointer rounded-lg border border-neutral-200 px-3 py-1.5 text-[13px] hover:bg-neutral-100"
+          >
+            {t("backup.chooseFile")}
+          </button>
+          {pendingBackup && (
+            <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2">
+              <p className="text-[12px] text-neutral-600">
+                {pendingBackup.preview.encrypted
+                  ? t("backup.restoreEncrypted")
+                  : t("backup.restoreSummary", {
+                      opportunities: pendingBackup.preview.opportunities,
+                      events: pendingBackup.preview.events,
+                      contacts: pendingBackup.preview.contacts,
+                      payments: pendingBackup.preview.payments,
+                    })}
+              </p>
+              {pendingBackup.preview.encrypted && (
+                <input
+                  type="password"
+                  value={restorePassword}
+                  onChange={(e) => setRestorePassword(e.target.value)}
+                  placeholder={t("backup.passwordPlaceholder")}
+                  className="h-8 w-56 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
+                />
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={confirmBackupRestore}
+                  disabled={pendingBackup.preview.encrypted && !restorePassword}
+                  className="cursor-pointer rounded-md bg-neutral-900 px-2 py-1 text-[12px] text-white disabled:opacity-40"
+                >
+                  {t("data.importConfirm")}
+                </button>
+                <button
+                  onClick={() => setPendingBackup(null)}
+                  className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-neutral-600 hover:bg-neutral-100"
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </Row>
 

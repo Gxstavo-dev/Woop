@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Wähle eine woop-backup-*.json (oder .enc) zum Vorschau und Import.",
   "backup.chooseFile": "Datei wählen…",
   "backup.restoreEncrypted": "Verschlüsseltes Backup: Passwort eingeben, um Inhalt zu sehen.",
-  "backup.restoreSummary": "{opportunities} Angebote, {events} Ereignisse, {contacts} Kontakte, {payments} Zahlungen."
+  "backup.restoreSummary": "{opportunities} Angebote, {events} Ereignisse, {contacts} Kontakte, {payments} Zahlungen.",
+  "trash.title": "Papierkorb",
+  "trash.deleted": "„{name}“ wurde in den Papierkorb verschoben",
+  "trash.undo": "Rückgängig",
+  "trash.retention": "Papierkorb aufbewahren",
+  "trash.retentionDesc": "Tage bis zur endgültigen Löschung (1–365).",
+  "trash.empty": "Papierkorb leeren",
+  "trash.emptyState": "Der Papierkorb ist leer.",
+  "trash.restore": "Wiederherstellen",
+  "trash.deleteForever": "Löschen",
+  "trash.event": "Ereignis"
 }

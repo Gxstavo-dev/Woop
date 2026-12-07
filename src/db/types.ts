@@ -29,6 +29,8 @@ export interface Opportunity {
   follow_up_snoozed_until: string | null;
   applied_at: string;
   notes: string | null;
+  /** Papelera: ISO del borrado suave; null = activa. */
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -53,6 +55,8 @@ export interface AppEvent {
   ends_at: string | null;
   location: string | null;
   created_at: string;
+  /** Papelera: ISO del borrado suave; null = activo. */
+  deleted_at: string | null;
   /** Subconjunto RRULE: "FREQ=WEEKLY;INTERVAL=1;UNTIL=...". Null = no recurrente. */
   recurrence_rule: string | null;
   /** ISO separados por coma: ocurrencias excluidas de la serie. */
@@ -118,6 +122,8 @@ export interface Settings {
   backupEncrypt: boolean;
   /** ISO del último respaldo automático exitoso. */
   lastBackupAt: string;
+  /** Días que un elemento permanece en la papelera antes del borrado definitivo. */
+  trashDays: string;
 }
 
 export interface OpportunityFull extends Opportunity {

@@ -285,7 +285,7 @@ export async function getStats(filters: StatsFilters): Promise<StatsResult> {
   const db = await getDb();
   const cutoff = rangeCutoff(filters.range);
   const params: (string | number)[] = [];
-  let where = "1=1";
+  let where = "deleted_at IS NULL";
   if (cutoff) {
     where += " AND COALESCE(applied_at, created_at) >= ?";
     params.push(cutoff);

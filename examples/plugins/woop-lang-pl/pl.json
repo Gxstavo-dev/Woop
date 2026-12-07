@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Wybierz woop-backup-*.json (lub .enc) do podglądu i importu.",
   "backup.chooseFile": "Wybierz plik…",
   "backup.restoreEncrypted": "Zaszyfrowana kopia: wpisz hasło, aby zobaczyć zawartość.",
-  "backup.restoreSummary": "{opportunities} ofert, {events} wydarzeń, {contacts} kontaktów, {payments} płatności."
+  "backup.restoreSummary": "{opportunities} ofert, {events} wydarzeń, {contacts} kontaktów, {payments} płatności.",
+  "trash.title": "Kosz",
+  "trash.deleted": "„{name}” przeniesiono do kosza",
+  "trash.undo": "Cofnij",
+  "trash.retention": "Przechowuj kosz",
+  "trash.retentionDesc": "Dni do trwałego usunięcia (1–365).",
+  "trash.empty": "Opróżnij kosz",
+  "trash.emptyState": "Kosz jest pusty.",
+  "trash.restore": "Przywróć",
+  "trash.deleteForever": "Usuń",
+  "trash.event": "Wydarzenie"
 }

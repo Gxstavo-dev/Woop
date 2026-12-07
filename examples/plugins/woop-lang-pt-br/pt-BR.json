@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Escolha um woop-backup-*.json (ou .enc) para visualizar e importar.",
   "backup.chooseFile": "Escolher arquivo…",
   "backup.restoreEncrypted": "Backup criptografado: digite a senha para ver o conteúdo.",
-  "backup.restoreSummary": "{opportunities} vagas, {events} eventos, {contacts} contatos, {payments} pagamentos."
+  "backup.restoreSummary": "{opportunities} vagas, {events} eventos, {contacts} contatos, {payments} pagamentos.",
+  "trash.title": "Lixeira",
+  "trash.deleted": "“{name}” foi movido para a lixeira",
+  "trash.undo": "Desfazer",
+  "trash.retention": "Manter lixeira",
+  "trash.retentionDesc": "Dias até a exclusão definitiva (1–365).",
+  "trash.empty": "Esvaziar lixeira",
+  "trash.emptyState": "A lixeira está vazia.",
+  "trash.restore": "Restaurar",
+  "trash.deleteForever": "Excluir",
+  "trash.event": "Evento"
 }

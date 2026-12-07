@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Επιλέξτε woop-backup-*.json (ή .enc) για προεπισκόπηση και εισαγωγή.",
   "backup.chooseFile": "Επιλογή αρχείου…",
   "backup.restoreEncrypted": "Κρυπτογραφημένο αντίγραφο: εισάγετε τον κωδικό για να δείτε τα περιεχόμενα.",
-  "backup.restoreSummary": "{opportunities} προσφορές, {events} συμβάντα, {contacts} επαφές, {payments} πληρωμές."
+  "backup.restoreSummary": "{opportunities} προσφορές, {events} συμβάντα, {contacts} επαφές, {payments} πληρωμές.",
+  "trash.title": "Κάδος",
+  "trash.deleted": "Το «{name}» μετακινήθηκε στον κάδο",
+  "trash.undo": "Αναίρεση",
+  "trash.retention": "Διατήρηση κάδου",
+  "trash.retentionDesc": "Ημέρες μέχρι την οριστική διαγραφή (1–365).",
+  "trash.empty": "Άδειασμα κάδου",
+  "trash.emptyState": "Ο κάδος είναι άδειος.",
+  "trash.restore": "Επαναφορά",
+  "trash.deleteForever": "Διαγραφή",
+  "trash.event": "Συμβάν"
 }

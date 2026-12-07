@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Scegli un woop-backup-*.json (o .enc) da visualizzare e importare.",
   "backup.chooseFile": "Scegli file…",
   "backup.restoreEncrypted": "Backup cifrato: inserisci la password per vedere il contenuto.",
-  "backup.restoreSummary": "{opportunities} offerte, {events} eventi, {contacts} contatti, {payments} pagamenti."
+  "backup.restoreSummary": "{opportunities} offerte, {events} eventi, {contacts} contatti, {payments} pagamenti.",
+  "trash.title": "Cestino",
+  "trash.deleted": "«{name}» è stato spostato nel cestino",
+  "trash.undo": "Annulla",
+  "trash.retention": "Conserva cestino",
+  "trash.retentionDesc": "Giorni prima della cancellazione definitiva (1–365).",
+  "trash.empty": "Svuota cestino",
+  "trash.emptyState": "Il cestino è vuoto.",
+  "trash.restore": "Ripristina",
+  "trash.deleteForever": "Elimina",
+  "trash.event": "Evento"
 }

@@ -3,11 +3,13 @@ import type { AppEvent, EventInput, EventOccurrence } from "./types";
 import { expandOccurrences } from "../domain/recurrence";
 
 const EVENT_COLS = `id, opportunity_id, title, starts_at, ends_at, location, created_at,
-  recurrence_rule, recurrence_exdates, recurrence_parent_id`;
+  deleted_at, recurrence_rule, recurrence_exdates, recurrence_parent_id`;
 
 async function listEventRows(): Promise<AppEvent[]> {
   const db = await getDb();
-  return db.select<AppEvent[]>(`SELECT ${EVENT_COLS} FROM events`);
+  return db.select<AppEvent[]>(
+    `SELECT ${EVENT_COLS} FROM events WHERE deleted_at IS NULL`,
+  );
 }
 
 /** Filas crudas (sin expandir recurrencias) — para exportar series con RRULE. */
@@ -98,7 +100,7 @@ export async function listEventsByWeek(
 
   let sql = `SELECT e.*, o.company_name, o.status
      FROM events e JOIN opportunities o ON o.id = e.opportunity_id
-     WHERE 1 = 1`;
+     WHERE e.deleted_at IS NULL AND o.deleted_at IS NULL`;
   const params: unknown[] = [];
   if (opts?.status) {
     sql += " AND o.status = ?";
@@ -243,9 +245,57 @@ export async function editEventOccurrence(
   return newId;
 }
 
+/** Borrado suave: el evento pasa a la papelera. */
 export async function removeEvent(id: string): Promise<void> {
   const db = await getDb();
+  await db.execute(
+    "UPDATE events SET deleted_at = ? WHERE id = ?",
+    [new Date().toISOString(), id],
+  );
+}
+
+export async function restoreEvent(id: string): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE events SET deleted_at = NULL WHERE id = ?", [id]);
+}
+
+export interface TrashedEvent {
+  id: string;
+  title: string;
+  starts_at: string;
+  company_name: string;
+  deleted_at: string;
+}
+
+export async function listTrashedEvents(): Promise<TrashedEvent[]> {
+  const db = await getDb();
+  return db.select<TrashedEvent[]>(
+    `SELECT e.id, e.title, e.starts_at, e.deleted_at, o.company_name
+     FROM events e JOIN opportunities o ON o.id = e.opportunity_id
+     WHERE e.deleted_at IS NOT NULL
+     ORDER BY e.deleted_at DESC`,
+  );
+}
+
+/** Borrado definitivo de un evento (también purga sus notificaciones). */
+export async function purgeEvent(id: string): Promise<void> {
+  const db = await getDb();
   await db.execute("DELETE FROM events WHERE id = ?", [id]);
+}
+
+/**
+ * Vaciado automático de eventos en papelera. Devuelve cuántos se purgaron.
+ * Los eventos de ofertas purgadas ya no existen (FK en cascada).
+ */
+export async function purgeExpiredEvents(days: number): Promise<number> {
+  const db = await getDb();
+  const cutoff = new Date(Date.now() - days * 86400_000).toISOString();
+  const stale = await db.select<{ id: string }[]>(
+    "SELECT id FROM events WHERE deleted_at IS NOT NULL AND deleted_at < ?",
+    [cutoff],
+  );
+  for (const r of stale) await purgeEvent(r.id);
+  return stale.length;
 }
 
 /* ---------- Notificaciones por ocurrencia ---------- */

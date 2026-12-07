@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Vyberte woop-backup-*.json (nebo .enc) k náhledu a importu.",
   "backup.chooseFile": "Vybrat soubor…",
   "backup.restoreEncrypted": "Šifrovaná záloha: zadejte heslo pro zobrazení obsahu.",
-  "backup.restoreSummary": "{opportunities} nabídek, {events} událostí, {contacts} kontaktů, {payments} plateb."
+  "backup.restoreSummary": "{opportunities} nabídek, {events} událostí, {contacts} kontaktů, {payments} plateb.",
+  "trash.title": "Koš",
+  "trash.deleted": "„{name}“ byl přesunut do koše",
+  "trash.undo": "Zpět",
+  "trash.retention": "Ponechat koš",
+  "trash.retentionDesc": "Dny do trvalého smazání (1–365).",
+  "trash.empty": "Vyprázdnit koš",
+  "trash.emptyState": "Koš je prázdný.",
+  "trash.restore": "Obnovit",
+  "trash.deleteForever": "Smazat",
+  "trash.event": "Událost"
 }

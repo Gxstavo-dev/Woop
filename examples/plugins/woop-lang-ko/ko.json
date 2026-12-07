@@ -442,5 +442,15 @@
   "backup.restoreDesc": "미리보기 및 가져올 woop-backup-*.json(또는 .enc)을 선택하세요.",
   "backup.chooseFile": "파일 선택…",
   "backup.restoreEncrypted": "암호화된 백업: 내용을 보려면 비밀번호를 입력하세요.",
-  "backup.restoreSummary": "공고 {opportunities}개, 이벤트 {events}개, 연락처 {contacts}개, 결제 {payments}개."
+  "backup.restoreSummary": "공고 {opportunities}개, 이벤트 {events}개, 연락처 {contacts}개, 결제 {payments}개.",
+  "trash.title": "휴지통",
+  "trash.deleted": "“{name}”이(가) 휴지통으로 이동했습니다",
+  "trash.undo": "실행 취소",
+  "trash.retention": "휴지통 보관",
+  "trash.retentionDesc": "영구 삭제까지의 일수(1–365).",
+  "trash.empty": "휴지통 비우기",
+  "trash.emptyState": "휴지통이 비어 있습니다.",
+  "trash.restore": "복원",
+  "trash.deleteForever": "삭제",
+  "trash.event": "이벤트"
 }

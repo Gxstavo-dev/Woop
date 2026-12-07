@@ -29,7 +29,7 @@ export async function listFollowUps(
        (SELECT MAX(occurred_at) FROM opportunity_activity a
          WHERE a.opportunity_id = o.id) AS last_activity_at
      FROM opportunities o
-     WHERE o.status IN (${placeholders})`,
+     WHERE o.deleted_at IS NULL AND o.status IN (${placeholders})`,
     statuses,
   );
 

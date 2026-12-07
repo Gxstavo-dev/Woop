@@ -28,6 +28,7 @@ export const SETTINGS_KEYS = [
   "backupKeep",
   "backupEncrypt",
   "lastBackupAt",
+  "trashDays",
 ] as const;
 
 const DEFAULTS: Settings = {
@@ -60,6 +61,7 @@ const DEFAULTS: Settings = {
   backupKeep: "10",
   backupEncrypt: false,
   lastBackupAt: "",
+  trashDays: "30",
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -108,6 +110,10 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   }
   if (key === "backupEncrypt")
     return (raw === "true") as Settings[K];
+  if (key === "trashDays") {
+    const n = parseInt(raw, 10);
+    return (Number.isFinite(n) && n >= 1 && n <= 365 ? String(n) : "30") as Settings[K];
+  }
   if (key === "accentColor")
     return (/^#[0-9a-fA-F]{6}$/.test(raw) ? raw : "") as Settings[K];
   return raw as Settings[K];
@@ -174,5 +180,6 @@ export async function getAllSettings(): Promise<Settings> {
     backupKeep: get("backupKeep"),
     backupEncrypt: get("backupEncrypt"),
     lastBackupAt: get("lastBackupAt"),
+    trashDays: get("trashDays"),
   };
 }

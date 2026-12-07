@@ -442,5 +442,15 @@
   "backup.restoreDesc": "اختر woop-backup-*.json (أو .enc) للمعاينة والاستيراد.",
   "backup.chooseFile": "اختيار ملف…",
   "backup.restoreEncrypted": "نسخة مشفرة: أدخل كلمة المرور لرؤية المحتوى.",
-  "backup.restoreSummary": "{opportunities} عروض، {events} أحداث، {contacts} جهات اتصال، {payments} مدفوعات."
+  "backup.restoreSummary": "{opportunities} عروض، {events} أحداث، {contacts} جهات اتصال، {payments} مدفوعات.",
+  "trash.title": "سلة المهملات",
+  "trash.deleted": "تم نقل «{name}» إلى سلة المهملات",
+  "trash.undo": "تراجع",
+  "trash.retention": "الاحتفاظ بسلة المهملات",
+  "trash.retentionDesc": "أيام قبل الحذف النهائي (1–365).",
+  "trash.empty": "إفراغ سلة المهملات",
+  "trash.emptyState": "سلة المهملات فارغة.",
+  "trash.restore": "استعادة",
+  "trash.deleteForever": "حذف",
+  "trash.event": "حدث"
 }

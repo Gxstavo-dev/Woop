@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Kies een woop-backup-*.json (of .enc) om te bekijken en importeren.",
   "backup.chooseFile": "Bestand kiezen…",
   "backup.restoreEncrypted": "Versleutelde back-up: voer wachtwoord in om inhoud te zien.",
-  "backup.restoreSummary": "{opportunities} vacatures, {events} gebeurtenissen, {contacts} contacten, {payments} betalingen."
+  "backup.restoreSummary": "{opportunities} vacatures, {events} gebeurtenissen, {contacts} contacten, {payments} betalingen.",
+  "trash.title": "Prullenbak",
+  "trash.deleted": "“{name}” is verplaatst naar de prullenbak",
+  "trash.undo": "Ongedaan maken",
+  "trash.retention": "Prullenbak bewaren",
+  "trash.retentionDesc": "Dagen tot definitief verwijderen (1–365).",
+  "trash.empty": "Prullenbak legen",
+  "trash.emptyState": "De prullenbak is leeg.",
+  "trash.restore": "Herstellen",
+  "trash.deleteForever": "Verwijderen",
+  "trash.event": "Gebeurtenis"
 }

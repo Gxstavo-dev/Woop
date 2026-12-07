@@ -77,7 +77,7 @@ export async function createOpportunity(input: OpportunityInput): Promise<string
 export async function getOpportunityById(id: string): Promise<OpportunityFull | null> {
   const db = await getDb();
   const rows = await db.select<Opportunity[]>(
-    "SELECT * FROM opportunities WHERE id = ?",
+    "SELECT * FROM opportunities WHERE id = ? AND deleted_at IS NULL",
     [id],
   );
   const opp = rows[0];
@@ -150,9 +150,70 @@ export async function updateOpportunity(input: OpportunityUpdate): Promise<void>
   }
 }
 
+/** Borrado suave: la oferta pasa a la papelera (deleted_at). */
 export async function removeOpportunity(id: string): Promise<void> {
   const db = await getDb();
+  await db.execute(
+    "UPDATE opportunities SET deleted_at = ?, updated_at = ? WHERE id = ?",
+    [now(), now(), id],
+  );
+}
+
+/** Restaura una oferta desde la papelera. */
+export async function restoreOpportunity(id: string): Promise<void> {
+  const db = await getDb();
+  await db.execute(
+    "UPDATE opportunities SET deleted_at = NULL, updated_at = ? WHERE id = ?",
+    [now(), id],
+  );
+}
+
+export interface TrashedOpportunity {
+  id: string;
+  type: string;
+  company_name: string;
+  status: string;
+  deleted_at: string;
+}
+
+export async function listTrashedOpportunities(): Promise<TrashedOpportunity[]> {
+  const db = await getDb();
+  return db.select<TrashedOpportunity[]>(
+    `SELECT id, type, company_name, status, deleted_at
+     FROM opportunities WHERE deleted_at IS NOT NULL
+     ORDER BY deleted_at DESC`,
+  );
+}
+
+/**
+ * Borrado definitivo: borra la fila (FKs en cascada limpian beneficios,
+ * requisitos, historial, contactos, etiquetas, eventos, freelance y cobros)
+ * y los archivos de adjuntos en disco.
+ */
+export async function purgeOpportunity(id: string): Promise<void> {
+  const { invoke } = await import("@tauri-apps/api/core");
+  const db = await getDb();
   await db.execute("DELETE FROM opportunities WHERE id = ?", [id]);
+  try {
+    await invoke("purge_attachments", { opportunityId: id });
+  } catch (e) {
+    console.error("purge_attachments failed:", e);
+  }
+}
+
+/**
+ * Vaciado automático: borra definitivamente lo que lleva más de `days` días
+ * en la papelera. Devuelve cuántas ofertas se purgaron.
+ */
+export async function purgeExpiredTrash(days: number): Promise<number> {
+  const db = await getDb();
+  const cutoff = new Date(Date.now() - days * 86400_000).toISOString();
+  const stale = await db.select<{ id: string }[]>(
+    "SELECT id FROM opportunities WHERE deleted_at IS NOT NULL AND deleted_at < ?",
+    [cutoff],
+  );
+  for (const r of stale) await purgeOpportunity(r.id);
+  return stale.length;
 }
 
 export async function listOpportunities(filters?: {
@@ -182,8 +243,8 @@ export async function listOpportunities(filters?: {
     );
     params.push(filters.tagId);
   }
-  let sql = "SELECT * FROM opportunities";
-  if (where.length) sql += ` WHERE ${where.join(" AND ")}`;
+  let sql = "SELECT * FROM opportunities WHERE deleted_at IS NULL";
+  if (where.length) sql += ` AND ${where.join(" AND ")}`;
   sql += " ORDER BY applied_at DESC";
   if (filters?.limit) sql += ` LIMIT ${Math.floor(filters.limit)}`;
   return db.select<Opportunity[]>(sql, params);
@@ -195,7 +256,8 @@ export async function searchOpportunities(text: string): Promise<Opportunity[]> 
   // Busca en la oferta, sus notas, el historial, contactos y etiquetas.
   return db.select<Opportunity[]>(
     `SELECT DISTINCT o.* FROM opportunities o
-     WHERE o.company_name LIKE ? OR o.location LIKE ? OR o.source_url LIKE ?
+     WHERE o.deleted_at IS NULL
+       AND (o.company_name LIKE ? OR o.location LIKE ? OR o.source_url LIKE ?
         OR o.notes LIKE ?
         OR EXISTS (SELECT 1 FROM opportunity_activity a
                    WHERE a.opportunity_id = o.id AND a.body LIKE ?)
@@ -204,7 +266,7 @@ export async function searchOpportunities(text: string): Promise<Opportunity[]> 
                      AND (c.name LIKE ? OR c.email LIKE ? OR c.notes LIKE ?))
         OR EXISTS (SELECT 1 FROM opportunity_tags ot
                    JOIN tags t ON t.id = ot.tag_id
-                   WHERE ot.opportunity_id = o.id AND t.name LIKE ?)
+                   WHERE ot.opportunity_id = o.id AND t.name LIKE ?))
      ORDER BY o.applied_at DESC LIMIT 50`,
     [like, like, like, like, like, like, like, like, like],
   );
@@ -213,7 +275,7 @@ export async function searchOpportunities(text: string): Promise<Opportunity[]> 
 export async function countByType(): Promise<{ job: number; freelance: number }> {
   const db = await getDb();
   const rows = await db.select<{ type: string; count: number }[]>(
-    "SELECT type, COUNT(*) AS count FROM opportunities GROUP BY type",
+    "SELECT type, COUNT(*) AS count FROM opportunities WHERE deleted_at IS NULL GROUP BY type",
   );
   const counts = { job: 0, freelance: 0 };
   for (const r of rows) {
@@ -231,7 +293,8 @@ export async function activityByDay(
   return db.select<ActivityDay[]>(
     `SELECT CAST(strftime('%d', applied_at) AS INTEGER) AS day, COUNT(*) AS count
      FROM opportunities
-     WHERE strftime('%Y', applied_at) = ? AND strftime('%m', applied_at) = ?
+     WHERE deleted_at IS NULL
+       AND strftime('%Y', applied_at) = ? AND strftime('%m', applied_at) = ?
      GROUP BY day`,
     [String(year), m],
   );

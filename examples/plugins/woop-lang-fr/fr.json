@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Choisissez un woop-backup-*.json (ou .enc) à prévisualiser et importer.",
   "backup.chooseFile": "Choisir un fichier…",
   "backup.restoreEncrypted": "Sauvegarde chiffrée : saisissez le mot de passe pour voir le contenu.",
-  "backup.restoreSummary": "{opportunities} offres, {events} événements, {contacts} contacts, {payments} paiements."
+  "backup.restoreSummary": "{opportunities} offres, {events} événements, {contacts} contacts, {payments} paiements.",
+  "trash.title": "Corbeille",
+  "trash.deleted": "« {name} » a été déplacé dans la corbeille",
+  "trash.undo": "Annuler",
+  "trash.retention": "Conserver la corbeille",
+  "trash.retentionDesc": "Jours avant suppression définitive (1–365).",
+  "trash.empty": "Vider la corbeille",
+  "trash.emptyState": "La corbeille est vide.",
+  "trash.restore": "Restaurer",
+  "trash.deleteForever": "Supprimer",
+  "trash.event": "Événement"
 }

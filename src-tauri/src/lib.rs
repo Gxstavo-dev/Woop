@@ -173,6 +173,32 @@ fn store_attachment(
     })
 }
 
+/// Borra el directorio de adjuntos de una oportunidad (borrado definitivo
+/// desde la papelera). No falla si el directorio no existe.
+#[tauri::command]
+fn purge_attachments(app: tauri::AppHandle, opportunity_id: String) -> Result<(), String> {
+    use tauri::Manager;
+
+    let safe = !opportunity_id.is_empty()
+        && opportunity_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if !safe {
+        return Err("id inválido".into());
+    }
+    let dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("attachments")
+        .join(&opportunity_id);
+    match std::fs::remove_dir_all(&dir) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("no se pudo borrar los adjuntos: {e}")),
+    }
+}
+
 /// Muestra (o crea) la ventana pequeña de captura rápida.
 #[tauri::command]
 fn open_quick_capture(app: tauri::AppHandle) -> Result<(), String> {
@@ -423,6 +449,12 @@ pub fn run() {
                             sql: include_str!("../migrations/016_freelance.sql"),
                             kind: tauri_plugin_sql::MigrationKind::Up,
                         },
+                        tauri_plugin_sql::Migration {
+                            version: 17,
+                            description: "soft delete (trash) for opportunities and events",
+                            sql: include_str!("../migrations/017_trash.sql"),
+                            kind: tauri_plugin_sql::MigrationKind::Up,
+                        },
                     ],
                 )
                 .build(),
@@ -442,6 +474,7 @@ pub fn run() {
             greet,
             install_plugin_dir,
             store_attachment,
+            purge_attachments,
             open_quick_capture,
             fetch::fetch_url,
             backup_write_file,

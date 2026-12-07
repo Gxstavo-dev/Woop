@@ -503,6 +503,17 @@ const es = {
   "about.repo": "Repositorio",
   "about.database": "Base de datos",
   "about.showInFolder": "Mostrar en carpeta",
+
+  "trash.title": "Papelera",
+  "trash.deleted": "«{name}» se movió a la papelera",
+  "trash.undo": "Deshacer",
+  "trash.retention": "Conservar papelera",
+  "trash.retentionDesc": "Días antes del borrado definitivo (1–365).",
+  "trash.empty": "Vaciar papelera",
+  "trash.emptyState": "La papelera está vacía.",
+  "trash.restore": "Restaurar",
+  "trash.deleteForever": "Eliminar",
+  "trash.event": "Evento",
 } as const;
 
 export type TranslationKey = keyof typeof es;
@@ -1010,6 +1021,17 @@ const en: Record<TranslationKey, string> = {
   "about.repo": "Repository",
   "about.database": "Database",
   "about.showInFolder": "Show in folder",
+
+  "trash.title": "Trash",
+  "trash.deleted": "“{name}” moved to trash",
+  "trash.undo": "Undo",
+  "trash.retention": "Keep trash for",
+  "trash.retentionDesc": "Days before permanent deletion (1–365).",
+  "trash.empty": "Empty trash",
+  "trash.emptyState": "Trash is empty.",
+  "trash.restore": "Restore",
+  "trash.deleteForever": "Delete",
+  "trash.event": "Event",
 };
 
 export const translations = { es, en };

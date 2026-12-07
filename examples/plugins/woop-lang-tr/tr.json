@@ -442,5 +442,15 @@
   "backup.restoreDesc": "Önizlemek ve içe aktarmak için woop-backup-*.json (veya .enc) seçin.",
   "backup.chooseFile": "Dosya seç…",
   "backup.restoreEncrypted": "Şifreli yedek: içeriği görmek için parolayı girin.",
-  "backup.restoreSummary": "{opportunities} ilan, {events} etkinlik, {contacts} kişi, {payments} ödeme."
+  "backup.restoreSummary": "{opportunities} ilan, {events} etkinlik, {contacts} kişi, {payments} ödeme.",
+  "trash.title": "Çöp kutusu",
+  "trash.deleted": "“{name}” çöp kutusuna taşındı",
+  "trash.undo": "Geri al",
+  "trash.retention": "Çöp kutusunu sakla",
+  "trash.retentionDesc": "Kalıcı silmeye kadar gün (1–365).",
+  "trash.empty": "Çöp kutusunu boşalt",
+  "trash.emptyState": "Çöp kutusu boş.",
+  "trash.restore": "Geri yükle",
+  "trash.deleteForever": "Sil",
+  "trash.event": "Etkinlik"
 }

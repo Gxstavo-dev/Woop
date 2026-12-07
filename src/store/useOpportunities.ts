@@ -14,7 +14,10 @@ import {
   listOpportunities,
   listOpportunityTagLinks,
   listTags,
+  purgeExpiredEvents,
+  purgeExpiredTrash,
   removeOpportunity,
+  restoreOpportunity,
   searchOpportunities,
   updateOpportunity,
   type ActivityDay,
@@ -49,6 +52,8 @@ interface OpportunitiesState {
   /** Cambio de estado optimista: aplica en local, persiste y revierte si falla. */
   setStatus: (id: string, status: OpportunityStatus) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  /** Restaura una oferta desde la papelera. */
+  restore: (id: string) => Promise<void>;
 }
 
 async function reload(
@@ -106,6 +111,10 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
         await seedDevData();
         await seedSameDayPair();
       }
+      const settings = await getAllSettings();
+      const trashDays = parseInt(settings.trashDays, 10) || 30;
+      await purgeExpiredTrash(trashDays);
+      await purgeExpiredEvents(trashDays);
       await reload(set, get);
       set({ status: "ready" });
     } catch (e) {
@@ -158,6 +167,11 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
 
   remove: async (id) => {
     await removeOpportunity(id);
+    await reload(set, get);
+  },
+
+  restore: async (id) => {
+    await restoreOpportunity(id);
     await reload(set, get);
   },
 }));

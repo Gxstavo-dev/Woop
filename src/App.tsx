@@ -11,6 +11,7 @@ import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import StatsDrawer from "./components/drawers/StatsDrawer";
 import CompareDrawer from "./components/drawers/CompareDrawer";
 import PaymentsDrawer from "./components/drawers/PaymentsDrawer";
+import ToastHost from "./components/ToastHost";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
@@ -140,6 +141,7 @@ export default function App() {
       <CompareDrawer />
       <PaymentsDrawer />
       <SettingsDrawer />
+      <ToastHost />
     </main>
   );
 }

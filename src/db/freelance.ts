@@ -132,7 +132,7 @@ export async function listFreelanceJobs(filters?: {
   currency?: string;
 }): Promise<FreelanceJob[]> {
   const db = await getDb();
-  const where = ["o.type = 'freelance'", "fd.opportunity_id IS NOT NULL"];
+  const where = ["o.type = 'freelance'", "o.deleted_at IS NULL", "fd.opportunity_id IS NOT NULL"];
   const params: unknown[] = [];
   if (filters?.pendingOnly) where.push("fd.payment_status != 'paid'");
   if (filters?.client) {
@@ -177,7 +177,8 @@ export async function listDueFreelance(
     `SELECT fd.*, o.company_name, o.source_url, o.location, o.status
      FROM freelance_details fd
      JOIN opportunities o ON o.id = fd.opportunity_id
-     WHERE fd.payment_status != 'paid'
+     WHERE o.deleted_at IS NULL
+       AND fd.payment_status != 'paid'
        AND fd.due_date IS NOT NULL
        AND date(fd.due_date) <= date('now', '+' || ? || ' days')
      ORDER BY fd.due_date ASC`,
@@ -198,6 +199,7 @@ export async function listOpportunitiesForCsv(): Promise<
             fd.estimated_hours, fd.due_date, fd.payment_status
      FROM opportunities o
      LEFT JOIN freelance_details fd ON fd.opportunity_id = o.id
+     WHERE o.deleted_at IS NULL
      ORDER BY o.applied_at DESC`,
   );
 }
@@ -209,7 +211,7 @@ export async function listFreelanceClients(): Promise<string[]> {
     `SELECT DISTINCT COALESCE(NULLIF(fd.client_name, ''), o.company_name) AS name
      FROM freelance_details fd
      JOIN opportunities o ON o.id = fd.opportunity_id
-     WHERE name IS NOT NULL AND name != ''
+     WHERE o.deleted_at IS NULL AND name IS NOT NULL AND name != ''
      ORDER BY name COLLATE NOCASE`,
   );
   return rows.map((r) => r.name);

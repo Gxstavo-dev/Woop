@@ -1,4 +1,4 @@
-# Claves de traducción (444)
+# Claves de traducción (454)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -584,3 +584,16 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `about.repo`
 - `about.database`
 - `about.showInFolder`
+
+## trash (10)
+
+- `trash.title`
+- `trash.deleted`
+- `trash.undo`
+- `trash.retention`
+- `trash.retentionDesc`
+- `trash.empty`
+- `trash.emptyState`
+- `trash.restore`
+- `trash.deleteForever`
+- `trash.event`

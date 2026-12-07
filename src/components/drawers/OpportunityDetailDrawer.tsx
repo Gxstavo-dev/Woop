@@ -4,6 +4,7 @@ import Drawer from "../drawer/Drawer";
 import DropdownSelect from "../fields/DropdownSelect";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
+import { useToastStore } from "../../store/useToastStore";
 import { useT } from "../../i18n/useT";
 import {
   getOpportunityById,
@@ -28,7 +29,8 @@ export default function OpportunityDetailDrawer() {
   const t = useT();
   const { view, selectedOpportunityId, openCreate, close } = useDrawerStore();
   const open = view === "detail";
-  const { update, remove, refresh } = useOpportunitiesStore();
+  const { update, remove, restore, refresh } = useOpportunitiesStore();
+  const pushToast = useToastStore((s) => s.push);
   // is_favorite puede cambiar desde fuera (Ctrl+D, lista, kanban): leerlo del store.
   const storeFavorite = useOpportunitiesStore((s) =>
     s.opportunities.find((o) => o.id === selectedOpportunityId)?.is_favorite,
@@ -73,8 +75,16 @@ export default function OpportunityDetailDrawer() {
       setConfirming(true);
       return;
     }
-    await remove(opp.id);
+    const deletedId = opp.id;
+    await remove(deletedId);
     close();
+    pushToast({
+      message: t("trash.deleted", { name: opp.company_name }),
+      actionLabel: t("trash.undo"),
+      onAction: async () => {
+        await restore(deletedId);
+      },
+    });
   };
 
   const onTagsChanged = async () => {

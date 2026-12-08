@@ -28,7 +28,7 @@ las reglas generales y una lista ordenada de tareas. Ejecútalas EN ORDEN.
 - [x] Tarea 5: Estadísticas y comparador
 - [x] Tarea 6: Campos de Freelance
 - [x] Tarea 7: Respaldo automático y calendario externo
-- [ ] Tarea 8: Calidad de vida (papelera, duplicar, updater, cifrado)
+- [x] Tarea 8: Calidad de vida (papelera, duplicar, updater, cifrado)
 - [ ] Tarea 9 (opcional): IA con API key propia
 
 Orden recomendado: 1 → 2 → 3 son la base (cambian el esquema). 4 a 8 son casi

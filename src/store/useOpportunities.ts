@@ -13,6 +13,7 @@ import {
   listAllEvents,
   listOpportunities,
   listOpportunityTagLinks,
+  duplicateOpportunity,
   listTags,
   purgeExpiredEvents,
   purgeExpiredTrash,
@@ -54,6 +55,8 @@ interface OpportunitiesState {
   remove: (id: string) => Promise<void>;
   /** Restaura una oferta desde la papelera. */
   restore: (id: string) => Promise<void>;
+  /** Duplica una oferta; devuelve el id de la copia. `copySuffix` es el sufijo traducido. */
+  duplicate: (id: string, copySuffix: string) => Promise<string>;
 }
 
 async function reload(
@@ -173,5 +176,11 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
   restore: async (id) => {
     await restoreOpportunity(id);
     await reload(set, get);
+  },
+
+  duplicate: async (id, copySuffix) => {
+    const newId = await duplicateOpportunity(id, copySuffix);
+    await reload(set, get);
+    return newId;
   },
 }));

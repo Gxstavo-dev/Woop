@@ -452,5 +452,8 @@
   "trash.emptyState": "휴지통이 비어 있습니다.",
   "trash.restore": "복원",
   "trash.deleteForever": "삭제",
-  "trash.event": "이벤트"
+  "trash.event": "이벤트",
+  "detail.duplicate": "복제",
+  "detail.copySuffix": "(사본)",
+  "shortcuts.duplicate": "공고 복제"
 }

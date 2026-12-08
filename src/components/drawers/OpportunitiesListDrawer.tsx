@@ -9,6 +9,7 @@ import { ViewToggle } from "./KanbanDrawer";
 import OpportunityFilters from "../filters/OpportunityFilters";
 import CompareCheckbox, { CompareButton } from "../filters/CompareCheckbox";
 import FavoriteStar from "../detail/FavoriteStar";
+import DuplicateButton from "../detail/DuplicateButton";
 import type { Opportunity, OpportunityStatus, SalaryPeriod } from "../../db";
 
 const FILTERS: { value: OpportunityStatus | "all" }[] = [
@@ -88,10 +89,10 @@ export default function OpportunitiesListDrawer() {
           </li>
         )}
         {filtered.map((opp: Opportunity) => (
-          <li key={opp.id}>
+          <li key={opp.id} className="flex items-center">
             <button
               onClick={() => openDetail(opp.id)}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-100"
+              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-100"
             >
               <CompareCheckbox id={opp.id} />
               <FavoriteStar
@@ -128,6 +129,7 @@ export default function OpportunitiesListDrawer() {
                 className="shrink-0 text-neutral-300"
               />
             </button>
+            <DuplicateButton id={opp.id} />
           </li>
         ))}
       </ul>

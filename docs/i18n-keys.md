@@ -1,4 +1,4 @@
-# Claves de traducción (454)
+# Claves de traducción (457)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -116,11 +116,13 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `list.title`
 - `list.empty`
 
-## detail (12)
+## detail (14)
 
 - `detail.title`
 - `detail.requirements`
 - `detail.edit`
+- `detail.duplicate`
+- `detail.copySuffix`
 - `detail.delete`
 - `detail.confirmDelete`
 - `detail.statusAria`
@@ -445,7 +447,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `reminder.off`
 - `reminder.minutes`
 
-## shortcuts (8)
+## shortcuts (9)
 
 - `shortcuts.search`
 - `shortcuts.newOffer`
@@ -453,6 +455,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `shortcuts.stats`
 - `shortcuts.settings`
 - `shortcuts.favorite`
+- `shortcuts.duplicate`
 - `shortcuts.quickCapture`
 - `shortcuts.quickCaptureDesc`
 

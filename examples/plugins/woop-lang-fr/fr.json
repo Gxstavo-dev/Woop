@@ -452,5 +452,8 @@
   "trash.emptyState": "La corbeille est vide.",
   "trash.restore": "Restaurer",
   "trash.deleteForever": "Supprimer",
-  "trash.event": "Événement"
+  "trash.event": "Événement",
+  "detail.duplicate": "Dupliquer",
+  "detail.copySuffix": "(copie)",
+  "shortcuts.duplicate": "Dupliquer l’offre"
 }

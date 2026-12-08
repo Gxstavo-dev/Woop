@@ -452,5 +452,8 @@
   "trash.emptyState": "A lixeira está vazia.",
   "trash.restore": "Restaurar",
   "trash.deleteForever": "Excluir",
-  "trash.event": "Evento"
+  "trash.event": "Evento",
+  "detail.duplicate": "Duplicar",
+  "detail.copySuffix": "(cópia)",
+  "shortcuts.duplicate": "Duplicar vaga"
 }

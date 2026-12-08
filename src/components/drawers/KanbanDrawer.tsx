@@ -14,6 +14,7 @@ import {
 import type { Opportunity, OpportunityType, SalaryPeriod } from "../../db";
 import OpportunityFilters from "../filters/OpportunityFilters";
 import FavoriteStar from "../detail/FavoriteStar";
+import DuplicateButton from "../detail/DuplicateButton";
 import CompareCheckbox, { CompareButton } from "../filters/CompareCheckbox";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -120,6 +121,7 @@ function KanbanCard({ opp, selected, onSelect, onMove, onOpen }: CardProps) {
             void update({ id: opp.id, is_favorite: !opp.is_favorite })
           }
         />
+        <DuplicateButton id={opp.id} />
         <span
           className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
           title={t(`status.${opp.status}`)}

@@ -452,5 +452,8 @@
   "trash.emptyState": "Ο κάδος είναι άδειος.",
   "trash.restore": "Επαναφορά",
   "trash.deleteForever": "Διαγραφή",
-  "trash.event": "Συμβάν"
+  "trash.event": "Συμβάν",
+  "detail.duplicate": "Αντιγραφή",
+  "detail.copySuffix": "(αντίγραφο)",
+  "shortcuts.duplicate": "Αντιγραφή αγγελίας"
 }

@@ -1,5 +1,6 @@
 import { getDb } from "./client";
-import { getOpportunityTags } from "./tags";
+import { getOpportunityTags, setOpportunityTags } from "./tags";
+import { addContact, listContacts } from "./contacts";
 import { logStatusChange } from "./activity";
 import type {
   ActivityDay,
@@ -148,6 +149,50 @@ export async function updateOpportunity(input: OpportunityUpdate): Promise<void>
       }
     }
   }
+}
+
+/**
+ * Duplica una oferta: copia campos, beneficios, requisitos, etiquetas y
+ * contactos. NO copia historial, eventos, adjuntos ni datos de cobro
+ * freelance. Estado inicial `saved`; `copySuffix` es el sufijo traducido
+ * (p.ej. "(copia)") que recibe el nombre de empresa.
+ */
+export async function duplicateOpportunity(
+  id: string,
+  copySuffix: string,
+): Promise<string> {
+  const src = await getOpportunityById(id);
+  if (!src) throw new Error("opportunity not found");
+  const newId = await createOpportunity({
+    type: src.type,
+    company_name: `${src.company_name} ${copySuffix}`.trim(),
+    source_url: src.source_url,
+    location: src.location,
+    salary_amount: src.salary_amount,
+    salary_currency: src.salary_currency,
+    salary_period: src.salary_period,
+    status: "saved",
+    is_favorite: !!src.is_favorite,
+    notes: src.notes,
+    benefits: src.benefits.map((b) => b.name),
+    requirements: src.requirements.map((r) => r.text),
+  });
+  await setOpportunityTags(
+    newId,
+    src.tags.map((t) => t.id),
+  );
+  for (const c of await listContacts(id)) {
+    await addContact({
+      opportunity_id: newId,
+      name: c.name,
+      role: c.role,
+      email: c.email,
+      phone: c.phone,
+      linkedin_url: c.linkedin_url,
+      notes: c.notes,
+    });
+  }
+  return newId;
 }
 
 /** Borrado suave: la oferta pasa a la papelera (deleted_at). */

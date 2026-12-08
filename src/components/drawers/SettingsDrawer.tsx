@@ -1438,6 +1438,7 @@ function ShortcutsSection({ settings, flash, update }: Ctx) {
     [t("shortcuts.stats"), `${MOD} I`],
     [t("shortcuts.settings"), `${MOD} ,`],
     [t("shortcuts.favorite"), `${MOD} D`],
+    [t("shortcuts.duplicate"), `${MOD} ⇧ D`],
     [t("common.close"), "Esc"],
   ];
   return (

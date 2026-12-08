@@ -452,5 +452,8 @@
   "trash.emptyState": "Il cestino è vuoto.",
   "trash.restore": "Ripristina",
   "trash.deleteForever": "Elimina",
-  "trash.event": "Evento"
+  "trash.event": "Evento",
+  "detail.duplicate": "Duplica",
+  "detail.copySuffix": "(copia)",
+  "shortcuts.duplicate": "Duplica offerta"
 }

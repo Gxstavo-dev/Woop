@@ -452,5 +452,8 @@
   "trash.emptyState": "Der Papierkorb ist leer.",
   "trash.restore": "Wiederherstellen",
   "trash.deleteForever": "Löschen",
-  "trash.event": "Ereignis"
+  "trash.event": "Ereignis",
+  "detail.duplicate": "Duplizieren",
+  "detail.copySuffix": "(Kopie)",
+  "shortcuts.duplicate": "Angebot duplizieren"
 }

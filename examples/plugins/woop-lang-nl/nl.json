@@ -452,5 +452,8 @@
   "trash.emptyState": "De prullenbak is leeg.",
   "trash.restore": "Herstellen",
   "trash.deleteForever": "Verwijderen",
-  "trash.event": "Gebeurtenis"
+  "trash.event": "Gebeurtenis",
+  "detail.duplicate": "Dupliceren",
+  "detail.copySuffix": "(kopie)",
+  "shortcuts.duplicate": "Vacature dupliceren"
 }

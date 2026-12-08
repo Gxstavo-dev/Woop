@@ -452,5 +452,8 @@
   "trash.emptyState": "Çöp kutusu boş.",
   "trash.restore": "Geri yükle",
   "trash.deleteForever": "Sil",
-  "trash.event": "Etkinlik"
+  "trash.event": "Etkinlik",
+  "detail.duplicate": "Çoğalt",
+  "detail.copySuffix": "(kopya)",
+  "shortcuts.duplicate": "İlanı çoğalt"
 }

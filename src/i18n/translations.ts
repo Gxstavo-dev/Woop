@@ -89,6 +89,8 @@ const es = {
   "detail.title": "Información de la {type}",
   "detail.requirements": "Requisitos",
   "detail.edit": "Editar",
+  "detail.duplicate": "Duplicar",
+  "detail.copySuffix": "(copia)",
   "detail.delete": "Eliminar",
   "detail.confirmDelete": "¿Confirmar eliminación?",
   "detail.statusAria": "Estado de la oferta",
@@ -378,6 +380,7 @@ const es = {
   "shortcuts.stats": "Estadísticas",
   "shortcuts.settings": "Opciones",
   "shortcuts.favorite": "Favorito",
+  "shortcuts.duplicate": "Duplicar oferta",
 
   "kanban.viewList": "Lista",
   "kanban.viewBoard": "Tablero",
@@ -609,6 +612,8 @@ const en: Record<TranslationKey, string> = {
   "detail.title": "{type} information",
   "detail.requirements": "Requirements",
   "detail.edit": "Edit",
+  "detail.duplicate": "Duplicate",
+  "detail.copySuffix": "(copy)",
   "detail.delete": "Delete",
   "detail.confirmDelete": "Confirm deletion?",
   "detail.statusAria": "Offer status",
@@ -896,6 +901,7 @@ const en: Record<TranslationKey, string> = {
   "shortcuts.stats": "Stats",
   "shortcuts.settings": "Settings",
   "shortcuts.favorite": "Favorite",
+  "shortcuts.duplicate": "Duplicate offer",
 
   "kanban.viewList": "List",
   "kanban.viewBoard": "Board",

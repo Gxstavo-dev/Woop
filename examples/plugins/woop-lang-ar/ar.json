@@ -452,5 +452,8 @@
   "trash.emptyState": "سلة المهملات فارغة.",
   "trash.restore": "استعادة",
   "trash.deleteForever": "حذف",
-  "trash.event": "حدث"
+  "trash.event": "حدث",
+  "detail.duplicate": "تكرار",
+  "detail.copySuffix": "(نسخة)",
+  "shortcuts.duplicate": "تكرار العرض"
 }

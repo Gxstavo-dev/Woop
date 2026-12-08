@@ -12,6 +12,29 @@ function baseLang(locale: string | undefined): "es" | "en" {
   return locale?.startsWith("en") ? "en" : "es";
 }
 
+/**
+ * Traducción imperativa (fuera de React): usable desde stores y atajos.
+ * Misma lógica que useT — pack de idioma activo > base es/en > clave.
+ */
+export function translate(
+  key: TranslationKey,
+  vars?: Record<string, string | number>,
+): string {
+  const locale = useSettingsStore.getState().settings?.locale;
+  const disabledPlugins = useSettingsStore.getState().settings?.disabledPlugins;
+  const entries = usePlugins.getState().entries;
+  const packs = effectivePacks(entries, disabledPlugins);
+  const base = baseLang(locale);
+  const pack = packForLocale(packs, locale);
+  let text = pack?.[key] ?? translations[base][key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      text = text.split(`{${k}}`).join(String(v));
+    }
+  }
+  return text;
+}
+
 export function useT(): TFunction {
   const locale = useSettingsStore((s) => s.settings?.locale);
   const disabledPlugins = useSettingsStore((s) => s.settings?.disabledPlugins);

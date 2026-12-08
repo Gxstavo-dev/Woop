@@ -27,9 +27,9 @@ const TABS: Tab[] = ["summary", "history", "contacts", "attachments", "events"];
 
 export default function OpportunityDetailDrawer() {
   const t = useT();
-  const { view, selectedOpportunityId, openCreate, close } = useDrawerStore();
+  const { view, selectedOpportunityId, openCreate, openDetail, close } = useDrawerStore();
   const open = view === "detail";
-  const { update, remove, restore, refresh } = useOpportunitiesStore();
+  const { update, remove, restore, refresh, duplicate } = useOpportunitiesStore();
   const pushToast = useToastStore((s) => s.push);
   // is_favorite puede cambiar desde fuera (Ctrl+D, lista, kanban): leerlo del store.
   const storeFavorite = useOpportunitiesStore((s) =>
@@ -85,6 +85,12 @@ export default function OpportunityDetailDrawer() {
         await restore(deletedId);
       },
     });
+  };
+
+  const handleDuplicate = async () => {
+    if (!opp) return;
+    const newId = await duplicate(opp.id, t("detail.copySuffix"));
+    openDetail(newId);
   };
 
   const onTagsChanged = async () => {
@@ -231,6 +237,12 @@ export default function OpportunityDetailDrawer() {
               className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-neutral-100"
             >
               {t("detail.edit")}
+            </button>
+            <button
+              onClick={() => void handleDuplicate()}
+              className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-neutral-100"
+            >
+              {t("detail.duplicate")}
             </button>
             <button
               onClick={handleDelete}

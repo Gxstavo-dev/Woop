@@ -452,5 +452,8 @@
   "trash.emptyState": "Kosz jest pusty.",
   "trash.restore": "Przywróć",
   "trash.deleteForever": "Usuń",
-  "trash.event": "Wydarzenie"
+  "trash.event": "Wydarzenie",
+  "detail.duplicate": "Duplikuj",
+  "detail.copySuffix": "(kopia)",
+  "shortcuts.duplicate": "Duplikuj ofertę"
 }

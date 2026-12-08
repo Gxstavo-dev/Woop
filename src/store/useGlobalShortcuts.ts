@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useDrawerStore } from "./useDrawerStore";
 import { useOpportunitiesStore } from "./useOpportunities";
+import { translate } from "../i18n/useT";
 
 const KEY_ALIASES: Record<string, string> = {
   space: " ",
@@ -18,10 +19,11 @@ function normalizeKey(e: KeyboardEvent): string {
 }
 
 export function useGlobalShortcuts() {
-  const { view, selectedOpportunityId, openCreate, openSearch, openSettings, openBoard, openStats, close } =
+  const { view, selectedOpportunityId, openCreate, openSearch, openSettings, openBoard, openStats, openDetail, close } =
     useDrawerStore();
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
   const update = useOpportunitiesStore((s) => s.update);
+  const duplicate = useOpportunitiesStore((s) => s.duplicate);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -31,6 +33,18 @@ export function useGlobalShortcuts() {
         const opp = opportunities.find((o) => o.id === selectedOpportunityId);
         if (opp) void update({ id: opp.id, is_favorite: !opp.is_favorite });
       };
+      const duplicateSelected = () => {
+        const opp = opportunities.find((o) => o.id === selectedOpportunityId);
+        if (!opp) return;
+        void duplicate(opp.id, translate("detail.copySuffix")).then((newId) =>
+          openDetail(newId),
+        );
+      };
+      if (mod && e.shiftKey && key === "d" && view === "detail") {
+        e.preventDefault();
+        duplicateSelected();
+        return;
+      }
       const run =
         mod && !e.altKey && !e.shiftKey
           ? key === "k"
@@ -54,5 +68,5 @@ export function useGlobalShortcuts() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [view, selectedOpportunityId, opportunities, update, openCreate, openSearch, openSettings, openBoard, openStats, close]);
+  }, [view, selectedOpportunityId, opportunities, update, duplicate, openCreate, openSearch, openSettings, openBoard, openStats, openDetail, close]);
 }

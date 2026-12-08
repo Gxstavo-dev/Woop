@@ -452,5 +452,8 @@
   "trash.emptyState": "Koš je prázdný.",
   "trash.restore": "Obnovit",
   "trash.deleteForever": "Smazat",
-  "trash.event": "Událost"
+  "trash.event": "Událost",
+  "detail.duplicate": "Duplikovat",
+  "detail.copySuffix": "(kopie)",
+  "shortcuts.duplicate": "Duplikovat nabídku"
 }

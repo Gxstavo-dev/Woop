@@ -355,6 +355,13 @@ function GeneralSection({ settings, saved, flash, update }: Ctx) {
           label={t("general.closeToTray")}
         />
       </Row>
+      <Row label={t("general.autoUpdate")} description={t("general.autoUpdateDesc")}>
+        <Toggle
+          checked={settings.autoUpdate}
+          onChange={(v) => flash(() => update("autoUpdate", v))}
+          label={t("general.autoUpdate")}
+        />
+      </Row>
       <SavedIndicator show={saved} />
     </div>
   );

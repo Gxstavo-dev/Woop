@@ -455,5 +455,11 @@
   "trash.event": "Událost",
   "detail.duplicate": "Duplikovat",
   "detail.copySuffix": "(kopie)",
-  "shortcuts.duplicate": "Duplikovat nabídku"
+  "shortcuts.duplicate": "Duplikovat nabídku",
+  "general.autoUpdate": "Automatické aktualizace",
+  "general.autoUpdateDesc": "Při startu kontroluje novou verzi. Jediné automatické síťové připojení woop.",
+  "update.available": "K dispozici nová verze: {version}",
+  "update.later": "Později",
+  "update.install": "Nainstalovat a restartovat",
+  "update.installing": "Instalace…"
 }

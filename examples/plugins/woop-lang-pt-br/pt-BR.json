@@ -455,5 +455,11 @@
   "trash.event": "Evento",
   "detail.duplicate": "Duplicar",
   "detail.copySuffix": "(cópia)",
-  "shortcuts.duplicate": "Duplicar vaga"
+  "shortcuts.duplicate": "Duplicar vaga",
+  "general.autoUpdate": "Atualizações automáticas",
+  "general.autoUpdateDesc": "Verifica novas versões ao iniciar. É a única conexão de rede automática do woop.",
+  "update.available": "Nova versão disponível: {version}",
+  "update.later": "Mais tarde",
+  "update.install": "Instalar e reiniciar",
+  "update.installing": "Instalando…"
 }

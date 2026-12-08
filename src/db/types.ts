@@ -124,6 +124,8 @@ export interface Settings {
   lastBackupAt: string;
   /** Días que un elemento permanece en la papelera antes del borrado definitivo. */
   trashDays: string;
+  /** Comprobar actualizaciones al iniciar (única conexión de red automática). */
+  autoUpdate: boolean;
 }
 
 export interface OpportunityFull extends Opportunity {

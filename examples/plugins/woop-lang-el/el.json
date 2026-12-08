@@ -455,5 +455,11 @@
   "trash.event": "Συμβάν",
   "detail.duplicate": "Αντιγραφή",
   "detail.copySuffix": "(αντίγραφο)",
-  "shortcuts.duplicate": "Αντιγραφή αγγελίας"
+  "shortcuts.duplicate": "Αντιγραφή αγγελίας",
+  "general.autoUpdate": "Αυτόματες ενημερώσεις",
+  "general.autoUpdateDesc": "Ελέγχει για νέα έκδοση κατά την εκκίνηση. Η μόνη αυτόματη σύνδεση δικτύου του woop.",
+  "update.available": "Νέα έκδοση διαθέσιμη: {version}",
+  "update.later": "Αργότερα",
+  "update.install": "Εγκατάσταση και επανεκκίνηση",
+  "update.installing": "Εγκατάσταση…"
 }

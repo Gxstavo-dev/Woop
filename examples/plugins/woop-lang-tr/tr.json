@@ -455,5 +455,11 @@
   "trash.event": "Etkinlik",
   "detail.duplicate": "Çoğalt",
   "detail.copySuffix": "(kopya)",
-  "shortcuts.duplicate": "İlanı çoğalt"
+  "shortcuts.duplicate": "İlanı çoğalt",
+  "general.autoUpdate": "Otomatik güncellemeler",
+  "general.autoUpdateDesc": "Açılışta yeni sürüm kontrol eder. woop’un tek otomatik ağ bağlantısı.",
+  "update.available": "Yeni sürüm mevcut: {version}",
+  "update.later": "Daha sonra",
+  "update.install": "Yükle ve yeniden başlat",
+  "update.installing": "Yükleniyor…"
 }

@@ -44,6 +44,8 @@ pnpm build              # build frontend
 
 Todo en SQLite local (`~/.local/share/com.ale.woop/`). Exporta/importa backups JSON desde Opciones → Datos.
 
+> **Red**: la única conexión automática es la comprobación de actualizaciones al iniciar (desactivable en Opciones → General). Todo lo demás es local; la única otra red es el autocompletado de enlaces que tú solicitas manualmente.
+
 ## Licencia
 
 [MIT](LICENSE) © 2026 Gxstavo-dev

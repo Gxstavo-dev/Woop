@@ -29,6 +29,7 @@ export const SETTINGS_KEYS = [
   "backupEncrypt",
   "lastBackupAt",
   "trashDays",
+  "autoUpdate",
 ] as const;
 
 const DEFAULTS: Settings = {
@@ -62,6 +63,7 @@ const DEFAULTS: Settings = {
   backupEncrypt: false,
   lastBackupAt: "",
   trashDays: "30",
+  autoUpdate: true,
 };
 
 function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K] {
@@ -72,6 +74,7 @@ function parseSetting<K extends keyof Settings>(key: K, raw: string): Settings[K
   if (key === "reminderMinutes")
     return (["0", "10", "30", "60"].includes(raw) ? raw : "30") as Settings[K];
   if (key === "showEventTime") return (raw !== "false") as Settings[K];
+  if (key === "autoUpdate") return (raw !== "false") as Settings[K];
   if (key === "followUpEnabled" || key === "closeToTray" || key === "weeklyGoalNotify" || key === "backupEncrypt")
     return (raw !== "false") as Settings[K];
   if (key === "weeklyGoal") {
@@ -181,5 +184,6 @@ export async function getAllSettings(): Promise<Settings> {
     backupEncrypt: get("backupEncrypt"),
     lastBackupAt: get("lastBackupAt"),
     trashDays: get("trashDays"),
+    autoUpdate: get("autoUpdate"),
   };
 }

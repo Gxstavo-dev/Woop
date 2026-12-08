@@ -455,5 +455,11 @@
   "trash.event": "이벤트",
   "detail.duplicate": "복제",
   "detail.copySuffix": "(사본)",
-  "shortcuts.duplicate": "공고 복제"
+  "shortcuts.duplicate": "공고 복제",
+  "general.autoUpdate": "자동 업데이트",
+  "general.autoUpdateDesc": "시작 시 새 버전을 확인합니다. woop의 유일한 자동 네트워크 연결입니다.",
+  "update.available": "새 버전 사용 가능: {version}",
+  "update.later": "나중에",
+  "update.install": "설치 후 재시작",
+  "update.installing": "설치 중…"
 }

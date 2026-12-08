@@ -489,6 +489,8 @@ const es = {
   "followUp.loggedNote": "Hice seguimiento tras {days} días sin respuesta",
 
   "general.closeToTray": "Cerrar a la bandeja",
+  "general.autoUpdate": "Actualizaciones automáticas",
+  "general.autoUpdateDesc": "Comprueba si hay versión nueva al iniciar. Es la única conexión de red automática de woop.",
   "general.closeToTrayDesc": "Al cerrar la ventana, woop sigue en la bandeja del sistema.",
 
   "shortcuts.quickCapture": "Captura rápida (global)",
@@ -517,6 +519,11 @@ const es = {
   "trash.restore": "Restaurar",
   "trash.deleteForever": "Eliminar",
   "trash.event": "Evento",
+
+  "update.available": "Hay una versión nueva: {version}",
+  "update.later": "Más tarde",
+  "update.install": "Instalar y reiniciar",
+  "update.installing": "Instalando…",
 } as const;
 
 export type TranslationKey = keyof typeof es;
@@ -1010,6 +1017,8 @@ const en: Record<TranslationKey, string> = {
   "followUp.loggedNote": "Followed up after {days} days without response",
 
   "general.closeToTray": "Close to tray",
+  "general.autoUpdate": "Automatic updates",
+  "general.autoUpdateDesc": "Checks for a new version on startup. This is woop's only automatic network connection.",
   "general.closeToTrayDesc": "Closing the window keeps woop running in the system tray.",
 
   "shortcuts.quickCapture": "Quick capture (global)",
@@ -1038,6 +1047,11 @@ const en: Record<TranslationKey, string> = {
   "trash.restore": "Restore",
   "trash.deleteForever": "Delete",
   "trash.event": "Event",
+
+  "update.available": "A new version is available: {version}",
+  "update.later": "Later",
+  "update.install": "Install and restart",
+  "update.installing": "Installing…",
 };
 
 export const translations = { es, en };

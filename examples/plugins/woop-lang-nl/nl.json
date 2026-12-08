@@ -455,5 +455,11 @@
   "trash.event": "Gebeurtenis",
   "detail.duplicate": "Dupliceren",
   "detail.copySuffix": "(kopie)",
-  "shortcuts.duplicate": "Vacature dupliceren"
+  "shortcuts.duplicate": "Vacature dupliceren",
+  "general.autoUpdate": "Automatische updates",
+  "general.autoUpdateDesc": "Controleert bij het opstarten op nieuwe versies. De enige automatische netwerkverbinding van woop.",
+  "update.available": "Nieuwe versie beschikbaar: {version}",
+  "update.later": "Later",
+  "update.install": "Installeren en herstarten",
+  "update.installing": "Installeren…"
 }

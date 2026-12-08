@@ -455,5 +455,11 @@
   "trash.event": "Wydarzenie",
   "detail.duplicate": "Duplikuj",
   "detail.copySuffix": "(kopia)",
-  "shortcuts.duplicate": "Duplikuj ofertę"
+  "shortcuts.duplicate": "Duplikuj ofertę",
+  "general.autoUpdate": "Automatyczne aktualizacje",
+  "general.autoUpdateDesc": "Sprawdza nowe wersje przy starcie. Jedyny automatyczny ruch sieciowy woop.",
+  "update.available": "Dostępna nowa wersja: {version}",
+  "update.later": "Później",
+  "update.install": "Zainstaluj i uruchom ponownie",
+  "update.installing": "Instalowanie…"
 }

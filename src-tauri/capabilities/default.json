@@ -2,7 +2,10 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the app windows",
-  "windows": ["main", "quick-capture"],
+  "windows": [
+    "main",
+    "quick-capture"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-show",
@@ -47,6 +50,11 @@
         "$APPDATA/**/*",
         "$TEMP/**/*"
       ]
-    }
+    },
+    "updater:default",
+    "updater:allow-check",
+    "updater:allow-download-and-install",
+    "process:default",
+    "process:allow-restart"
   ]
 }

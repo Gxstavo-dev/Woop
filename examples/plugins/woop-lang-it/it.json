@@ -455,5 +455,11 @@
   "trash.event": "Evento",
   "detail.duplicate": "Duplica",
   "detail.copySuffix": "(copia)",
-  "shortcuts.duplicate": "Duplica offerta"
+  "shortcuts.duplicate": "Duplica offerta",
+  "general.autoUpdate": "Aggiornamenti automatici",
+  "general.autoUpdateDesc": "Controlla nuove versioni all’avvio. Unica connessione di rete automatica di woop.",
+  "update.available": "Nuova versione disponibile: {version}",
+  "update.later": "Più tardi",
+  "update.install": "Installa e riavvia",
+  "update.installing": "Installazione…"
 }

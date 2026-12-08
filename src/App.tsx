@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Content from "./components/Content";
 import TitleBar from "./components/TitleBar";
 import Nav from "./ui/Nav";
@@ -12,6 +12,8 @@ import StatsDrawer from "./components/drawers/StatsDrawer";
 import CompareDrawer from "./components/drawers/CompareDrawer";
 import PaymentsDrawer from "./components/drawers/PaymentsDrawer";
 import ToastHost from "./components/ToastHost";
+import UpdateDialog from "./components/UpdateDialog";
+import { useUpdateStore } from "./lib/updater";
 import { useOpportunitiesStore } from "./store/useOpportunities";
 import { useSettingsStore } from "./store/useSettings";
 import { useGlobalShortcuts } from "./store/useGlobalShortcuts";
@@ -66,9 +68,20 @@ export default function App() {
     () => fontCss(pluginEntries, disabledPlugins),
     [pluginEntries, disabledPlugins],
   );
+  const settingsReady = useSettingsStore((s) => s.settings !== null);
+  const autoUpdate = useSettingsStore((s) => s.settings?.autoUpdate !== false);
+  const checkOnStart = useUpdateStore((s) => s.checkOnStart);
+  const updateChecked = useRef(false);
 
   useGlobalShortcuts();
   useDesktopIntegrations();
+
+  // Única conexión de red automática de la app: comprobar actualizaciones.
+  useEffect(() => {
+    if (!settingsReady || updateChecked.current) return;
+    updateChecked.current = true;
+    if (autoUpdate) void checkOnStart();
+  }, [settingsReady, autoUpdate, checkOnStart]);
 
   useEffect(() => {
     initDeepLinks();
@@ -142,6 +155,7 @@ export default function App() {
       <PaymentsDrawer />
       <SettingsDrawer />
       <ToastHost />
+      <UpdateDialog />
     </main>
   );
 }

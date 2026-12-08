@@ -1,4 +1,4 @@
-# Claves de traducción (457)
+# Claves de traducción (463)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -360,7 +360,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `section.shortcuts`
 - `section.about`
 
-## general (22)
+## general (24)
 
 - `general.userName`
 - `general.userNameDesc`
@@ -383,6 +383,8 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `general.dateFormatLong`
 - `general.dateFormatShort`
 - `general.closeToTray`
+- `general.autoUpdate`
+- `general.autoUpdateDesc`
 - `general.closeToTrayDesc`
 
 ## theme (3)
@@ -600,3 +602,10 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `trash.restore`
 - `trash.deleteForever`
 - `trash.event`
+
+## update (4)
+
+- `update.available`
+- `update.later`
+- `update.install`
+- `update.installing`

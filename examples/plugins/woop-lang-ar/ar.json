@@ -455,5 +455,11 @@
   "trash.event": "حدث",
   "detail.duplicate": "تكرار",
   "detail.copySuffix": "(نسخة)",
-  "shortcuts.duplicate": "تكرار العرض"
+  "shortcuts.duplicate": "تكرار العرض",
+  "general.autoUpdate": "التحديثات التلقائية",
+  "general.autoUpdateDesc": "يفحص عن إصدار جديد عند البدء. الاتصال الشبكي التلقائي الوحيد في woop.",
+  "update.available": "يتوفر إصدار جديد: {version}",
+  "update.later": "لاحقًا",
+  "update.install": "تثبيت وإعادة تشغيل",
+  "update.installing": "جارٍ التثبيت…"
 }

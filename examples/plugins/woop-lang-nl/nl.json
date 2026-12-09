@@ -461,5 +461,9 @@
   "update.available": "Nieuwe versie beschikbaar: {version}",
   "update.later": "Later",
   "update.install": "Installeren en herstarten",
-  "update.installing": "Installeren…"
+  "update.installing": "Installeren…",
+  "nav.trash": "Prullenbak",
+  "trash.open": "Prullenbak openen",
+  "trash.count": "{count} in de prullenbak",
+  "trash.retentionHint": "Items worden definitief verwijderd na de periode ingesteld in Opties → Gegevens."
 }

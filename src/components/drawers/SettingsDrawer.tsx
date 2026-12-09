@@ -46,13 +46,9 @@ import {
   listTrashedEvents,
   listTrashedOpportunities,
   opportunitiesToCsv,
-  purgeEvent,
   purgeExpiredEvents,
   purgeExpiredTrash,
-  purgeOpportunity,
   removeBenefit,
-  restoreEvent,
-  restoreOpportunity,
   countBenefitUsage,
   upsertBenefitByName,
   validateImport,
@@ -1600,61 +1596,19 @@ export default function SettingsDrawer() {
 
 function TrashSection({ settings, flash, update }: Ctx) {
   const t = useT();
-  const refreshAll = useOpportunitiesStore((s) => s.refresh);
-  const [opps, setOpps] = useState<
-    Awaited<ReturnType<typeof listTrashedOpportunities>>
-  >([]);
-  const [events, setEvents] = useState<
-    Awaited<ReturnType<typeof listTrashedEvents>>
-  >([]);
+  const openTrash = useDrawerStore((s) => s.openTrash);
+  const [count, setCount] = useState(0);
   const [busy, setBusy] = useState(false);
 
-  const reload = useCallback(async () => {
-    const [o, e] = await Promise.all([
-      listTrashedOpportunities(),
-      listTrashedEvents(),
-    ]);
-    setOpps(o);
-    setEvents(e);
-  }, []);
-
   useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  const restoreOpp = (id: string) =>
-    flash(async () => {
-      await restoreOpportunity(id);
-      await Promise.all([reload(), refreshAll()]);
-    });
-
-  const purgeOpp = (id: string) =>
-    flash(async () => {
-      setBusy(true);
-      try {
-        await purgeOpportunity(id);
-        await Promise.all([reload(), refreshAll()]);
-      } finally {
-        setBusy(false);
-      }
-    });
-
-  const restoreEv = (id: string) =>
-    flash(async () => {
-      await restoreEvent(id);
-      await Promise.all([reload(), refreshAll()]);
-    });
-
-  const purgeEv = (id: string) =>
-    flash(async () => {
-      setBusy(true);
-      try {
-        await purgeEvent(id);
-        await Promise.all([reload(), refreshAll()]);
-      } finally {
-        setBusy(false);
-      }
-    });
+    void (async () => {
+      const [o, e] = await Promise.all([
+        listTrashedOpportunities(),
+        listTrashedEvents(),
+      ]);
+      setCount(o.length + e.length);
+    })();
+  }, []);
 
   const emptyTrash = () =>
     flash(async () => {
@@ -1662,18 +1616,10 @@ function TrashSection({ settings, flash, update }: Ctx) {
       try {
         await purgeExpiredTrash(0);
         await purgeExpiredEvents(0);
-        await Promise.all([reload(), refreshAll()]);
+        setCount(0);
       } finally {
         setBusy(false);
       }
-    });
-
-  const empty = opps.length === 0 && events.length === 0;
-  const fmtDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(undefined, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
     });
 
   return (
@@ -1682,15 +1628,23 @@ function TrashSection({ settings, flash, update }: Ctx) {
         <p className="text-[13px] font-medium text-neutral-900">
           {t("trash.title")}
         </p>
-        {!empty && (
+        <div className="flex items-center gap-2">
+          {count > 0 && (
+            <button
+              disabled={busy}
+              onClick={emptyTrash}
+              className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-red-500 hover:bg-red-50 disabled:opacity-40"
+            >
+              {t("trash.empty")}
+            </button>
+          )}
           <button
-            disabled={busy}
-            onClick={emptyTrash}
-            className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-red-500 hover:bg-red-50 disabled:opacity-40"
+            onClick={openTrash}
+            className="cursor-pointer rounded-md bg-neutral-900 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-neutral-700"
           >
-            {t("trash.empty")}
+            {t("trash.open")}
           </button>
-        )}
+        </div>
       </div>
       <Row label={t("trash.retention")} description={t("trash.retentionDesc")}>
         <input
@@ -1706,65 +1660,6 @@ function TrashSection({ settings, flash, update }: Ctx) {
           className="h-8 w-20 rounded-lg border border-neutral-200 bg-white px-2 text-[13px] outline-none focus:border-neutral-400"
         />
       </Row>
-      {empty ? (
-        <p className="mt-3 text-[12px] text-neutral-400">{t("trash.emptyState")}</p>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-1.5">
-          {opps.map((o) => (
-            <li
-              key={o.id}
-              className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-[13px]"
-            >
-              <span className="min-w-0 flex-1 truncate text-neutral-800">
-                {o.company_name}
-                <span className="ml-2 text-[11px] text-neutral-400">
-                  {t(`type.${o.type === "job" ? "jobOffer" : "freelance"}`)} ·{" "}
-                  {fmtDate(o.deleted_at)}
-                </span>
-              </span>
-              <button
-                onClick={() => void restoreOpp(o.id)}
-                className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-blue-600 hover:bg-blue-50"
-              >
-                {t("trash.restore")}
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => void purgeOpp(o.id)}
-                className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-red-500 hover:bg-red-50 disabled:opacity-40"
-              >
-                {t("trash.deleteForever")}
-              </button>
-            </li>
-          ))}
-          {events.map((ev) => (
-            <li
-              key={ev.id}
-              className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-[13px]"
-            >
-              <span className="min-w-0 flex-1 truncate text-neutral-800">
-                {t("trash.event")}: {ev.title}
-                <span className="ml-2 text-[11px] text-neutral-400">
-                  {ev.company_name} · {fmtDate(ev.deleted_at)}
-                </span>
-              </span>
-              <button
-                onClick={() => void restoreEv(ev.id)}
-                className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-blue-600 hover:bg-blue-50"
-              >
-                {t("trash.restore")}
-              </button>
-              <button
-                disabled={busy}
-                onClick={() => void purgeEv(ev.id)}
-                className="cursor-pointer rounded-md px-2 py-1 text-[12px] text-red-500 hover:bg-red-50 disabled:opacity-40"
-              >
-                {t("trash.deleteForever")}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

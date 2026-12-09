@@ -1,15 +1,16 @@
-# Claves de traducción (463)
+# Claves de traducción (467)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
 
-## nav (7)
+## nav (8)
 
 - `nav.newOffer`
 - `nav.search`
 - `nav.all`
 - `nav.board`
 - `nav.stats`
+- `nav.trash`
 - `nav.payments`
 - `nav.settings`
 
@@ -590,7 +591,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `about.database`
 - `about.showInFolder`
 
-## trash (10)
+## trash (13)
 
 - `trash.title`
 - `trash.deleted`
@@ -602,6 +603,9 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `trash.restore`
 - `trash.deleteForever`
 - `trash.event`
+- `trash.open`
+- `trash.count`
+- `trash.retentionHint`
 
 ## update (4)
 

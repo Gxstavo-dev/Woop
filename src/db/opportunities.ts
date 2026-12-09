@@ -8,6 +8,8 @@ import type {
   Opportunity,
   OpportunityFull,
   OpportunityInput,
+  OpportunityStatus,
+  OpportunityType,
   OpportunityUpdate,
   Requirement,
 } from "./types";
@@ -215,9 +217,9 @@ export async function restoreOpportunity(id: string): Promise<void> {
 
 export interface TrashedOpportunity {
   id: string;
-  type: string;
+  type: OpportunityType;
   company_name: string;
-  status: string;
+  status: OpportunityStatus;
   deleted_at: string;
 }
 

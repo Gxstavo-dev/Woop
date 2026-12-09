@@ -4,6 +4,7 @@ const es = {
   "nav.all": "Todas",
   "nav.board": "Tablero",
   "nav.stats": "Estadísticas",
+  "nav.trash": "Papelera",
   "nav.payments": "Cobros",
   "nav.settings": "Opciones",
 
@@ -519,6 +520,9 @@ const es = {
   "trash.restore": "Restaurar",
   "trash.deleteForever": "Eliminar",
   "trash.event": "Evento",
+  "trash.open": "Abrir papelera",
+  "trash.count": "{count} en la papelera",
+  "trash.retentionHint": "Los elementos se eliminan definitivamente pasados los días configurados en Opciones → Datos.",
 
   "update.available": "Hay una versión nueva: {version}",
   "update.later": "Más tarde",
@@ -534,6 +538,7 @@ const en: Record<TranslationKey, string> = {
   "nav.all": "All",
   "nav.board": "Board",
   "nav.stats": "Stats",
+  "nav.trash": "Trash",
   "nav.payments": "Payments",
   "nav.settings": "Settings",
 
@@ -1047,6 +1052,9 @@ const en: Record<TranslationKey, string> = {
   "trash.restore": "Restore",
   "trash.deleteForever": "Delete",
   "trash.event": "Event",
+  "trash.open": "Open trash",
+  "trash.count": "{count} in trash",
+  "trash.retentionHint": "Items are permanently deleted after the retention period set in Settings → Data.",
 
   "update.available": "A new version is available: {version}",
   "update.later": "Later",

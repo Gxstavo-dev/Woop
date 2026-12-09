@@ -461,5 +461,9 @@
   "update.available": "Nouvelle version disponible : {version}",
   "update.later": "Plus tard",
   "update.install": "Installer et redémarrer",
-  "update.installing": "Installation…"
+  "update.installing": "Installation…",
+  "nav.trash": "Corbeille",
+  "trash.open": "Ouvrir la corbeille",
+  "trash.count": "{count} dans la corbeille",
+  "trash.retentionHint": "Les éléments sont supprimés définitivement après la durée configurée dans Options → Données."
 }

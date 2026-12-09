@@ -461,5 +461,9 @@
   "update.available": "Neue Version verfügbar: {version}",
   "update.later": "Später",
   "update.install": "Installieren und neu starten",
-  "update.installing": "Installiere…"
+  "update.installing": "Installiere…",
+  "nav.trash": "Papierkorb",
+  "trash.open": "Papierkorb öffnen",
+  "trash.count": "{count} im Papierkorb",
+  "trash.retentionHint": "Einträge werden nach dem in Optionen → Daten eingestellten Zeitraum endgültig gelöscht."
 }

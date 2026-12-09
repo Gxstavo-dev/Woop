@@ -461,5 +461,9 @@
   "update.available": "Nova versão disponível: {version}",
   "update.later": "Mais tarde",
   "update.install": "Instalar e reiniciar",
-  "update.installing": "Instalando…"
+  "update.installing": "Instalando…",
+  "nav.trash": "Lixeira",
+  "trash.open": "Abrir lixeira",
+  "trash.count": "{count} na lixeira",
+  "trash.retentionHint": "Os itens são excluídos definitivamente após o período definido em Opções → Dados."
 }

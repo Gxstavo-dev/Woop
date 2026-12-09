@@ -461,5 +461,9 @@
   "update.available": "Yeni sürüm mevcut: {version}",
   "update.later": "Daha sonra",
   "update.install": "Yükle ve yeniden başlat",
-  "update.installing": "Yükleniyor…"
+  "update.installing": "Yükleniyor…",
+  "nav.trash": "Çöp kutusu",
+  "trash.open": "Çöp kutusunu aç",
+  "trash.count": "Çöp kutusunda {count}",
+  "trash.retentionHint": "Öğeler, Ayarlar → Veriler’de ayarlanan süre sonra kalıcı olarak silinir."
 }

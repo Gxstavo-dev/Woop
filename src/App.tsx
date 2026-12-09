@@ -11,6 +11,7 @@ import SettingsDrawer from "./components/drawers/SettingsDrawer";
 import StatsDrawer from "./components/drawers/StatsDrawer";
 import CompareDrawer from "./components/drawers/CompareDrawer";
 import PaymentsDrawer from "./components/drawers/PaymentsDrawer";
+import TrashDrawer from "./components/drawers/TrashDrawer";
 import ToastHost from "./components/ToastHost";
 import UpdateDialog from "./components/UpdateDialog";
 import { useUpdateStore } from "./lib/updater";
@@ -153,6 +154,7 @@ export default function App() {
       <StatsDrawer />
       <CompareDrawer />
       <PaymentsDrawer />
+      <TrashDrawer />
       <SettingsDrawer />
       <ToastHost />
       <UpdateDialog />

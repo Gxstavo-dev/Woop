@@ -461,5 +461,9 @@
   "update.available": "새 버전 사용 가능: {version}",
   "update.later": "나중에",
   "update.install": "설치 후 재시작",
-  "update.installing": "설치 중…"
+  "update.installing": "설치 중…",
+  "nav.trash": "휴지통",
+  "trash.open": "휴지통 열기",
+  "trash.count": "휴지통에 {count}개",
+  "trash.retentionHint": "옵션 → 데이터에서 설정한 기간이 지나면 항목이 영구 삭제됩니다."
 }

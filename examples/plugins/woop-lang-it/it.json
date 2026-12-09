@@ -461,5 +461,9 @@
   "update.available": "Nuova versione disponibile: {version}",
   "update.later": "Più tardi",
   "update.install": "Installa e riavvia",
-  "update.installing": "Installazione…"
+  "update.installing": "Installazione…",
+  "nav.trash": "Cestino",
+  "trash.open": "Apri cestino",
+  "trash.count": "{count} nel cestino",
+  "trash.retentionHint": "Gli elementi vengono eliminati definitivamente dopo il periodo impostato in Opzioni → Dati."
 }

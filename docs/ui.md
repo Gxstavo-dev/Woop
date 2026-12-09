@@ -15,6 +15,10 @@
 | `OpportunitiesListDrawer` | `list` | center 640px; todas las ofertas con filtro por estado (9 chips), "solo favoritas", filtro por etiqueta y toggle Lista/Tablero; estrella de favorito por fila |
 | `KanbanDrawer` | `board` | center 1240px × 85vh; una columna por estado del pipeline con contador, tarjetas drag & drop (HTML5) y movimiento por teclado (Enter selecciona, ←/→ mueve, Enter abre detalle, Esc sale), columnas finales colapsables, filtro por tipo, "solo favoritas", etiqueta y búsqueda; estrella de favorito en cada tarjeta |
 | `DayPickerDrawer` | `dayPicker` | center 400px; ofertas de un día concreto (abierto desde el calendario) |
+| `PaymentsDrawer` | `payments` | vista Cobros (agrupado por cliente/moneda, gráfica mensual, CRUD de pagos) |
+| `StatsDrawer` | `stats` | vista Estadísticas (embudo, tasas, fuentes, sueldos) + filtros de rango/tipo |
+| `CompareDrawer` | `compare` | comparador lado a lado de 2–4 ofertas con matriz de beneficios y valores mensuales |
+| `TrashDrawer` | `trash` | papelera: ofertas y eventos eliminados con restaurar/eliminar definitivo/vaciar; retención configurable en Opciones → Datos |
 | `SettingsDrawer` | `settings` | center 860×556; secciones General/Apariencia/Salarios/Beneficios/Recordatorios/Datos/Atajos/Acerca de |
 
 ## Paneles (`components/`)
@@ -24,7 +28,7 @@
 - `Calendario.tsx` — mensual; `onSelect(date)`; marca días con `applied_at` (neutral) y eventos (`starts_at`, azul); leyenda; respeta `firstDayOfWeek` (panel `panels/CalendarPanel.tsx`).
 - `Chart.tsx` — Recharts; `activityByDay()` del store con navegación ‹ › mensual; colores vía `useCssVar()` (panel `panels/ChartPanel.tsx`).
 - `Content.tsx` — layout fijo: fila con `ChartPanel` + `CalendarPanel`, `FollowUpsPanel` (si hay pendientes) y `RecentsPanel` debajo.
-- `ui/Nav.tsx` — pill inferior: Nueva oferta (⌘N), Buscar (⌘K), Todas, Tablero (⌘B), Opciones (⌘,).
+- `ui/Nav.tsx` — pill inferior: Nueva oferta (⌘N), Buscar (⌘K), Todas, Tablero (⌘B), Estadísticas (⌘I), Cobros, Papelera, Opciones (⌘,).
 - `detail/` — pestañas del detalle: `HistoryTab` (línea de tiempo + CRUD), `ContactsTab`, `AttachmentsTab`, `TagsEditor` (chips con color, autocompletado, crear con Enter), `FavoriteStar` (span con `role="button"` para usar dentro de filas/botones), `EventsTab` (CRUD de eventos con recurrencia diaria/semanal/mensual, intervalo, edición/borrado "solo esta" vs "toda la serie" vía exdates, export .ics por evento).
 - `filters/OpportunityFilters.tsx` — filtros compartidos de lista y kanban ("solo favoritas" + desplegable de etiquetas con punto de color).
 - `panels/FollowUpsPanel.tsx` — "Pendientes de seguimiento" en el dashboard (solo si hay candidatos): días en silencio, "Ya les escribí" (registra nota y reinicia contador), "Posponer 3 días", "Archivar (retirada)" y copiar plantilla renderizada.
@@ -34,8 +38,10 @@
 
 - `useOpportunities` — `opportunities`, `events`, `activity`, `oppTagIds` (mapa oferta→tag_ids), `tags` (con contador), `search()`, `reload()` (recarga todo tras mutaciones), `setStatus(id, status)` (cambio de estado optimista con rollback). Centinela `-1` en `activityYear/Month` para "mes actual".
 - `useSettings` — `settings`, `status` (idle/loading/ready/error), `init()`, `refresh()`, `update(key, value)` (persiste + actualiza estado).
-- `useDrawerStore` — `view`, `selectedOpportunityId`, `open*()`/`close()`. Vistas: none/create/detail/search/list/board.
-- `useGlobalShortcuts` — ⌘K/⌘N/⌘B/⌘,/⌘D (favorito en detalle)/Esc.
+- `useDrawerStore` — `view`, `selectedOpportunityId`, `open*()`/`close()`. Vistas: none/create/detail/search/list/board/stats/compare/payments/trash.
+- `useGlobalShortcuts` — ⌘K/⌘N/⌘B/⌘I/⌘,/⌘D (favorito)/⌘⇧D (duplicar)/Esc.
+- `useToastStore` (`store/useToastStore.ts`) + `components/ToastHost.tsx` — toasts con acción (p.ej. "Deshacer" tras borrar, 8 s, `Ctrl+Z` global mientras esté visible).
+- `useUpdateStore` (`lib/updater.ts`) + `components/UpdateDialog.tsx` — check de actualizaciones al iniciar (ver docs/updater.md).
 - `useDesktopIntegrations` (en `src/lib/desktop.ts`) — notificaciones nativas cada 30 s, atajo global de captura rápida (`quickCaptureShortcut`, default Ctrl+Shift+W), acción "Nueva oferta" de la bandeja del sistema y "cerrar a la bandeja" (`closeToTray`).
 
 ## Estilo

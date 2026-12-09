@@ -154,17 +154,17 @@ export async function listFreelanceJobs(filters?: {
   );
 }
 
-/** Totales cobrados por mes (YYYY-MM) agrupados por moneda. */
-export async function paidByMonth(): Promise<
-  { month: string; currency: string; total: number }[]
+/** Totales cobrados por día (YYYY-MM-DD) agrupados por moneda. */
+export async function paidByDay(): Promise<
+  { day: string; currency: string; total: number }[]
 > {
   const db = await getDb();
-  return db.select<{ month: string; currency: string; total: number }[]>(
-    `SELECT strftime('%Y-%m', paid_at) AS month, currency,
+  return db.select<{ day: string; currency: string; total: number }[]>(
+    `SELECT strftime('%Y-%m-%d', paid_at) AS day, currency,
             SUM(amount) AS total
      FROM payments
-     GROUP BY month, currency
-     ORDER BY month DESC`,
+     GROUP BY day, currency
+     ORDER BY day DESC`,
   );
 }
 

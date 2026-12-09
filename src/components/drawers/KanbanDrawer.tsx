@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
-import Drawer from "../drawer/Drawer";
+import View from "../../ui/View";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useT, useLocale } from "../../i18n/useT";
@@ -148,14 +148,11 @@ function KanbanCard({ opp, selected, onSelect, onMove, onOpen }: CardProps) {
 
 export default function KanbanDrawer() {
   const t = useT();
-  const { view, openDetail, close } = useDrawerStore();
-  const open = view === "board";
+  const { openDetail, close } = useDrawerStore();
   const opportunities = useOpportunitiesStore((s) => s.opportunities);
-  const oppTagIds = useOpportunitiesStore((s) => s.oppTagIds);
   const setStatus = useOpportunitiesStore((s) => s.setStatus);
 
   const [typeFilter, setTypeFilter] = useState<OpportunityType | "all">("all");
-  const [tagId, setTagId] = useState("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [collapsed, setCollapsed] = useState<Set<OpportunityStatus>>(
@@ -170,14 +167,13 @@ export default function KanbanDrawer() {
     return opportunities.filter((o) => {
       if (typeFilter !== "all" && o.type !== typeFilter) return false;
       if (favoritesOnly && !o.is_favorite) return false;
-      if (tagId && !(oppTagIds[o.id] ?? []).includes(tagId)) return false;
       if (!q) return true;
       return (
         o.company_name.toLowerCase().includes(q) ||
         (o.location ?? "").toLowerCase().includes(q)
       );
     });
-  }, [opportunities, oppTagIds, typeFilter, favoritesOnly, tagId, query]);
+  }, [opportunities, typeFilter, favoritesOnly, query]);
 
   const byStatus = useMemo(() => {
     const map = new Map<OpportunityStatus, Opportunity[]>();
@@ -223,14 +219,7 @@ export default function KanbanDrawer() {
   );
 
   return (
-    <Drawer
-      open={open}
-      onClose={close}
-      variant="center"
-      width={1240}
-      title={t("nav.board")}
-      className="h-[85vh]"
-    >
+    <View title={t("nav.board")} onClose={close}>
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-2">
           <ViewToggle />
@@ -240,9 +229,7 @@ export default function KanbanDrawer() {
             {typeChip("freelance", t("type.freelance"))}
           </div>
           <OpportunityFilters
-            tagId={tagId}
             favoritesOnly={favoritesOnly}
-            onTagChange={setTagId}
             onFavoritesChange={setFavoritesOnly}
           />
           <CompareButton />
@@ -340,6 +327,6 @@ export default function KanbanDrawer() {
           {announce}
         </p>
       </div>
-    </Drawer>
+    </View>
   );
 }

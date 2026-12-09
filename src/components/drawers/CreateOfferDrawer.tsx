@@ -8,7 +8,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import Drawer from "../drawer/Drawer";
+import View from "../../ui/View";
 import InlineField from "../fields/InlineField";
 import StyledSelect from "../fields/StyledSelect";
 import SuggestInput from "../fields/SuggestInput";
@@ -150,8 +150,7 @@ function fromOpportunity(opp: OpportunityFull, fl?: FreelanceDetails | null): Fo
 
 export default function CreateOfferDrawer() {
   const t = useT();
-  const { view, selectedOpportunityId, createPrefill, close } = useDrawerStore();
-  const open = view === "create";
+  const { selectedOpportunityId, createPrefill, close } = useDrawerStore();
   const editingId = selectedOpportunityId;
   const { create, update } = useOpportunitiesStore();
   const settings = useSettingsStore((s) => s.settings);
@@ -168,7 +167,6 @@ export default function CreateOfferDrawer() {
   const [importMsg, setImportMsg] = useState<"" | "ok" | "fail" | "partial">("");
 
   useEffect(() => {
-    if (!open) return;
     listBenefits().then(setCatalog);
     if (editingId) {
       getOpportunityById(editingId).then((opp) => {
@@ -190,7 +188,7 @@ export default function CreateOfferDrawer() {
       setErrors({});
       setImportMsg("");
     }
-  }, [open, editingId, settings?.salaryPeriod, createPrefill]);
+  }, [editingId, settings?.salaryPeriod, createPrefill]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -353,13 +351,9 @@ export default function CreateOfferDrawer() {
   };
 
   return (
-    <Drawer
-      open={open}
-      onClose={close}
-      variant="bottom"
-      width={734}
+    <View
       title={editingId ? t("create.editTitle") : t("create.newTitle")}
-      className="max-h-[85vh]"
+      onClose={close}
     >
       <div
         className="flex flex-col gap-5 p-6"
@@ -744,6 +738,6 @@ export default function CreateOfferDrawer() {
           </button>
         </div>
       </div>
-    </Drawer>
+    </View>
   );
 }

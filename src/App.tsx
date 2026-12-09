@@ -1,16 +1,9 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Content from "./components/Content";
-import TitleBar from "./components/TitleBar";
 import Nav from "./ui/Nav";
-import CreateOfferDrawer from "./components/drawers/CreateOfferDrawer";
-import OpportunityDetailDrawer from "./components/drawers/OpportunityDetailDrawer";
+import Aside from "./ui/Aside";
 import SearchCommand from "./components/drawers/SearchCommand";
-import OpportunitiesListDrawer from "./components/drawers/OpportunitiesListDrawer";
-import KanbanDrawer from "./components/drawers/KanbanDrawer";
 import SettingsDrawer from "./components/drawers/SettingsDrawer";
-import StatsDrawer from "./components/drawers/StatsDrawer";
-import CompareDrawer from "./components/drawers/CompareDrawer";
-import PaymentsDrawer from "./components/drawers/PaymentsDrawer";
 import TrashDrawer from "./components/drawers/TrashDrawer";
 import ToastHost from "./components/ToastHost";
 import UpdateDialog from "./components/UpdateDialog";
@@ -31,6 +24,7 @@ import {
 const ACCENT_KEYS = ["50", "100", "200", "600", "700", "800", "900"] as const;
 const THEME_STYLE_ID = "woop-plugin-theme";
 const CSS_STYLE_ID = "woop-plugin-css";
+const ASIDE_KEY = "woop:aside-open";
 
 function decls(vars: Record<string, string>): string {
   return Object.entries(vars)
@@ -73,6 +67,21 @@ export default function App() {
   const autoUpdate = useSettingsStore((s) => s.settings?.autoUpdate !== false);
   const checkOnStart = useUpdateStore((s) => s.checkOnStart);
   const updateChecked = useRef(false);
+  const [asideOpen, setAsideOpen] = useState(() => {
+    try {
+      return localStorage.getItem(ASIDE_KEY) !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const toggleAside = () =>
+    setAsideOpen((open) => {
+      const next = !open;
+      try {
+        localStorage.setItem(ASIDE_KEY, next ? "1" : "0");
+      } catch {}
+      return next;
+    });
 
   useGlobalShortcuts();
   useDesktopIntegrations();
@@ -142,18 +151,11 @@ export default function App() {
   }, [pluginFontCss]);
 
   return (
-    <main className="w-full h-dvh flex relative overflow-hidden">
-      <TitleBar />
-      <Content />
+    <main className="flex h-dvh w-full overflow-hidden bg-surface text-ink">
       <Nav />
-      <CreateOfferDrawer />
-      <OpportunityDetailDrawer />
+      <Content asideOpen={asideOpen} onToggleAside={toggleAside} />
+      {asideOpen && <Aside onHide={toggleAside} />}
       <SearchCommand />
-      <OpportunitiesListDrawer />
-      <KanbanDrawer />
-      <StatsDrawer />
-      <CompareDrawer />
-      <PaymentsDrawer />
       <TrashDrawer />
       <SettingsDrawer />
       <ToastHost />

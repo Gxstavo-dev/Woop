@@ -26,9 +26,9 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const ROUNDED: Record<Variant, string> = {
-  center: "rounded-2xl",
-  bottom: "rounded-t-2xl",
-  top: "rounded-b-2xl",
+  center: "rounded-[18px]",
+  bottom: "rounded-t-[18px]",
+  top: "rounded-b-[18px]",
 };
 
 const OPEN_CLASS: Record<Variant, string> = {
@@ -123,22 +123,22 @@ export default function Drawer({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         style={style}
-        className={`fixed z-50 flex max-h-[calc(100vh-32px)] flex-col bg-white shadow-drawer outline-none transition-all duration-200 ease-out motion-reduce:transition-none dark:shadow-[0_24px_60px_-12px_rgb(0_0_0/0.55)] ${ROUNDED[variant]} ${
+        className={`fixed z-50 flex max-h-[calc(100vh-32px)] flex-col bg-white shadow-pop outline-none transition-all duration-200 ease-out motion-reduce:transition-none dark:shadow-[0_24px_60px_-12px_rgb(0_0_0/0.55)] ${ROUNDED[variant]} ${
           open ? OPEN_CLASS[variant] : CLOSED_CLASS[variant]
         } ${className}`}
       >
-        <header className="flex h-12 shrink-0 items-center gap-1 border-b border-neutral-100 px-3">
+        <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-4">
           {onBack && (
             <button
               onClick={onBack}
               aria-label={t("common.back")}
-              className="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+              className="icon-btn"
             >
               <ArrowLeftToLine size={16} />
             </button>
           )}
           {title ? (
-            <h2 id={titleId} className="flex-1 truncate text-[13px] font-medium">
+            <h2 id={titleId} className="flex-1 truncate text-[15px] font-semibold tracking-[-0.02em]">
               {title}
             </h2>
           ) : (
@@ -147,7 +147,7 @@ export default function Drawer({
           <button
             onClick={onClose}
             aria-label={t("common.close")}
-            className="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+            className="icon-btn"
           >
             <X size={16} />
           </button>

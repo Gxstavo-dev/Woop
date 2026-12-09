@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "motion/react";
 import { useT, useLocale } from "../i18n/useT";
 import { useSettingsStore } from "../store/useSettings";
+import { fadeUp, softSpring } from "../ui/motion";
 
 const DOW_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
@@ -34,7 +36,6 @@ export default function Calendario({
 
   const semana = [...DOW_KEYS.slice(firstDay), ...DOW_KEYS.slice(0, firstDay)];
 
-  // Primer día visible según firstDayOfWeek (puede ser del mes anterior) + 42 días (6 filas)
   const offset = (mes.getDay() - firstDay + 7) % 7;
   const inicio = new Date(mes);
   inicio.setDate(1 - offset);
@@ -50,40 +51,53 @@ export default function Calendario({
   const nombreMes = mes.toLocaleDateString(locale, { month: "long" });
 
   return (
-    <div className="w-full max-w-sm text-sm text-neutral-900">
-      {/* Encabezado */}
-      <div className="mb-4 flex items-center gap-2">
-        <p className="text-[13px] font-medium capitalize-none">
-          {nombreMes}{" "}
-          <span className="text-neutral-400">{mes.getFullYear()}</span>
-        </p>
-        <div className="flex flex-col text-neutral-400">
+    <motion.article
+      variants={fadeUp}
+      className="card flex h-full flex-col p-5"
+    >
+      <header className="flex items-start justify-between gap-2">
+        <div>
+          <h2 className="text-[13px] font-medium">{t("home.calendar")}</h2>
+          <p className="mt-0.5 text-[11px] capitalize text-neutral-400">
+            {nombreMes} {mes.getFullYear()}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
           <button
             onClick={() => cambiarMes(-1)}
             aria-label={t("chart.prevMonth")}
-            className="hover:text-neutral-900 cursor-pointer"
+            className="icon-btn size-7"
           >
-            <ChevronUp size={12} />
+            <ChevronLeft size={13} />
           </button>
           <button
             onClick={() => cambiarMes(1)}
             aria-label={t("chart.nextMonth")}
-            className="hover:text-neutral-900 cursor-pointer"
+            className="icon-btn size-7"
           >
-            <ChevronDown size={12} />
+            <ChevronRight size={13} />
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Días de la semana */}
-      <div className="mb-2 grid grid-cols-7 text-center text-xs text-neutral-500">
+      <div className="mt-4 grid grid-cols-7 text-center">
         {semana.map((d) => (
-          <span key={d}>{t(`calendar.dow.${d}`)}</span>
+          <span
+            key={d}
+            className="font-mono text-[8.5px] uppercase tracking-[0.06em] text-neutral-400"
+          >
+            {t(`calendar.dow.${d}`)}
+          </span>
         ))}
       </div>
 
-      {/* Días */}
-      <div className="grid grid-cols-7 gap-y-2">
+      <motion.div
+        key={`${mes.getFullYear()}-${mes.getMonth()}`}
+        initial={{ opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={softSpring}
+        className="mt-1.5 grid grid-cols-7 gap-y-0.5"
+      >
         {dias.map((d) => {
           const delMes = d.getMonth() === mes.getMonth();
           const tieneEvento = conEvento.has(key(d));
@@ -98,34 +112,42 @@ export default function Calendario({
                 onSelect?.(d);
               }}
               className={[
-                "mx-auto flex size-9 cursor-pointer items-center justify-center rounded-lg text-[13px] transition-colors",
+                "relative mx-auto flex size-8 cursor-pointer flex-col items-center justify-center rounded-full text-[12px] transition-colors",
                 activo
-                  ? "bg-neutral-900 text-white"
-                  : tieneCita
-                    ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                    : tieneEvento
-                      ? "bg-neutral-200 hover:bg-neutral-300"
-                      : "hover:bg-neutral-100",
-                !delMes && !activo ? "text-neutral-400" : "",
+                  ? "bg-neutral-900 font-medium text-white"
+                  : delMes
+                    ? "text-neutral-700 hover:bg-neutral-100"
+                    : "text-neutral-300 hover:bg-neutral-50",
               ].join(" ")}
             >
               {d.getDate()}
+              <span className="absolute bottom-1 flex h-0.5 items-center gap-0.5">
+                {tieneCita && (
+                  <span
+                    className={`size-1 rounded-full ${activo ? "bg-white" : "bg-blue-600"}`}
+                  />
+                )}
+                {tieneEvento && (
+                  <span
+                    className={`size-1 rounded-full ${activo ? "bg-white/60" : "bg-neutral-300"}`}
+                  />
+                )}
+              </span>
             </button>
           );
         })}
-      </div>
+      </motion.div>
 
-      {/* Leyenda */}
-      <div className="mt-3 flex items-center gap-4 text-[11px] text-neutral-500">
+      <div className="mt-auto flex items-center gap-4 pt-3 font-mono text-[8.5px] uppercase tracking-[0.08em] text-neutral-400">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-neutral-200" />
+          <span className="size-1.5 rounded-full bg-neutral-300" />
           {t("calendar.legendOffer")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-blue-100" />
+          <span className="size-1.5 rounded-full bg-blue-600" />
           {t("calendar.legendEvent")}
         </span>
       </div>
-    </div>
+    </motion.article>
   );
 }

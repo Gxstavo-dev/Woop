@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { MapPin, Star, X } from "lucide-react";
-import Drawer from "../drawer/Drawer";
+import View from "../../ui/View";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useCompareStore } from "../../store/useCompareStore";
 import { useT } from "../../i18n/useT";
@@ -18,8 +18,7 @@ import { statusMeta } from "../../domain/status";
 /** Comparador de ofertas: tabla lado a lado para 2–4 seleccionadas. */
 export default function CompareDrawer() {
   const t = useT();
-  const { view, close } = useDrawerStore();
-  const open = view === "compare";
+  const { close } = useDrawerStore();
   const selectedIds = useCompareStore((s) => s.selectedIds);
   const clearSelection = useCompareStore((s) => s.clear);
 
@@ -28,7 +27,6 @@ export default function CompareDrawer() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!open) return;
     void (async () => {
       const full = await Promise.all(selectedIds.map((id) => getOpportunityById(id)));
       setOpps(full.filter((o): o is OpportunityFull => !!o));
@@ -40,7 +38,7 @@ export default function CompareDrawer() {
         ),
       );
     })();
-  }, [open, selectedIds]);
+  }, [selectedIds]);
 
   // Unión de beneficios de todas las ofertas comparadas.
   const allBenefits = useMemo(() => {
@@ -95,16 +93,12 @@ export default function CompareDrawer() {
     n == null ? "—" : `${n.toLocaleString()} ${currency}`;
 
   return (
-    <Drawer
-      open={open}
+    <View
+      title={t("compare.title")}
       onClose={() => {
         clearSelection();
         close();
       }}
-      variant="center"
-      width={Math.min(1100, 240 + opps.length * 220)}
-      title={t("compare.title")}
-      className="h-[85vh]"
     >
       <div className="flex h-full min-h-0 flex-col overflow-auto p-5">
         {opps.length < 2 ? (
@@ -219,7 +213,7 @@ export default function CompareDrawer() {
                           className="h-6 w-24 rounded border border-neutral-200 px-1.5 text-[12px] outline-none focus:border-neutral-400"
                         />
                         <span className="ml-1 text-[11px] text-neutral-400">
-                          {opps[0]?.salary_currency || "USD"}/mes
+                          {opps[0]?.salary_currency || "USD"}/{t("period.monthly")}
                         </span>
                       </td>
                     </tr>
@@ -246,7 +240,7 @@ export default function CompareDrawer() {
           </button>
         </div>
       </div>
-    </Drawer>
+    </View>
   );
 }
 

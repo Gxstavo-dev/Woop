@@ -1,18 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import Drawer from "../drawer/Drawer";
+import { Check, ChevronRight, Sparkles } from "lucide-react";
+import View from "../../ui/View";
 import DropdownSelect from "../fields/DropdownSelect";
 import { useDrawerStore } from "../../store/useDrawerStore";
 import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useToastStore } from "../../store/useToastStore";
-import { useT } from "../../i18n/useT";
+import { useLocale, useT } from "../../i18n/useT";
 import {
+  addActivity,
   getOpportunityById,
+  listActivity,
+  type ActivityEntry,
   type OpportunityFull,
   type OpportunityStatus,
   type SalaryPeriod,
 } from "../../db";
 import { OPPORTUNITY_STATUSES, statusMeta } from "../../domain/status";
+import { relativeTime } from "../../utils/time";
+import type { TranslationKey } from "../../i18n/translations";
 import FavoriteStar from "../detail/FavoriteStar";
 import TagsEditor from "../detail/TagsEditor";
 import HistoryTab from "../detail/HistoryTab";
@@ -27,8 +33,8 @@ const TABS: Tab[] = ["summary", "history", "contacts", "attachments", "events"];
 
 export default function OpportunityDetailDrawer() {
   const t = useT();
-  const { view, selectedOpportunityId, openCreate, openDetail, close } = useDrawerStore();
-  const open = view === "detail";
+  const locale = useLocale();
+  const { selectedOpportunityId, openCreate, openDetail, close } = useDrawerStore();
   const { update, remove, restore, refresh, duplicate } = useOpportunitiesStore();
   const pushToast = useToastStore((s) => s.push);
   // is_favorite puede cambiar desde fuera (Ctrl+D, lista, kanban): leerlo del store.
@@ -37,24 +43,41 @@ export default function OpportunityDetailDrawer() {
   );
 
   const [opp, setOpp] = useState<OpportunityFull | null>(null);
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [tab, setTab] = useState<Tab>("summary");
+  const [note, setNote] = useState("");
+  const [savingNote, setSavingNote] = useState(false);
 
   const reload = useCallback(async () => {
-    if (selectedOpportunityId) {
-      setOpp(await getOpportunityById(selectedOpportunityId));
-    }
+    if (!selectedOpportunityId) return;
+    const [full, acts] = await Promise.all([
+      getOpportunityById(selectedOpportunityId).catch(() => null),
+      listActivity(selectedOpportunityId).catch(() => []),
+    ]);
+    const fallback = useOpportunitiesStore
+      .getState()
+      .opportunities.find((o) => o.id === selectedOpportunityId);
+    setOpp(
+      full ??
+        (fallback
+          ? { ...fallback, benefits: [], requirements: [], tags: [] }
+          : null),
+    );
+    setActivity(acts);
   }, [selectedOpportunityId]);
 
   useEffect(() => {
-    if (!open || !selectedOpportunityId) {
+    if (!selectedOpportunityId) {
       setOpp(null);
+      setActivity([]);
       setConfirming(false);
       setTab("summary");
+      setNote("");
       return;
     }
     void reload();
-  }, [open, selectedOpportunityId, reload]);
+  }, [selectedOpportunityId, reload]);
 
   const changeStatus = async (status: OpportunityStatus) => {
     if (!opp) return;
@@ -67,6 +90,24 @@ export default function OpportunityDetailDrawer() {
     const current = storeFavorite ?? opp.is_favorite;
     await update({ id: opp.id, is_favorite: !current });
     await reload();
+  };
+
+  const addNote = async () => {
+    if (!opp || !note.trim() || savingNote) return;
+    setSavingNote(true);
+    try {
+      await addActivity({
+        opportunity_id: opp.id,
+        kind: "note",
+        body: note.trim(),
+        occurred_at: new Date().toISOString(),
+      });
+      setNote("");
+      await reload();
+      await refresh();
+    } finally {
+      setSavingNote(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -98,28 +139,26 @@ export default function OpportunityDetailDrawer() {
     await refresh();
   };
 
+  const salaryText =
+    opp?.salary_amount != null
+      ? `${opp.salary_amount.toLocaleString(locale)} ${opp.salary_currency} / ${t(
+          `period.${opp.salary_period}` as `period.${SalaryPeriod}`,
+        )}`
+      : null;
+
   return (
-    <Drawer
-      open={open}
-      onClose={close}
-      variant="center"
-      width={860}
-      className="h-[75vh]"
-      title={
-        opp ? t("detail.title", { type: t(`type.${opp.type === "job" ? "jobOffer" : "freelance"}`) }) : ""
-      }
-    >
+    <View title={opp?.company_name ?? ""} onClose={close}>
       {opp && (
         <div className="flex h-full min-h-0 flex-col">
-          <div className="flex shrink-0 items-center gap-1 border-b border-neutral-100 px-4 pt-1">
+          <div className="flex shrink-0 items-center gap-0.5 border-b border-line px-3">
             {TABS.map((key) => (
               <button
                 key={key}
                 onClick={() => setTab(key)}
-                className={`cursor-pointer border-b-2 px-3 py-2 text-[13px] transition-colors ${
+                className={`-mb-px cursor-pointer border-b-2 px-2.5 py-2 text-[11.5px] transition-colors ${
                   tab === key
                     ? "border-neutral-900 font-medium text-neutral-900"
-                    : "border-transparent text-neutral-500 hover:text-neutral-800"
+                    : "border-transparent text-neutral-500 hover:text-neutral-700"
                 }`}
               >
                 {t(`detail.tab.${key}`)}
@@ -129,53 +168,92 @@ export default function OpportunityDetailDrawer() {
               <FavoriteStar
                 filled={!!(storeFavorite ?? opp.is_favorite)}
                 onToggle={() => void toggleFavorite()}
-                className="text-[16px]"
+                className="text-[15px]"
               />
             </span>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-6">
             {tab === "summary" && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2 pl-6 lg:pl-24">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-[17px] font-semibold text-neutral-900">
-                      {opp.company_name}
-                    </h2>
-                  </div>
+              <div className="mx-auto flex w-full max-w-[600px] flex-col gap-6 py-2">
+                <div className="flex flex-col items-center gap-1 text-center">
+                  <p className="text-[13px] leading-relaxed text-neutral-700">
+                    {[t(`type.${opp.type}`), opp.location, salaryText]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
                   {opp.source_url && (
                     <button
                       onClick={() => openUrl(opp.source_url!)}
-                      className="w-fit max-w-full cursor-pointer truncate text-[13px] text-blue-600 hover:text-blue-700 hover:underline"
+                      className="max-w-full cursor-pointer truncate text-[11px] text-blue-600 hover:underline"
                     >
                       {opp.source_url}
                     </button>
                   )}
-                  {opp.location && (
-                    <p className="text-[13px] text-neutral-900">{opp.location}</p>
-                  )}
-                  {opp.salary_amount != null && (
-                    <p className="text-[13px] text-neutral-500">
-                      ${opp.salary_amount.toFixed(2)}{" "}
-                      {t(`periodDetail.${opp.salary_period}` as `periodDetail.${SalaryPeriod}`)}
-                    </p>
-                  )}
+                  <p className="text-[10.5px] text-neutral-400">
+                    {t("detail.appliedAgo", {
+                      time: relativeTime(opp.applied_at, locale),
+                    })}
+                    {activity.length > 0 &&
+                      ` · ${t("detail.activityCount", { count: activity.length })}`}
+                  </p>
                 </div>
 
-                <div className="pl-6 lg:pl-24">
-                  <TagsEditor
-                    opportunityId={opp.id}
-                    onChanged={() => void onTagsChanged()}
-                  />
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1 text-[12px] font-medium text-neutral-700">
+                    <ChevronRight
+                      size={12}
+                      strokeWidth={2}
+                      className="text-neutral-400"
+                    />
+                    {t("detail.recentActivity")}
+                  </div>
+                  <div className="flex flex-col pl-[18px]">
+                    {activity.length === 0 && (
+                      <p className="text-[12px] text-neutral-400">
+                        {t("detail.noActivity")}
+                      </p>
+                    )}
+                    {activity.slice(0, 3).map((a) => (
+                      <div
+                        key={a.id}
+                        className="flex items-baseline gap-2 py-0.5"
+                      >
+                        <span className="min-w-0 flex-1 truncate text-[12px] text-neutral-600">
+                          {a.kind === "status_change"
+                            ? t("history.statusChange")
+                            : a.body ||
+                              t(`history.kind.${a.kind}` as TranslationKey)}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-neutral-400">
+                          {relativeTime(a.occurred_at, locale)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => setTab("history")}
+                    className="ml-[18px] mt-0.5 w-fit cursor-pointer text-[11px] text-neutral-400 transition-colors hover:text-neutral-700"
+                  >
+                    {t("detail.viewHistory")} →
+                  </button>
                 </div>
+
+                <TagsEditor
+                  opportunityId={opp.id}
+                  onChanged={() => void onTagsChanged()}
+                />
 
                 {opp.type === "freelance" ? (
                   <FreelancePanel opportunityId={opp.id} />
                 ) : (
                   opp.benefits.length > 0 && (
-                    <div className="flex flex-wrap gap-x-6 gap-y-1.5 pl-6 lg:pl-24">
+                    <div className="flex flex-wrap gap-1.5">
                       {opp.benefits.map((b) => (
-                        <span key={b.id} className="text-[13px] text-blue-600">
+                        <span
+                          key={b.id}
+                          className="rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-600"
+                        >
                           {b.name}
                         </span>
                       ))}
@@ -184,24 +262,31 @@ export default function OpportunityDetailDrawer() {
                 )}
 
                 {opp.requirements.length > 0 && (
-                  <div className="pl-6 lg:pl-24">
-                    <p className="mb-2 text-[12px] font-medium text-neutral-500">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-[11px] font-medium text-neutral-500">
                       {t("detail.requirements")}
                     </p>
-                    <ol className="list-decimal space-y-1 pl-4 text-[13px] leading-relaxed text-neutral-900 marker:text-neutral-400">
-                      {opp.requirements.map((r) => (
-                        <li key={r.id}>{r.text}</li>
-                      ))}
-                    </ol>
+                    {opp.requirements.map((r) => (
+                      <div key={r.id} className="flex items-start gap-2">
+                        <Check
+                          size={12}
+                          strokeWidth={2}
+                          className="mt-[3px] shrink-0 text-neutral-300"
+                        />
+                        <span className="text-[12.5px] leading-relaxed text-neutral-700">
+                          {r.text}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
 
                 {opp.notes && (
-                  <div className="pl-6 lg:pl-24">
-                    <p className="mb-1 text-[12px] font-medium text-neutral-500">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-[11px] font-medium text-neutral-500">
                       {t("detail.notes")}
                     </p>
-                    <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-neutral-800">
+                    <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-neutral-700">
                       {opp.notes}
                     </p>
                   </div>
@@ -217,13 +302,45 @@ export default function OpportunityDetailDrawer() {
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 border-t border-neutral-100 px-6 py-3">
+          {tab === "summary" && (
+            <div className="shrink-0 px-4 pb-3">
+              <div className="rounded-[13px] border border-line bg-white shadow-soft transition-colors focus-within:border-neutral-300">
+                <input
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void addNote();
+                    }
+                  }}
+                  placeholder={t("detail.quickNote")}
+                  className="h-10 w-full rounded-t-[13px] bg-transparent px-3.5 text-[12.5px] text-neutral-900 outline-none placeholder:text-neutral-400"
+                />
+                <div className="flex items-center px-2 pb-2">
+                  <span className="flex items-center gap-1.5 rounded-md bg-neutral-100 px-2 py-1 text-[10.5px] font-medium text-neutral-500">
+                    <Sparkles size={11} strokeWidth={2} />
+                    woop
+                  </span>
+                  <button
+                    onClick={() => void addNote()}
+                    disabled={!note.trim() || savingNote}
+                    className="ml-auto cursor-pointer rounded-md border border-line bg-white px-2 py-1 text-[10.5px] text-neutral-600 transition-colors hover:bg-neutral-50 disabled:opacity-40"
+                  >
+                    {t("detail.quickNoteAdd")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-4 py-2">
             <div>
               <DropdownSelect
                 value={opp.status}
                 onChange={(v) => changeStatus(v as OpportunityStatus)}
                 ariaLabel={t("detail.statusAria")}
-                className="w-40"
+                className="w-36"
                 options={OPPORTUNITY_STATUSES.map((s) => ({
                   value: s.id,
                   label: t(`status.${s.id}`),
@@ -234,19 +351,19 @@ export default function OpportunityDetailDrawer() {
             </div>
             <button
               onClick={() => openCreate(opp.id)}
-              className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-neutral-100"
+              className="cursor-pointer rounded-md px-2 py-1 text-[11.5px] text-neutral-600 transition-colors hover:bg-neutral-100"
             >
               {t("detail.edit")}
             </button>
             <button
               onClick={() => void handleDuplicate()}
-              className="cursor-pointer rounded-lg px-3 py-1.5 text-[13px] text-neutral-600 transition-colors hover:bg-neutral-100"
+              className="cursor-pointer rounded-md px-2 py-1 text-[11.5px] text-neutral-600 transition-colors hover:bg-neutral-100"
             >
               {t("detail.duplicate")}
             </button>
             <button
               onClick={handleDelete}
-              className={`ml-auto cursor-pointer rounded-lg px-3 py-1.5 text-[13px] transition-colors ${
+              className={`ml-auto cursor-pointer rounded-md px-2 py-1 text-[11.5px] transition-colors ${
                 confirming
                   ? "bg-red-50 font-medium text-red-500"
                   : "text-neutral-500 hover:bg-neutral-100 hover:text-red-500"
@@ -257,6 +374,6 @@ export default function OpportunityDetailDrawer() {
           </div>
         </div>
       )}
-    </Drawer>
+    </View>
   );
 }

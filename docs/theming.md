@@ -14,7 +14,7 @@
 }
 ```
 
-`@theme inline` hace que `bg-neutral-900` compile a `var(--c-neutral-900)` → el valor se resuelve en runtime y cambia con `.dark` **sin tocar ninguna clase**. Paleta dark: negros premium (`--c-app:#000`, superficies `#0e0e0e`).
+`@theme inline` hace que `bg-neutral-900` compile a `var(--c-neutral-900)` → el valor se resuelve en runtime y cambia con `.dark` **sin tocar ninguna clase**. Paleta light: lienzo cálido (`--c-app:#f1f1ee`, superficies `#fbfbfa`, líneas `#e8e8e3`); dark: `#0c0c0b` con superficies `#131312`. Se mapean `neutral-50…700/900/950`, así que `neutral-800` no existe como token (usa 700/900). El acento base es azul (`--c-blue-600`).
 
 Regla: en componentes usar solo utilidades de Tailwind; nunca hex ni `rgb()` directos (excepto `text-paper`/`bg-paper`, blanco constante para texto sobre botones de color).
 

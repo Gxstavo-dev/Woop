@@ -1,4 +1,4 @@
-import Drawer from "../drawer/Drawer";
+import { X } from "lucide-react";
 import { useT, useLocale } from "../../i18n/useT";
 import { statusMeta } from "../../domain/status";
 import type { Opportunity } from "../../db";
@@ -11,6 +11,7 @@ interface DayPickerDrawerProps {
   onSelect: (opp: Opportunity) => void;
 }
 
+/** Popover inline con las ofertas de un día del calendario. */
 export default function DayPickerDrawer({
   open,
   onClose,
@@ -20,40 +21,45 @@ export default function DayPickerDrawer({
 }: DayPickerDrawerProps) {
   const t = useT();
   const locale = useLocale();
-  const title = date
-    ? date.toLocaleDateString(locale, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "";
+  if (!open || !date) return null;
+  const title = date.toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      variant="center"
-      width={400}
-      title={title}
-    >
-      <ul className="flex flex-col p-2">
+    <div className="absolute inset-x-3 bottom-3 z-20 flex max-h-56 flex-col overflow-hidden rounded-[14px] border border-line bg-white shadow-pop">
+      <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
+        <p className="min-w-0 flex-1 truncate text-[12px] font-medium capitalize">
+          {title}
+        </p>
+        <button
+          onClick={onClose}
+          aria-label={t("common.close")}
+          className="icon-btn size-6"
+        >
+          <X size={13} />
+        </button>
+      </header>
+      <ul className="min-h-0 flex-1 overflow-y-auto px-3 py-1">
         {opportunities.map((opp) => (
-          <li key={opp.id}>
+          <li key={opp.id} className="border-b border-line/60 last:border-b-0">
             <button
               onClick={() => onSelect(opp)}
-              className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-100"
+              className="group flex w-full cursor-pointer items-center gap-3 py-2.5 text-left"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-medium text-neutral-900">
+                <p className="truncate text-[13px] leading-tight text-neutral-900">
                   {opp.company_name}
                 </p>
-                <p className="truncate text-[12px] text-neutral-500">
+                <p className="mt-0.5 truncate text-[10.5px] text-neutral-400">
                   {t(`type.${opp.type}` as const)}
                   {opp.location ? ` · ${opp.location}` : ""}
                 </p>
               </div>
               <span
-                className={`shrink-0 text-[12px] ${statusMeta(opp.status).textClass}`}
+                className={`shrink-0 text-[10.5px] font-medium ${statusMeta(opp.status).textClass}`}
               >
                 {t(`status.${opp.status}`)}
               </span>
@@ -61,6 +67,6 @@ export default function DayPickerDrawer({
           </li>
         ))}
       </ul>
-    </Drawer>
+    </div>
   );
 }

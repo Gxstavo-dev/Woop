@@ -245,7 +245,7 @@ export default function HistoryTab({ opportunityId }: { opportunityId: string })
                     </p>
                   ) : (
                     e.body && (
-                      <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-relaxed text-neutral-800">
+                      <p className="mt-0.5 whitespace-pre-wrap text-[13px] leading-relaxed text-neutral-700">
                         {e.body}
                       </p>
                     )

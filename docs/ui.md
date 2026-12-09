@@ -15,8 +15,8 @@
 | `OpportunitiesListDrawer` | `list` | center 640px; todas las ofertas con filtro por estado (9 chips), "solo favoritas", filtro por etiqueta y toggle Lista/Tablero; estrella de favorito por fila |
 | `KanbanDrawer` | `board` | center 1240px × 85vh; una columna por estado del pipeline con contador, tarjetas drag & drop (HTML5) y movimiento por teclado (Enter selecciona, ←/→ mueve, Enter abre detalle, Esc sale), columnas finales colapsables, filtro por tipo, "solo favoritas", etiqueta y búsqueda; estrella de favorito en cada tarjeta |
 | `DayPickerDrawer` | `dayPicker` | center 400px; ofertas de un día concreto (abierto desde el calendario) |
-| `PaymentsDrawer` | `payments` | vista Cobros (agrupado por cliente/moneda, gráfica mensual, CRUD de pagos) |
-| `StatsDrawer` | `stats` | vista Estadísticas (embudo, tasas, fuentes, sueldos) + filtros de rango/tipo |
+| `PaymentsDrawer` | `payments` | vista Cobros (agrupado por cliente/moneda, heatmap diario tipo GitHub, CRUD de pagos) |
+| `StatsDrawer` | `stats` | vista Estadísticas en mosaico (área semanal, tasas, embudo, fuentes, ticks de la semana, tiempos de respuesta y sueldos) + filtros segmentados de rango/tipo |
 | `CompareDrawer` | `compare` | comparador lado a lado de 2–4 ofertas con matriz de beneficios y valores mensuales |
 | `TrashDrawer` | `trash` | papelera: ofertas y eventos eliminados con restaurar/eliminar definitivo/vaciar; retención configurable en Opciones → Datos |
 | `SettingsDrawer` | `settings` | center 860×556; secciones General/Apariencia/Salarios/Beneficios/Recordatorios/Datos/Atajos/Acerca de |
@@ -27,10 +27,13 @@
 - `Recents.tsx` — últimas 7 días (`applied_at`), máx. 6, click abre detalle (panel `panels/RecentsPanel.tsx`).
 - `Calendario.tsx` — mensual; `onSelect(date)`; marca días con `applied_at` (neutral) y eventos (`starts_at`, azul); leyenda; respeta `firstDayOfWeek` (panel `panels/CalendarPanel.tsx`).
 - `Chart.tsx` — Recharts; `activityByDay()` del store con navegación ‹ › mensual; colores vía `useCssVar()` (panel `panels/ChartPanel.tsx`).
-- `Content.tsx` — layout fijo: fila con `ChartPanel` + `CalendarPanel`, `FollowUpsPanel` (si hay pendientes) y `RecentsPanel` debajo.
-- `ui/Nav.tsx` — pill inferior: Nueva oferta (⌘N), Buscar (⌘K), Todas, Tablero (⌘B), Estadísticas (⌘I), Cobros, Papelera, Opciones (⌘,).
+- `Content.tsx` — layout de tres paneles estilo Conductor: columna central con inicio totalmente vacío (sin título ni composer; el área sirve para arrastrar la ventana); el resto de vistas reemplazan el lienzo central.
+- `ui/Nav.tsx` — sidebar izquierdo (280px): traffic lights, Inicio, grupo "Vistas" (Todas/Tablero/Estadísticas/Cobros), grupos por tipo (Trabajos/Freelance) colapsables (chevron; estado guardado en `localStorage`) con las ofertas (pill de salario, follow-up en rojo, subtítulo estado · hace N días) y filas "+ Nueva oferta"; pie con Buscar (⌘K), Papelera y Opciones (⌘,).
+- `ui/Aside.tsx` — panel derecho (380px): Cobros pendientes con totales y botón "Abrir", Registro (log mono de actividad/eventos) y botón para ocultar el panel (estado persistido en `localStorage`; al ocultarse, el header central muestra el botón para mostrarlo).
+- `ui/TrafficLights.tsx` — dots de ventana (cerrar/minimizar/maximizar) con `getCurrentWindow`.
+- `ui/View.tsx` — marco de las vistas inline (lista, tablero, estadísticas, cobros, comparar, crear, detalle): cabecera compacta con volver + título y cuerpo con scroll. Solo Búsqueda, Opciones y Papelera siguen siendo drawers (overlay).
 - `detail/` — pestañas del detalle: `HistoryTab` (línea de tiempo + CRUD), `ContactsTab`, `AttachmentsTab`, `TagsEditor` (chips con color, autocompletado, crear con Enter), `FavoriteStar` (span con `role="button"` para usar dentro de filas/botones), `EventsTab` (CRUD de eventos con recurrencia diaria/semanal/mensual, intervalo, edición/borrado "solo esta" vs "toda la serie" vía exdates, export .ics por evento).
-- `filters/OpportunityFilters.tsx` — filtros compartidos de lista y kanban ("solo favoritas" + desplegable de etiquetas con punto de color).
+- `filters/OpportunityFilters.tsx` — filtro compartido de lista y kanban ("solo favoritas").
 - `panels/FollowUpsPanel.tsx` — "Pendientes de seguimiento" en el dashboard (solo si hay candidatos): días en silencio, "Ya les escribí" (registra nota y reinicia contador), "Posponer 3 días", "Archivar (retirada)" y copiar plantilla renderizada.
 - `QuickCapture.tsx` — ventana `quick-capture` (misma app, label distinto en `main.tsx`): empresa + link + tipo → oferta en `saved`; se abre con el atajo global o desde la bandeja.
 
@@ -46,5 +49,5 @@
 
 ## Estilo
 
-- Radios 16px, superficies blancas/`#0e0e0e` en dark, separadores `neutral-200`, hover `neutral-100`, texto 13px cuerpo / 12px metadatos.
+- Lenguaje Conductor: paleta cálida (`--c-app:#f1f1ee`, superficies `#fbfbfa`, líneas `#e8e8e3`, tinta `#232321`; dark `#0c0c0b`/`#131312`), `.card` radio 12px sin sombra, `.pill`/`.pill-add`/`.pill-del`, `.icon-btn` de 28px y tipografía compacta (11–13px). El acento configurado tiñe `--c-blue-*`.
 - Errores de carga se muestran en rojo (los stores loguean con `console.error`, no tragan errores).

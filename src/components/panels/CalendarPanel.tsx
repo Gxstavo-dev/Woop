@@ -41,10 +41,7 @@ export default function CalendarPanel() {
   };
 
   return (
-    <div
-      data-panel="calendar"
-      className="shrink-0 overflow-y-auto max-h-80 lg:max-h-none"
-    >
+    <div data-panel="calendar" className="relative h-full">
       <Calendario
         eventos={fechasRegistro}
         citas={fechasCitas}

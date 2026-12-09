@@ -117,13 +117,14 @@ function useSavedFlash() {
 }
 
 function SavedIndicator({ show }: { show: boolean }) {
+  const t = useT();
   return (
     <span
       className={`text-[12px] text-neutral-500 transition-opacity duration-300 ${
         show ? "opacity-100" : "opacity-0"
       }`}
     >
-      Guardado
+      {t("common.saved")}
     </span>
   );
 }
@@ -864,7 +865,7 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
         />
       </Row>
 
-      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-700">
         {t("followUp.settingsTitle")}
       </h3>
       <Row label={t("followUp.enabled")} description={t("followUp.enabledDesc")}>
@@ -915,7 +916,7 @@ function RemindersSection({ settings, saved, flash, update }: Ctx) {
         />
       </Row>
 
-      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-700">
         {t("goal.settingsTitle")}
       </h3>
       <Row label={t("goal.weeklyGoal")} description={t("goal.weeklyGoalDesc")}>
@@ -1274,7 +1275,7 @@ function DataSection({ settings, saved, flash, update }: Ctx) {
         </div>
       </Row>
 
-      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-800">
+      <h3 className="pb-1 pt-5 text-[13px] font-semibold text-neutral-700">
         {t("backup.title")}
       </h3>
       <Row label={t("backup.folder")} description={t("backup.folderDesc")}>

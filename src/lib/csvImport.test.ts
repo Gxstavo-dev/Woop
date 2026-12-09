@@ -39,8 +39,9 @@ describe("rowsToOpportunities", () => {
   it("reporta errores por fila sin bloquear las demás", () => {
     const rows = parseCsv("Empresa,Estado\n,Postulada\nAcme,EstadoRaro");
     const res = rowsToOpportunities(rows.slice(1), guessMapping(rows[0]));
-    expect(res[0].error).toBe("sin empresa");
-    expect(res[1].error).toContain("estado desconocido");
+    expect(res[0].error?.key).toBe("csvf.errNoCompany");
+    expect(res[1].error?.key).toBe("csvf.errUnknownStatus");
+    expect(res[1].error?.vars?.status).toBe("EstadoRaro");
     expect(res[0].input).toBeUndefined();
   });
 });

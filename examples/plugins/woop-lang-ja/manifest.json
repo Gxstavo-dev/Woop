@@ -1,0 +1,8 @@
+{
+  "id": "woop-lang-ja",
+  "name": "日本語",
+  "version": "1.0.0",
+  "type": "lang",
+  "locale": "ja",
+  "file": "ja.json"
+}

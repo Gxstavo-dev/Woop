@@ -112,6 +112,18 @@ function toStringMap(value: unknown): Record<string, string> {
   return out;
 }
 
+/**
+ * Los strings vacíos de un pack se tratan como ausentes: no deben sobrescribir
+ * una traducción válida ni ocultar el fallback al idioma base.
+ */
+function toLangStrings(value: unknown): Record<string, string> {
+  const out = toStringMap(value);
+  for (const [key, text] of Object.entries(out)) {
+    if (!text.trim()) delete out[key];
+  }
+  return out;
+}
+
 function toStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((v): v is string => typeof v === "string");
@@ -157,21 +169,28 @@ export const usePlugins = create<PluginState>((set) => ({
           if (typeof manifest.file !== "string") continue;
           const file = manifest.file;
           const id = typeof manifest.id === "string" ? manifest.id : entry.name;
+          const rawName =
+            typeof manifest.name === "string" ? manifest.name.trim() : "";
+          const locale =
+            typeof manifest.locale === "string" ? manifest.locale.trim() : "";
           const name =
-            typeof manifest.name === "string" ? manifest.name : id;
+            rawName ||
+            (manifest.type === "lang" && locale
+              ? locale.toUpperCase()
+              : id);
           const version =
             typeof manifest.version === "string" ? manifest.version : undefined;
           const folder = entry.name;
 
-          if (manifest.type === "lang" && typeof manifest.locale === "string") {
+          if (manifest.type === "lang" && locale) {
             plugins.push({
               kind: "lang",
               id,
               name,
               version,
               folder,
-              locale: manifest.locale,
-              strings: toStringMap(
+              locale,
+              strings: toLangStrings(
                 await readJson(await join(base, file)),
               ),
             });
@@ -371,7 +390,7 @@ export function fontCss(
   const parts: string[] = [];
   if (sans)
     parts.push(
-      `body{font-family:${sans},system-ui,-apple-system,"Segoe UI",sans-serif;}`,
+      `body{font-family:${sans},"Noto Sans JP Variable",system-ui,-apple-system,"Segoe UI",sans-serif;}`,
     );
   if (mono)
     parts.push(
@@ -399,13 +418,4 @@ export function offerTemplates(
     }
   }
   return out;
-}
-
-/** Resuelve el pack de idioma aplicable a un locale BCP-47 (exacto, luego prefijo). */
-export function packForLocale(
-  packs: Record<string, Record<string, string>>,
-  locale: string | undefined,
-): Record<string, string> | undefined {
-  if (!locale) return undefined;
-  return packs[locale] ?? packs[locale.split("-")[0]];
 }

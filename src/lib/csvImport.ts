@@ -2,6 +2,7 @@
 // y validación fila a fila con resumen de errores.
 
 import type { FreelanceInput, OpportunityInput, OpportunityStatus, OpportunityType, PaymentStatus, SalaryPeriod } from "../db/types";
+import type { TranslationKey } from "../i18n/translations";
 import { normalizeLegacyStatus, OPPORTUNITY_STATUSES } from "../domain/status";
 
 export type CsvField =
@@ -143,11 +144,16 @@ function normDate(v: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
+export interface CsvRowError {
+  key: TranslationKey;
+  vars?: Record<string, string | number>;
+}
+
 export interface CsvRowResult {
   input?: OpportunityInput;
   /** Detalles freelance si la fila trae columnas de freelance. */
   freelance?: FreelanceInput;
-  error?: string;
+  error?: CsvRowError;
   rowNumber: number; // 1-based incluyendo encabezado
 }
 
@@ -166,17 +172,21 @@ export function rowsToOpportunities(
     };
 
     const company = get("company_name");
-    if (!company) return { error: "sin empresa", rowNumber };
+    if (!company) return { error: { key: "csvf.errNoCompany" }, rowNumber };
 
     const salaryRaw = get("salary_amount").replace(/[^\d.,-]/g, "").replace(",", ".");
     const salary = salaryRaw ? Number(salaryRaw) : null;
     if (salaryRaw && (!Number.isFinite(salary) || (salary ?? 0) < 0)) {
-      return { error: "salario no numérico", rowNumber };
+      return { error: { key: "csvf.errSalaryNotNumber" }, rowNumber };
     }
 
     const statusRaw = get("status");
     const status = statusRaw ? normStatus(statusRaw) : null;
-    if (statusRaw && !status) return { error: `estado desconocido: ${statusRaw}`, rowNumber };
+    if (statusRaw && !status)
+      return {
+        error: { key: "csvf.errUnknownStatus", vars: { status: statusRaw } },
+        rowNumber,
+      };
 
     const fav = get("is_favorite").toLowerCase();
     const input: OpportunityInput = {

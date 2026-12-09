@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import { useT } from "../../i18n/useT";
 
 interface Props {
   filled: boolean;
@@ -15,12 +16,13 @@ export default function FavoriteStar({
   className = "",
   stopPropagation = true,
 }: Props) {
+  const t = useT();
   return (
     <span
       role="button"
       tabIndex={0}
       aria-pressed={filled}
-      title={filled ? "Quitar de favoritos" : "Marcar como favorito"}
+      title={filled ? t("detail.favoriteRemove") : t("detail.favoriteAdd")}
       onClick={(e) => {
         if (stopPropagation) e.stopPropagation();
         onToggle();

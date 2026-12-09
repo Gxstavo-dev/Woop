@@ -7,6 +7,7 @@ import {
   rowsToOpportunities,
   type ColumnMapping,
   type CsvField,
+  type CsvRowResult,
 } from "../lib/csvImport";
 import { createOpportunity } from "../db/opportunities";
 import { upsertFreelanceDetails } from "../db/freelance";
@@ -56,6 +57,8 @@ export default function CsvImportPanel({ onDone }: Props) {
   );
   const validCount = results.filter((r) => r.input).length;
   const errorCount = results.length - validCount;
+  const errorText = (r: CsvRowResult) =>
+    r.error ? t(r.error.key, r.error.vars) : "";
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -147,7 +150,7 @@ export default function CsvImportPanel({ onDone }: Props) {
                 .slice(0, 10)
                 .map((r) => (
                   <li key={r.rowNumber}>
-                    {t("csvf.rowError", { row: r.rowNumber, error: r.error ?? "" })}
+                    {t("csvf.rowError", { row: r.rowNumber, error: errorText(r) })}
                   </li>
                 ))}
               {errorCount > 10 && <li>…</li>}
@@ -161,7 +164,7 @@ export default function CsvImportPanel({ onDone }: Props) {
                   <tr key={r.rowNumber} className={r.error ? "text-red-400" : ""}>
                     <td className="px-2 py-1 text-neutral-400">{r.rowNumber}</td>
                     <td className="px-2 py-1">
-                      {r.input?.company_name ?? r.error}
+                      {r.input?.company_name ?? errorText(r)}
                     </td>
                     <td className="px-2 py-1 text-neutral-500">
                       {r.input?.status ?? ""}

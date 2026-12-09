@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
+import { useT } from "../../i18n/useT";
 import {
   ensureTag,
   getOpportunityTags,
@@ -20,6 +21,7 @@ interface Props {
  * existentes y creación con Enter. Persiste vía opportunity_tags.
  */
 export default function TagsEditor({ opportunityId, onChanged }: Props) {
+  const t = useT();
   const [allTags, setAllTags] = useState<TagWithCount[]>([]);
   const [current, setCurrent] = useState<Tag[]>([]);
   const [query, setQuery] = useState("");
@@ -49,7 +51,7 @@ export default function TagsEditor({ opportunityId, onChanged }: Props) {
     return () => window.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  const currentIds = useMemo(() => new Set(current.map((t) => t.id)), [current]);
+  const currentIds = useMemo(() => new Set(current.map((tag) => tag.id)), [current]);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -113,7 +115,7 @@ export default function TagsEditor({ opportunityId, onChanged }: Props) {
             {tag.name}
             <button
               onClick={() => void toggle(tag)}
-              aria-label={`Quitar ${tag.name}`}
+              aria-label={t("detail.tagRemove", { name: tag.name })}
               className="cursor-pointer rounded-full p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-700"
             >
               <X size={11} />
@@ -128,7 +130,7 @@ export default function TagsEditor({ opportunityId, onChanged }: Props) {
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
-          placeholder="+ etiqueta"
+          placeholder={t("detail.tagPlaceholder")}
           className="h-6 w-24 bg-transparent text-[12px] outline-none placeholder:text-neutral-400"
         />
       </div>
@@ -159,7 +161,7 @@ export default function TagsEditor({ opportunityId, onChanged }: Props) {
               >
                 <Plus size={13} />
                 <span className="flex-1 truncate">
-                  Crear «{query.trim()}»
+                  {t("detail.tagCreate", { name: query.trim() })}
                 </span>
               </button>
             </li>

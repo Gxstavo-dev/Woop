@@ -223,7 +223,7 @@ export function computeStats(opps: OppRow[], activity: ActivityRow[]): StatsResu
   // Fuentes por dominio.
   const byDomain = new Map<string, number>();
   for (const o of opps) {
-    const d = domainOf(o.source_url) ?? "(sin link)";
+    const d = domainOf(o.source_url) ?? "";
     byDomain.set(d, (byDomain.get(d) ?? 0) + 1);
   }
   const sources = [...byDomain.entries()]

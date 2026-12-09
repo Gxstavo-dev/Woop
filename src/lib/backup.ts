@@ -5,6 +5,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { exportAllData, getAllSettings, listRawEvents, setSetting, type ExportPayload } from "../db";
+import { translate } from "../i18n/useT";
 import { buildICalendar, type IcsEventInput } from "./ics";
 
 export const BACKUP_PREFIX = "woop-backup-";
@@ -110,7 +111,7 @@ export async function encryptBackup(payload: ExportPayload, password: string): P
 export async function decryptBackup(raw: string, password: string): Promise<ExportPayload> {
   const env = JSON.parse(raw) as EncryptedBackup;
   if (env.woop_backup !== 1 || env.enc !== "AES-GCM") {
-    throw new Error("formato de respaldo desconocido");
+    throw new Error(translate("backup.errUnknownFormat"));
   }
   const key = await deriveKey(password, unb64(env.salt), env.iter);
   const plain = await crypto.subtle.decrypt(
@@ -143,7 +144,7 @@ export async function runBackup(opts?: {
 }): Promise<{ file: string; encrypted: boolean }> {
   const settings = await getAllSettings();
   const dir = settings.backupDir;
-  if (!dir) throw new Error("sin carpeta de respaldo");
+  if (!dir) throw new Error(translate("backup.errNoFolder"));
   const keep = Math.max(1, parseInt(settings.backupKeep, 10) || 10);
 
   const payload = await exportAllData();
@@ -236,7 +237,7 @@ export async function readBackupPreview(path: string): Promise<{
 /** Descifra (si hace falta) y devuelve el payload listo para importAllData. */
 export async function loadBackupPayload(raw: string, password?: string): Promise<ExportPayload> {
   if (isEncryptedBackup(raw)) {
-    if (!password) throw new Error("se requiere contraseña");
+    if (!password) throw new Error(translate("backup.errPasswordRequired"));
     return decryptBackup(raw, password);
   }
   return JSON.parse(raw) as ExportPayload;

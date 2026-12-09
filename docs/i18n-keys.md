@@ -1,9 +1,8 @@
-# Claves de traducción (467)
+# Claves de traducción (547)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
-
-## nav (8)
+## nav (11)
 
 - `nav.newOffer`
 - `nav.search`
@@ -13,16 +12,36 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `nav.trash`
 - `nav.payments`
 - `nav.settings`
+- `nav.dashboard`
+- `nav.home`
+- `nav.views`
 
-## common (7)
+## home (12)
+
+- `home.metric.total`
+- `home.metric.totalHint`
+- `home.metric.week`
+- `home.metric.weekHint`
+- `home.metric.active`
+- `home.metric.activeHint`
+- `home.metric.followUps`
+- `home.metric.followUpsHint`
+- `home.activity`
+- `home.goal`
+- `home.calendar`
+- `home.viewAll`
+
+## common (9)
 
 - `common.cancel`
 - `common.save`
 - `common.loading`
 - `common.back`
 - `common.close`
+- `common.open`
 - `common.edit`
 - `common.delete`
+- `common.saved`
 
 ## status (8)
 
@@ -47,11 +66,17 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `statusPlural.rejected`
 - `statusPlural.withdrawn`
 
-## type (3)
+## type (5)
 
 - `type.job`
 - `type.freelance`
 - `type.jobOffer`
+- `type.plural.job`
+- `type.plural.freelance`
+
+## sidebar (1)
+
+- `sidebar.empty`
 
 ## period (6)
 
@@ -112,12 +137,14 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `search.noResults`
 - `search.empty`
 
-## list (2)
+## list (4)
 
 - `list.title`
 - `list.empty`
+- `list.scrollLeft`
+- `list.scrollRight`
 
-## detail (14)
+## detail (26)
 
 - `detail.title`
 - `detail.requirements`
@@ -127,11 +154,23 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `detail.delete`
 - `detail.confirmDelete`
 - `detail.statusAria`
+- `detail.tagPlaceholder`
+- `detail.tagCreate`
+- `detail.tagRemove`
+- `detail.favoriteAdd`
+- `detail.favoriteRemove`
 - `detail.tab.summary`
 - `detail.tab.history`
 - `detail.tab.contacts`
 - `detail.tab.attachments`
 - `detail.notes`
+- `detail.recentActivity`
+- `detail.viewHistory`
+- `detail.noActivity`
+- `detail.activityCount`
+- `detail.appliedAgo`
+- `detail.quickNote`
+- `detail.quickNoteAdd`
 - `detail.tab.events`
 
 ## create (23)
@@ -160,7 +199,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `create.autofill_partial`
 - `create.autofill_fail`
 
-## csvf (26)
+## csvf (29)
 
 - `csvf.id`
 - `csvf.choose`
@@ -181,6 +220,9 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `csvf.confirm`
 - `csvf.importing`
 - `csvf.done`
+- `csvf.errNoCompany`
+- `csvf.errSalaryNotNumber`
+- `csvf.errUnknownStatus`
 - `csvf.client`
 - `csvf.rateType`
 - `csvf.rate`
@@ -215,21 +257,39 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `data.dangerButton`
 - `data.exportIcs`
 
-## stats (22)
+## stats (40)
 
+- `stats.overview`
+- `stats.overviewSub`
+- `stats.weekSummary`
+- `stats.rates`
+- `stats.ratesFoot`
+- `stats.thisWeekTitle`
+- `stats.interviewShort`
+- `stats.successShort`
+- `stats.sinceApplied`
 - `stats.applied`
 - `stats.responseRate`
 - `stats.interviewRate`
 - `stats.successRate`
 - `stats.avgResponse`
+- `stats.avgShort`
+- `stats.medianShort`
+- `stats.response`
 - `stats.medianResponse`
 - `stats.days`
+- `stats.dayUnit`
 - `stats.funnel`
 - `stats.weekly`
+- `stats.weeksTotal`
+- `stats.thisWeek`
 - `stats.sources`
+- `stats.noLink`
 - `stats.salaries`
+- `stats.salariesShort`
 - `stats.count`
 - `stats.empty`
+- `stats.moreSources`
 - `stats.perMonth`
 - `stats.salaryNote`
 - `stats.range.7d`
@@ -299,7 +359,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `payStatus.partial`
 - `payStatus.paid`
 
-## payments (9)
+## payments (12)
 
 - `payments.title`
 - `payments.pending`
@@ -307,11 +367,28 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `payments.pendingOnly`
 - `payments.allClients`
 - `payments.allCurrencies`
-- `payments.monthly`
+- `payments.heatmap`
+- `payments.heatHint`
+- `payments.less`
+- `payments.more`
 - `payments.noPayments`
 - `payments.empty`
 
-## backup (28)
+## right (11)
+
+- `right.pendingChip`
+- `right.log`
+- `right.logEmpty`
+- `right.logApplied`
+- `right.logStatus`
+- `right.logEvent`
+- `right.logCreated`
+- `right.emptyPayments`
+- `right.openPayments`
+- `right.hidePanel`
+- `right.showPanel`
+
+## backup (31)
 
 - `backup.title`
 - `backup.folder`
@@ -341,6 +418,9 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `backup.chooseFile`
 - `backup.restoreEncrypted`
 - `backup.restoreSummary`
+- `backup.errUnknownFormat`
+- `backup.errNoFolder`
+- `backup.errPasswordRequired`
 
 ## settings (4)
 
@@ -512,10 +592,8 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `attachments.label`
 - `attachments.open`
 
-## filters (3)
+## filters (1)
 
-- `filters.allTags`
-- `filters.byTag`
 - `filters.favoritesOnly`
 
 ## events (22)
@@ -543,7 +621,7 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `events.exportIcs`
 - `events.empty`
 
-## notify (6)
+## notify (13)
 
 - `notify.permission`
 - `notify.permissionDesc`
@@ -551,6 +629,13 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `notify.permDenied`
 - `notify.permDefault`
 - `notify.permUnsupported`
+- `notify.followUpTitle`
+- `notify.followUpBody`
+- `notify.paymentDueTitle`
+- `notify.paymentOverdue`
+- `notify.paymentUpcoming`
+- `notify.weeklyGoalTitle`
+- `notify.weeklyGoalBody`
 
 ## followUp (21)
 
@@ -613,3 +698,9 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `update.later`
 - `update.install`
 - `update.installing`
+
+## window (3)
+
+- `window.close`
+- `window.minimize`
+- `window.maximize`

@@ -15,6 +15,7 @@ import {
   listFollowUps,
   parseFollowUpStatuses,
 } from "../db";
+import { translate } from "../i18n/useT";
 import { weeklyGoalStatus } from "./weeklyGoal";
 
 const TICK_MS = 30_000;
@@ -88,8 +89,11 @@ async function tick(): Promise<void> {
         notified.add(key);
         changed = true;
         sendNotification({
-          title: `woop — seguimiento pendiente`,
-          body: `${c.opportunity.company_name}: sin respuesta hace ${c.daysSilent} días`,
+          title: translate("notify.followUpTitle"),
+          body: translate("notify.followUpBody", {
+            company: c.opportunity.company_name,
+            days: c.daysSilent,
+          }),
         });
       }
       if (changed) saveNotifiedSet(notified);
@@ -111,12 +115,16 @@ async function tick(): Promise<void> {
         const daysLeft = Math.ceil(
           (new Date(j.due_date!).getTime() - Date.now()) / 86_400_000,
         );
+        const client = j.client_name || j.company_name;
         sendNotification({
-          title: "woop — cobro por vencer",
+          title: translate("notify.paymentDueTitle"),
           body:
             daysLeft < 0
-              ? `${j.client_name || j.company_name}: venció hace ${-daysLeft} día(s)`
-              : `${j.client_name || j.company_name}: vence en ${daysLeft} día(s)`,
+              ? translate("notify.paymentOverdue", {
+                  client,
+                  days: -daysLeft,
+                })
+              : translate("notify.paymentUpcoming", { client, days: daysLeft }),
         });
       }
       if (changed) saveNotifiedSet(notified);
@@ -132,8 +140,11 @@ async function tick(): Promise<void> {
         if (!localStorage.getItem(key)) {
           localStorage.setItem(key, "1");
           sendNotification({
-            title: "woop — meta semanal",
-            body: `Llevas ${wg.appliedThisWeek}/${wg.goal} postulaciones esta semana`,
+            title: translate("notify.weeklyGoalTitle"),
+            body: translate("notify.weeklyGoalBody", {
+              applied: wg.appliedThisWeek,
+              goal: wg.goal,
+            }),
           });
         }
       }

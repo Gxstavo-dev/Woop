@@ -1,8 +1,21 @@
-# woop
+<p align="center">
+  <img src="src/assets/logo.svg" width="64" alt="woop logo" />
+</p>
 
-App de escritorio para dar seguimiento a **oportunidades laborales y freelance**. Registra ofertas, controla su estado, anota eventos y visualiza tu actividad — todo local, sin nube ni cuentas.
+<h1 align="center">woop</h1>
 
-![stack](https://img.shields.io/badge/Tauri%202-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind%20v4-orange)
+<p align="center">
+  App de escritorio para dar seguimiento a <strong>oportunidades laborales y freelance</strong>.<br />
+  Registra ofertas, controla su estado, anota eventos y visualiza tu actividad — todo local, sin nube ni cuentas.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Tauri%202-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind%20v4-orange" alt="stack" />
+</p>
+
+<p align="center">
+  <img src="src/assets/woopmokup.png" alt="Vista de woop" width="100%" />
+</p>
 
 ## Qué puedes hacer
 

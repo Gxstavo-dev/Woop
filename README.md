@@ -17,6 +17,18 @@
   <img src="src/assets/woopmokup.png" alt="Vista de woop" width="100%" />
 </p>
 
+## Idiomas soportados
+
+| Idioma | Vista | Idioma | Vista |
+|---|---|---|---|
+| Español | <img src="src/assets/woopmokVS.png" alt="woop en español" width="100%" /> | Inglés | <img src="src/assets/woopmokupENG.png" alt="woop in English" width="100%" /> |
+| Alemán | <img src="src/assets/woopmokDEU.png" alt="woop auf Deutsch" width="100%" /> | Francés | <img src="src/assets/woopmokupFR.png" alt="woop en français" width="100%" /> |
+| Italiano | <img src="src/assets/woopmokITAL.png" alt="woop in italiano" width="100%" /> | Neerlandés | <img src="src/assets/woopmokNED.png" alt="woop in het Nederlands" width="100%" /> |
+| Polaco | <img src="src/assets/woopmokPOL.png" alt="woop po polsku" width="100%" /> | Portugués (Brasil) | <img src="src/assets/woopmokBRA.png" alt="woop em português" width="100%" /> |
+| Turco | <img src="src/assets/woopmokTK.png" alt="woop Türkçe" width="100%" /> | Árabe | <img src="src/assets/woopmokARB.png" alt="woop بالعربية" width="100%" /> |
+| Griego | <img src="src/assets/woopmokGRIEG.png" alt="woop στα ελληνικά" width="100%" /> | Coreano | <img src="src/assets/woopmokupKO.png" alt="woop 한국어" width="100%" /> |
+| Japonés | <img src="src/assets/woopmokJP.png" alt="woop 日本語" width="100%" /> | Checo | Sin mockup todavía |
+
 ## Qué puedes hacer
 
 - **Ofertas**: crea y edita ofertas de trabajo/freelance con empresa, enlace, ubicación, salario por periodo, beneficios y requisitos.

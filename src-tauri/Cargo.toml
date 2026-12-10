@@ -3,7 +3,7 @@ name = "woop"
 version = "0.1.0"
 description = "Local-first job and freelance opportunity tracker"
 authors = ["Gxstavo-dev"]
-license = "MIT"
+license = "GPL-3.0-only"
 repository = "https://github.com/gxstavo-dev/woop"
 edition = "2024"
 

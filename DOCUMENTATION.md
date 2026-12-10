@@ -108,4 +108,4 @@ Documentación para contribuidores: [docs/README.md](docs/README.md).
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+GPL-3.0-only — ver [LICENSE](LICENSE).

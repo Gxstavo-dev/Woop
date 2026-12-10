@@ -75,4 +75,4 @@ Todo en SQLite local (`~/.config/dev.gxstavo.woop/woop.db` en Linux); los plugin
 
 ## Licencia
 
-[MIT](LICENSE) © 2026 Gxstavo-dev
+[GPL-3.0-only](LICENSE) © 2026 Gxstavo-dev

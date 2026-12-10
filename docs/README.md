@@ -14,3 +14,4 @@ App de escritorio para dar seguimiento a oportunidades laborales (Tauri 2 + Reac
 - [Respaldo y calendario externo](backup.md) — backup automático a carpeta, cifrado opcional, `woop-eventos.ics`.
 - [Roadmap](roadmap.md) — alcance implementado y decisiones fuera de alcance.
 - [Actualizaciones](updater.md) — updater firmado, claves minisign y publicación de `latest.json`.
+- [Release y firma](release.md) — workflow multiplataforma, secrets y publicación de versiones.

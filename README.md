@@ -16,14 +16,14 @@ App de escritorio para dar seguimiento a **oportunidades laborales y freelance**
 ## Personalización
 
 - **Temas**: claro/oscuro/sistema, color de acento y 8 temas completos por plugin (desde minimal porcelain hasta neon cyberpunk, algunos con CSS extra).
-- **Idiomas**: español e inglés integrados + 11 packs instalables (alemán, francés, portugués, italiano, neerlandés, polaco, turco, checo, árabe, griego, coreano).
+- **Idiomas**: español e inglés integrados + 12 packs instalables (alemán, francés, portugués, italiano, neerlandés, polaco, turco, checo, árabe, griego, coreano, japonés).
 - **Snippets, plantillas y fuentes** personalizables por plugin.
 
 ## Plugins
 
 Sistema de extensiones por archivos JSON — **sin ejecución de código**, seguro por diseño. 5 tipos: `lang`, `theme`, `font`, `snippets`, `template`.
 
-22 plugins de ejemplo en [`examples/plugins/`](examples/plugins/) — instálalos desde **Opciones → Plugins → Instalar plugins…** (multi-selección).
+23 plugins de ejemplo en [`examples/plugins/`](examples/plugins/) — instálalos desde **Tienda** o desde **Opciones → Plugins → Instalar plugins…** (multi-selección).
 
 Docs completas: [DOCUMENTATION.md](DOCUMENTATION.md) · [docs/plugins.md](docs/plugins.md)
 
@@ -42,7 +42,7 @@ pnpm build              # build frontend
 
 ## Datos
 
-Todo en SQLite local (`~/.local/share/com.ale.woop/`). Exporta/importa backups JSON desde Opciones → Datos.
+Todo en SQLite local (`~/.config/dev.gxstavo.woop/woop.db` en Linux); los plugins viven en `~/.local/share/dev.gxstavo.woop/plugins/`. Exporta/importa backups JSON desde Opciones → Datos.
 
 > **Red**: la única conexión automática es la comprobación de actualizaciones al iniciar (desactivable en Opciones → General). Todo lo demás es local; la única otra red es el autocompletado de enlaces que tú solicitas manualmente.
 

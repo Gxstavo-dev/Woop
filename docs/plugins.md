@@ -8,13 +8,13 @@ Sistema de extensiones por archivos JSON. **No ejecutan código** — solo datos
 <appData>/plugins/<nombre-plugin>/
 ```
 
-En Linux: `~/.local/share/com.ale.woop/plugins/` (el `appDataDir` de Tauri). Se escanea al iniciar la app (`usePlugins().load()` en `App.tsx`). Plugins inválidos o ilegibles se omiten silenciosamente.
+En Linux: `~/.local/share/dev.gxstavo.woop/plugins/` (el `appDataDir` de Tauri). Se escanea al iniciar la app (`usePlugins().load()` en `App.tsx`). Plugins inválidos o ilegibles se omiten silenciosamente.
 
 Ejemplos listos para copiar: `examples/plugins/` en el repo.
 
 ```bash
-mkdir -p ~/.local/share/com.ale.woop/plugins
-cp -r examples/plugins/* ~/.local/share/com.ale.woop/plugins/
+mkdir -p ~/.local/share/dev.gxstavo.woop/plugins
+cp -r examples/plugins/* ~/.local/share/dev.gxstavo.woop/plugins/
 ```
 
 ## Manifest
@@ -54,7 +54,7 @@ Todo plugin necesita `manifest.json`:
 ```
 
 - Las claves son las mismas de `src/i18n/translations.ts` (`seccion.clave`) — la lista completa está en [i18n-keys.md](i18n-keys.md).
-- **Parcial permitido**: las claves ausentes (o con valor vacío) caen al idioma base (es para locales `es*`, en para el resto) — un pack al 30% ya funciona. Un pack completo tiene 547 claves; ver [i18n-keys.md](i18n-keys.md).
+- **Parcial permitido**: las claves ausentes (o con valor vacío) caen al idioma base (es para locales `es*`, en para el resto) — un pack al 30% ya funciona. Un pack completo tiene 550 claves; ver [i18n-keys.md](i18n-keys.md).
 - Resolución de locale: match exacto (`fr-FR`) → prefijo (`fr`) → base. No distingue mayúsculas ni `_`/`-`.
 - El idioma aparece automáticamente en **Opciones → General → Idioma** con el `name` del manifest.
 - La app guarda la elección en `settings.locale` como cualquier idioma.
@@ -141,13 +141,13 @@ Todo plugin necesita `manifest.json`:
 
 | Plugin | Tipo | Qué hace |
 |---|---|---|
-| `examples/plugins/woop-lang-de` | lang | Alemán completo (547 claves) |
-| `examples/plugins/woop-lang-fr` | lang | Francés completo (547 claves) |
-| `examples/plugins/woop-lang-pt-br` | lang | Portugués de Brasil completo (547 claves) |
-| `examples/plugins/woop-lang-it` | lang | Italiano completo (547 claves) |
-| `examples/plugins/woop-lang-nl` | lang | Neerlandés completo (547 claves) |
-| `examples/plugins/woop-lang-pl` | lang | Polaco completo (547 claves) |
-| `examples/plugins/woop-lang-ja` | lang | Japonés completo (547 claves) |
+| `examples/plugins/woop-lang-de` | lang | Alemán completo (550 claves) |
+| `examples/plugins/woop-lang-fr` | lang | Francés completo (550 claves) |
+| `examples/plugins/woop-lang-pt-br` | lang | Portugués de Brasil completo (550 claves) |
+| `examples/plugins/woop-lang-it` | lang | Italiano completo (550 claves) |
+| `examples/plugins/woop-lang-nl` | lang | Neerlandés completo (550 claves) |
+| `examples/plugins/woop-lang-pl` | lang | Polaco completo (550 claves) |
+| `examples/plugins/woop-lang-ja` | lang | Japonés completo (550 claves) |
 | `examples/plugins/woop-lang-tr` | lang | Turco parcial (467 claves) |
 | `examples/plugins/woop-lang-cs` | lang | Checo parcial (467 claves) |
 | `examples/plugins/woop-lang-ar` | lang | Árabe parcial (467 claves) |

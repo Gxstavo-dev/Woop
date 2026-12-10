@@ -5,7 +5,7 @@
 - **Shell**: Tauri 2 (`src-tauri/`, Rust). Ventana sin decoraciones; `TitleBar` usa `data-tauri-drag-region`.
 - **Frontend**: React 19 + TypeScript (strict) + Vite + Tailwind CSS v4.
 - **Estado**: Zustand, un store por dominio en `src/store/`.
-- **Datos**: SQLite en `~/.config/com.ale.woop/woop.db` a través de `@tauri-apps/plugin-sql`.
+- **Datos**: SQLite en `~/.config/dev.gxstavo.woop/woop.db` a través de `@tauri-apps/plugin-sql`.
 - **i18n**: propio, sin dependencias (`src/i18n/`).
 - **Plugins**: carga de JSON externos desde `<appData>/plugins/` (`src/plugins.ts`).
 
@@ -19,7 +19,7 @@ src/
   plugins.ts               # loader de plugins (5 tipos: lang/theme/snippets/
                            # font/template)
   i18n/
-    translations.ts        # diccionario es/en (~195 claves)
+    translations.ts        # diccionario es/en (550 claves)
     useT.ts                # useT(), useLocale(), useCssVar()
   domain/
     status.ts              # pipeline de estados (8) + metadatos/UI + tests

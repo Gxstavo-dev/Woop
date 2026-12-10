@@ -5,7 +5,7 @@ woop usa `tauri-plugin-updater`. Al iniciar, si `autoUpdate` está activo
 la app consulta el endpoint configurado en `tauri.conf.json`:
 
 ```
-https://github.com/ale/woop/releases/latest/download/latest.json
+https://github.com/gxstavo-dev/woop/releases/latest/download/latest.json
 ```
 
 Si hay una versión nueva, aparece un diálogo con las notas de la versión y el
@@ -64,15 +64,14 @@ podrán publicar más actualizaciones firmadas.
      "platforms": {
        "linux-x86_64": {
          "signature": "<contenido del .sig>",
-         "url": "https://github.com/ale/woop/releases/download/v0.2.0/woop_0.2.0_amd64.AppImage.tar.gz"
+         "url": "https://github.com/gxstavo-dev/woop/releases/download/v0.2.0/woop_0.2.0_amd64.AppImage.tar.gz"
        }
      }
    }
    ```
 
-   `tauri build` puede generarlo con `--config` o manualmente; para
-   Windows/macOS añade las claves `windows-x86_64` y `darwin-aarch64` /
-   `darwin-x86_64` con sus URLs y firmas.
+   `tauri build` puede generarlo con `--config` o manualmente. Por ahora solo
+   se publica Linux, así que `latest.json` solo necesita `linux-x86_64`.
 
 5. Subir `latest.json` al release (asset llamado exactamente `latest.json`)
    para que la URL `releases/latest/download/latest.json` lo sirva.

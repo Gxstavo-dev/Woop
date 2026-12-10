@@ -1,4 +1,4 @@
-# Claves de traducción (547)
+# Claves de traducción (550)
 
 Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 
@@ -374,9 +374,10 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `payments.noPayments`
 - `payments.empty`
 
-## right (11)
+## right (12)
 
 - `right.pendingChip`
+- `right.store`
 - `right.log`
 - `right.logEmpty`
 - `right.logApplied`
@@ -503,6 +504,11 @@ Referencia para crear lang packs. Generado desde `src/i18n/translations.ts`.
 - `plugins.install`
 - `plugins.openFolder`
 - `plugins.installFailed`
+
+## store (2)
+
+- `store.install`
+- `store.installed`
 
 ## salary (4)
 

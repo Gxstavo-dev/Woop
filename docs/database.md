@@ -1,6 +1,6 @@
 # Base de datos
 
-SQLite vía `tauri-plugin-sql`. La conexión es `sqlite:woop.db` (resuelve a `~/.config/com.ale.woop/woop.db`); `getDb()` en `src/db/client.ts` es un singleton que activa `PRAGMA foreign_keys = ON`.
+SQLite vía `tauri-plugin-sql`. La conexión es `sqlite:woop.db` (resuelve a `~/.config/dev.gxstavo.woop/woop.db`); `getDb()` en `src/db/client.ts` es un singleton que activa `PRAGMA foreign_keys = ON`.
 
 ## Tablas (migración 001)
 

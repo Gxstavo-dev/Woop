@@ -46,7 +46,7 @@ La pantalla principal tiene un layout fijo con paneles:
 ### Personalización
 
 - **Temas**: claro/oscuro/sistema + color de acento personalizado + **temas por plugin** (8 incluidos: Ocean, Sunset, Midnight, Porcelain, Forest, Neon Nights, Solar Dusk, Brutal — algunos con CSS extra).
-- **Idiomas**: es + en integrados; 11 packs de idioma instalables (de, fr, pt-BR, it, nl, pl, tr, cs, ar, el, ko).
+- **Idiomas**: es + en integrados; 12 packs de idioma instalables (de, fr, pt-BR, it, nl, pl, tr, cs, ar, el, ko, ja).
 - **Snippets, plantillas y fuentes** personalizables por plugin.
 
 ## Sistema de plugins
@@ -57,7 +57,7 @@ Tipos soportados:
 
 | Tipo | Qué aporta |
 |---|---|
-| `lang` | Pack de idioma (175 claves, fallback automático) |
+| `lang` | Pack de idioma (550 claves en la base actual, fallback automático) |
 | `theme` | Tema de color: variables `--c-*` + CSS extra opcional |
 | `font` | Familia tipográfica del sistema (sans/mono) |
 | `snippets` | Autocompletado de beneficios/requisitos |
@@ -91,7 +91,7 @@ src/
   stores/        Estado global (Zustand)
   db/            Capa de acceso a SQLite
 src-tauri/       Backend Rust: ventana, validación de plugins, SQL
-examples/plugins/ 22 plugins de ejemplo listos para instalar
+examples/plugins/ 23 plugins de ejemplo listos para instalar
 docs/            Documentación técnica (arquitectura, db, i18n, plugins…)
 ```
 

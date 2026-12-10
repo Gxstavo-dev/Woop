@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
@@ -10,11 +10,13 @@ import {
   Plus,
   Search,
   Settings,
+  Store,
   Trash2,
   Wallet,
 } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
 import { useOpportunitiesStore } from "../store/useOpportunities";
+import { useToastStore } from "../store/useToastStore";
 import { useLocale, useT } from "../i18n/useT";
 import { compactMoney, relativeTime } from "../utils/time";
 import TrafficLights from "./TrafficLights";
@@ -100,6 +102,19 @@ function OpportunityItem({
   const t = useT();
   const locale = useLocale();
   const openDetail = useDrawerStore((s) => s.openDetail);
+  const close = useDrawerStore((s) => s.close);
+  const remove = useOpportunitiesStore((s) => s.remove);
+  const restore = useOpportunitiesStore((s) => s.restore);
+  const pushToast = useToastStore((s) => s.push);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const gesture = useRef<{
+    x: number;
+    y: number;
+    pointerId: number;
+    active: boolean;
+  } | null>(null);
+  const suppressClick = useRef(false);
 
   const lastTouch =
     followUp?.lastTouch ?? opp.status_changed_at ?? opp.applied_at;
@@ -109,59 +124,141 @@ function OpportunityItem({
       ? `+${compactMoney(opp.salary_amount, opp.salary_currency, locale)}`
       : null;
 
+  const deleteOffer = async () => {
+    const id = opp.id;
+    try {
+      await remove(id);
+    } catch {
+      setDragX(0);
+      return;
+    }
+    if (selected) close();
+    pushToast({
+      message: t("trash.deleted", { name: opp.company_name }),
+      actionLabel: t("trash.undo"),
+      onAction: async () => {
+        await restore(id);
+      },
+    });
+  };
+
+  const endGesture = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const g = gesture.current;
+    if (!g || g.pointerId !== e.pointerId) return;
+    if (g.active) {
+      suppressClick.current = true;
+      window.setTimeout(() => {
+        suppressClick.current = false;
+      }, 0);
+      if (e.clientX - g.x <= -96) void deleteOffer();
+      else setDragX(0);
+      setDragging(false);
+    }
+    gesture.current = null;
+  };
+
   return (
-    <button
-      onClick={() => openDetail(opp.id)}
-      className={`group flex w-full items-start gap-2.5 rounded-[10px] px-2 py-[7px] text-left transition-colors ${
-        selected ? "bg-neutral-100" : "hover:bg-neutral-50"
-      }`}
-    >
-      <span className="mt-[2px] flex w-[14px] shrink-0 justify-center">
-        {followUp ? (
-          <span className="mt-[4px] size-[7px] rounded-full bg-amber-500" />
-        ) : (
-          <GitBranch
-            size={13}
-            strokeWidth={1.8}
-            className="mt-[1px] text-neutral-300"
-          />
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span
-            className={`min-w-0 flex-1 truncate text-[12.5px] ${
-              selected
-                ? "font-medium text-neutral-900"
-                : "font-medium text-neutral-700"
-            }`}
-          >
-            {opp.company_name}
+    <div className="relative overflow-hidden rounded-[10px]">
+      <div
+        aria-hidden="true"
+        style={{ opacity: Math.min(1, Math.abs(dragX) / 56) }}
+        className="absolute inset-y-0 right-0 flex items-center gap-1.5 bg-red-50 px-3 text-[10.5px] font-medium text-red-500"
+      >
+        <Trash2 size={12} strokeWidth={2} />
+        {t("common.delete")}
+      </div>
+      <button
+        onClick={() => {
+          if (suppressClick.current) {
+            suppressClick.current = false;
+            return;
+          }
+          openDetail(opp.id);
+        }}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          gesture.current = {
+            x: e.clientX,
+            y: e.clientY,
+            pointerId: e.pointerId,
+            active: false,
+          };
+          suppressClick.current = false;
+        }}
+        onPointerMove={(e) => {
+          const g = gesture.current;
+          if (!g || g.pointerId !== e.pointerId) return;
+          const dx = e.clientX - g.x;
+          const dy = e.clientY - g.y;
+          if (!g.active) {
+            if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+            g.active = true;
+            setDragging(true);
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          e.preventDefault();
+          setDragX(Math.max(-128, Math.min(0, dx)));
+        }}
+        onPointerUp={endGesture}
+        onPointerCancel={() => {
+          gesture.current = null;
+          setDragging(false);
+          setDragX(0);
+        }}
+        style={{ transform: `translateX(${dragX}px)` }}
+        className={`group relative flex w-full touch-pan-y items-start gap-2.5 rounded-[10px] px-2 py-[7px] text-left ${
+          dragging ? "" : "transition-transform duration-200"
+        } ${selected ? "bg-neutral-100" : "bg-surface hover:bg-neutral-50"}`}
+      >
+        <span className="mt-[2px] flex w-[14px] shrink-0 justify-center">
+          {followUp ? (
+            <span className="mt-[4px] size-[7px] rounded-full bg-amber-500" />
+          ) : (
+            <GitBranch
+              size={13}
+              strokeWidth={1.8}
+              className="mt-[1px] text-neutral-300"
+            />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span
+              className={`min-w-0 flex-1 truncate text-[12.5px] ${
+                selected
+                  ? "font-medium text-neutral-900"
+                  : "font-medium text-neutral-700"
+              }`}
+            >
+              {opp.company_name}
+            </span>
+            <span className="flex shrink-0 items-center gap-1">
+              {salary && (
+                <span
+                  className="pill-add"
+                  title={`${opp.salary_amount?.toLocaleString(locale)} ${opp.salary_currency}`}
+                >
+                  {salary}
+                </span>
+              )}
+              {followUp && (
+                <span
+                  className="pill-del"
+                  title={t("followUp.silentDays", {
+                    days: followUp.daysSilent,
+                  })}
+                >
+                  -{followUp.daysSilent}d
+                </span>
+              )}
+            </span>
           </span>
-          <span className="flex shrink-0 items-center gap-1">
-            {salary && (
-              <span
-                className="pill-add"
-                title={`${opp.salary_amount?.toLocaleString(locale)} ${opp.salary_currency}`}
-              >
-                {salary}
-              </span>
-            )}
-            {followUp && (
-              <span
-                className="pill-del"
-                title={t("followUp.silentDays", { days: followUp.daysSilent })}
-              >
-                -{followUp.daysSilent}d
-              </span>
-            )}
+          <span className="mt-0.5 block truncate text-[11px] text-neutral-400">
+            {subtitle}
           </span>
         </span>
-        <span className="mt-0.5 block truncate text-[11px] text-neutral-400">
-          {subtitle}
-        </span>
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }
 
@@ -196,6 +293,7 @@ export default function Nav() {
     openBoard,
     openStats,
     openPayments,
+    openStore,
     openTrash,
     close,
   } = useDrawerStore();
@@ -228,6 +326,7 @@ export default function Nav() {
       open: openStats,
     },
     { key: "payments", label: t("nav.payments"), icon: Wallet, open: openPayments },
+    { key: "store", label: t("right.store"), icon: Store, open: openStore },
   ];
 
   const followUpMap = new Map(followUps.map((f) => [f.opportunity.id, f]));
@@ -246,10 +345,7 @@ export default function Nav() {
 
   return (
     <nav className="flex h-full w-[280px] shrink-0 flex-col border-r border-line bg-surface">
-      <div
-        data-tauri-drag-region
-        className="flex h-11 shrink-0 items-center gap-3 px-3"
-      >
+      <div className="flex h-11 shrink-0 items-center gap-3 px-3">
         <TrafficLights />
         <button
           onClick={close}
@@ -263,6 +359,7 @@ export default function Nav() {
           <Home size={13} strokeWidth={1.8} />
           {t("nav.home")}
         </button>
+        <span data-tauri-drag-region className="h-full flex-1" />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">

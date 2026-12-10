@@ -3,6 +3,7 @@ import OpportunitiesListDrawer from "./drawers/OpportunitiesListDrawer";
 import KanbanDrawer from "./drawers/KanbanDrawer";
 import StatsDrawer from "./drawers/StatsDrawer";
 import PaymentsDrawer from "./drawers/PaymentsDrawer";
+import PluginStoreDrawer from "./drawers/PluginStoreDrawer";
 import CompareDrawer from "./drawers/CompareDrawer";
 import CreateOfferDrawer from "./drawers/CreateOfferDrawer";
 import OpportunityDetailDrawer from "./drawers/OpportunityDetailDrawer";
@@ -59,6 +60,8 @@ export default function Content(props: ContentProps) {
         return <StatsDrawer />;
       case "payments":
         return <PaymentsDrawer />;
+      case "store":
+        return <PluginStoreDrawer />;
       case "compare":
         return <CompareDrawer />;
       case "create":

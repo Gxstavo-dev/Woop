@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Check, ChevronRight, Sparkles } from "lucide-react";
+import {
+  Activity,
+  Banknote,
+  Briefcase,
+  CalendarDays,
+  Check,
+  FileText,
+  Gift,
+  Link2,
+  MapPin,
+} from "lucide-react";
 import View from "../../ui/View";
 import DropdownSelect from "../fields/DropdownSelect";
 import { useDrawerStore } from "../../store/useDrawerStore";
@@ -8,7 +18,6 @@ import { useOpportunitiesStore } from "../../store/useOpportunities";
 import { useToastStore } from "../../store/useToastStore";
 import { useLocale, useT } from "../../i18n/useT";
 import {
-  addActivity,
   getOpportunityById,
   listActivity,
   type ActivityEntry,
@@ -46,8 +55,6 @@ export default function OpportunityDetailDrawer() {
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [confirming, setConfirming] = useState(false);
   const [tab, setTab] = useState<Tab>("summary");
-  const [note, setNote] = useState("");
-  const [savingNote, setSavingNote] = useState(false);
 
   const reload = useCallback(async () => {
     if (!selectedOpportunityId) return;
@@ -73,7 +80,6 @@ export default function OpportunityDetailDrawer() {
       setActivity([]);
       setConfirming(false);
       setTab("summary");
-      setNote("");
       return;
     }
     void reload();
@@ -90,24 +96,6 @@ export default function OpportunityDetailDrawer() {
     const current = storeFavorite ?? opp.is_favorite;
     await update({ id: opp.id, is_favorite: !current });
     await reload();
-  };
-
-  const addNote = async () => {
-    if (!opp || !note.trim() || savingNote) return;
-    setSavingNote(true);
-    try {
-      await addActivity({
-        opportunity_id: opp.id,
-        kind: "note",
-        body: note.trim(),
-        occurred_at: new Date().toISOString(),
-      });
-      setNote("");
-      await reload();
-      await refresh();
-    } finally {
-      setSavingNote(false);
-    }
   };
 
   const handleDelete = async () => {
@@ -176,121 +164,195 @@ export default function OpportunityDetailDrawer() {
           <div className="min-h-0 flex-1 overflow-y-auto p-6">
             {tab === "summary" && (
               <div className="mx-auto flex w-full max-w-[600px] flex-col gap-6 py-2">
-                <div className="flex flex-col items-center gap-1 text-center">
-                  <p className="text-[13px] leading-relaxed text-neutral-700">
-                    {[t(`type.${opp.type}`), opp.location, salaryText]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+                  <div className="flex min-w-0 flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border border-line bg-neutral-50 px-2.5 py-1 text-[10.5px] font-medium ${statusMeta(opp.status).textClass}`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${statusMeta(opp.status).dotClass}`}
+                        />
+                        {t(`status.${opp.status}`)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-neutral-500">
+                        <Briefcase
+                          size={12}
+                          strokeWidth={1.9}
+                          className="text-neutral-400"
+                        />
+                        {t(`type.${opp.type}`)}
+                      </span>
+                      {opp.location && (
+                        <span className="inline-flex items-center gap-1.5 text-[11.5px] text-neutral-500">
+                          <MapPin
+                            size={12}
+                            strokeWidth={1.9}
+                            className="text-neutral-400"
+                          />
+                          {opp.location}
+                        </span>
+                      )}
+                    </div>
+                    {salaryText && (
+                      <p className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+                        <Banknote size={12} strokeWidth={1.9} />
+                        {salaryText}
+                      </p>
+                    )}
+                  </div>
                   {opp.source_url && (
                     <button
                       onClick={() => openUrl(opp.source_url!)}
-                      className="max-w-full cursor-pointer truncate text-[11px] text-blue-600 hover:underline"
+                      className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] text-neutral-500 transition-colors hover:border-neutral-300 hover:text-neutral-800"
                     >
-                      {opp.source_url}
+                      <Link2 size={12} strokeWidth={1.9} />
+                      <span className="max-w-[220px] truncate">
+                        {opp.source_url}
+                      </span>
                     </button>
                   )}
-                  <p className="text-[10.5px] text-neutral-400">
-                    {t("detail.appliedAgo", {
-                      time: relativeTime(opp.applied_at, locale),
-                    })}
-                    {activity.length > 0 &&
-                      ` · ${t("detail.activityCount", { count: activity.length })}`}
-                  </p>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-1 text-[12px] font-medium text-neutral-700">
-                    <ChevronRight
-                      size={12}
-                      strokeWidth={2}
-                      className="text-neutral-400"
-                    />
-                    {t("detail.recentActivity")}
-                  </div>
-                  <div className="flex flex-col pl-[18px]">
-                    {activity.length === 0 && (
-                      <p className="text-[12px] text-neutral-400">
-                        {t("detail.noActivity")}
-                      </p>
-                    )}
-                    {activity.slice(0, 3).map((a) => (
-                      <div
-                        key={a.id}
-                        className="flex items-baseline gap-2 py-0.5"
-                      >
-                        <span className="min-w-0 flex-1 truncate text-[12px] text-neutral-600">
-                          {a.kind === "status_change"
-                            ? t("history.statusChange")
-                            : a.body ||
-                              t(`history.kind.${a.kind}` as TranslationKey)}
-                        </span>
-                        <span className="shrink-0 text-[10px] text-neutral-400">
-                          {relativeTime(a.occurred_at, locale)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => setTab("history")}
-                    className="ml-[18px] mt-0.5 w-fit cursor-pointer text-[11px] text-neutral-400 transition-colors hover:text-neutral-700"
-                  >
-                    {t("detail.viewHistory")} →
-                  </button>
-                </div>
+                <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_248px] md:gap-8">
+                  <div className="flex min-w-0 flex-col divide-y divide-line">
 
-                <TagsEditor
-                  opportunityId={opp.id}
-                  onChanged={() => void onTagsChanged()}
-                />
-
-                {opp.type === "freelance" ? (
-                  <FreelancePanel opportunityId={opp.id} />
-                ) : (
-                  opp.benefits.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {opp.benefits.map((b) => (
-                        <span
-                          key={b.id}
-                          className="rounded-md bg-neutral-100 px-2 py-1 text-[11px] text-neutral-600"
+                    <section className="flex flex-col gap-3 pb-6">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-neutral-400">
+                          {t("detail.recentActivity")}
+                        </p>
+                        <button
+                          onClick={() => setTab("history")}
+                          className="cursor-pointer text-[10.5px] text-neutral-400 transition-colors hover:text-neutral-700"
                         >
-                          {b.name}
-                        </span>
-                      ))}
-                    </div>
-                  )
-                )}
-
-                {opp.requirements.length > 0 && (
-                  <div className="flex flex-col gap-1">
-                    <p className="text-[11px] font-medium text-neutral-500">
-                      {t("detail.requirements")}
-                    </p>
-                    {opp.requirements.map((r) => (
-                      <div key={r.id} className="flex items-start gap-2">
-                        <Check
-                          size={12}
-                          strokeWidth={2}
-                          className="mt-[3px] shrink-0 text-neutral-300"
-                        />
-                        <span className="text-[12.5px] leading-relaxed text-neutral-700">
-                          {r.text}
-                        </span>
+                          {t("detail.viewHistory")} →
+                        </button>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      {activity.length === 0 ? (
+                        <p className="rounded-lg border border-dashed border-line px-3 py-4 text-[12px] text-neutral-400">
+                          {t("detail.noActivity")}
+                        </p>
+                      ) : (
+                        <div className="relative">
+                          <span
+                            aria-hidden="true"
+                            className="absolute bottom-1.5 left-[3px] top-1.5 w-px bg-line"
+                          />
+                          <ol className="flex flex-col gap-0.5">
+                            {activity.slice(0, 4).map((a) => (
+                              <li
+                                key={a.id}
+                                className="relative flex items-baseline gap-3 py-1 pl-5"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute left-0 top-[8px] h-[7px] w-[7px] rounded-full border border-line bg-neutral-300"
+                                />
+                                <span className="min-w-0 flex-1 line-clamp-2 text-[12.5px] leading-snug text-neutral-700">
+                                  {a.kind === "status_change"
+                                    ? t("history.statusChange")
+                                    : a.body ||
+                                      t(
+                                        `history.kind.${a.kind}` as TranslationKey,
+                                      )}
+                                </span>
+                                <span className="shrink-0 text-[10px] tabular-nums text-neutral-400">
+                                  {relativeTime(a.occurred_at, locale)}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                    </section>
 
-                {opp.notes && (
-                  <div className="flex flex-col gap-1">
-                    <p className="text-[11px] font-medium text-neutral-500">
-                      {t("detail.notes")}
-                    </p>
-                    <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-neutral-700">
-                      {opp.notes}
-                    </p>
+                    {opp.type === "freelance" ? (
+                      <section className="py-6">
+                        <FreelancePanel opportunityId={opp.id} />
+                      </section>
+                    ) : (
+                      opp.benefits.length > 0 && (
+                        <section className="flex flex-wrap items-center gap-1.5 py-6">
+                          <Gift
+                            size={12}
+                            strokeWidth={1.9}
+                            className="mr-1 text-neutral-400"
+                          />
+                          {opp.benefits.map((b) => (
+                            <span
+                              key={b.id}
+                              className="rounded-full border border-line bg-neutral-50 px-2.5 py-1 text-[11px] text-neutral-600"
+                            >
+                              {b.name}
+                            </span>
+                          ))}
+                        </section>
+                      )
+                    )}
+
+                    {opp.requirements.length > 0 && (
+                      <section className="flex flex-col gap-3 py-6">
+                        <p className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-neutral-400">
+                          {t("detail.requirements")}
+                        </p>
+                        <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2">
+                          {opp.requirements.map((r) => (
+                            <li key={r.id} className="flex items-start gap-2">
+                              <Check
+                                size={12}
+                                strokeWidth={2}
+                                className="mt-[3px] shrink-0 text-neutral-300"
+                              />
+                              <span className="text-[12.5px] leading-relaxed text-neutral-700">
+                                {r.text}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+
+                    {opp.notes && (
+                      <section className="flex flex-col gap-2.5 py-6">
+                        <p className="inline-flex items-center gap-1.5 text-[9.5px] font-medium uppercase tracking-[0.16em] text-neutral-400">
+                          <FileText size={11} strokeWidth={1.9} />
+                          {t("detail.notes")}
+                        </p>
+                        <p className="max-w-[68ch] whitespace-pre-wrap border-l-2 border-line pl-3 text-[12.5px] leading-relaxed text-neutral-700">
+                          {opp.notes}
+                        </p>
+                      </section>
+                    )}
                   </div>
-                )}
+
+                  <aside className="flex min-w-0 flex-col gap-4 border-t border-line pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                    <TagsEditor
+                      opportunityId={opp.id}
+                      onChanged={() => void onTagsChanged()}
+                    />
+                    <div className="flex flex-col gap-2.5 border-t border-line pt-4 text-[11px] text-neutral-500">
+                      <span className="inline-flex items-center gap-2">
+                        <CalendarDays
+                          size={12}
+                          strokeWidth={1.9}
+                          className="text-neutral-400"
+                        />
+                        {t("detail.appliedAgo", {
+                          time: relativeTime(opp.applied_at, locale),
+                        })}
+                      </span>
+                      <span className="inline-flex items-center gap-2">
+                        <Activity
+                          size={12}
+                          strokeWidth={1.9}
+                          className="text-neutral-400"
+                        />
+                        {t("detail.activityCount", { count: activity.length })}
+                      </span>
+                    </div>
+                  </aside>
+                </div>
               </div>
             )}
 
@@ -301,38 +363,6 @@ export default function OpportunityDetailDrawer() {
               <EventsTab opportunityId={opp.id} companyName={opp.company_name} />
             )}
           </div>
-
-          {tab === "summary" && (
-            <div className="shrink-0 px-4 pb-3">
-              <div className="rounded-[13px] border border-line bg-white shadow-soft transition-colors focus-within:border-neutral-300">
-                <input
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      void addNote();
-                    }
-                  }}
-                  placeholder={t("detail.quickNote")}
-                  className="h-10 w-full rounded-t-[13px] bg-transparent px-3.5 text-[12.5px] text-neutral-900 outline-none placeholder:text-neutral-400"
-                />
-                <div className="flex items-center px-2 pb-2">
-                  <span className="flex items-center gap-1.5 rounded-md bg-neutral-100 px-2 py-1 text-[10.5px] font-medium text-neutral-500">
-                    <Sparkles size={11} strokeWidth={2} />
-                    woop
-                  </span>
-                  <button
-                    onClick={() => void addNote()}
-                    disabled={!note.trim() || savingNote}
-                    className="ml-auto cursor-pointer rounded-md border border-line bg-white px-2 py-1 text-[10.5px] text-neutral-600 transition-colors hover:bg-neutral-50 disabled:opacity-40"
-                  >
-                    {t("detail.quickNoteAdd")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-4 py-2">
             <div>

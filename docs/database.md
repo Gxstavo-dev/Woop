@@ -53,7 +53,6 @@ Ojo con reconstrucciones de tabla: sqlx ejecuta migraciones en transacción con 
 - `freelance.ts` — `freelance_details` 1:1 (`upsertFreelanceDetails`, `paid_amount` se recalcula sumando `payments` de la misma moneda) + CRUD de `payments`; consultas para la vista Cobros (`listFreelanceJobs`, `paidByDay`, `listDueFreelance` para avisos de vencimiento) y `listOpportunitiesForCsv` (JOIN aplanado para el CSV).
 - `stats.ts` — métricas de la vista Estadísticas: embudo (vía `opportunity_activity` `status_change` + inferencia del estado actual), tasas de respuesta/entrevista/éxito, días medios y mediana hasta primera respuesta, buckets semanales, fuentes por dominio y sueldo normalizado a mensual por moneda (`toMonthly`: hora×173.3, día×34.7, semana×4.33, quincena×2.17; proyectos excluidos). `computeStats` es puro y testeado en `stats.test.ts`.
 - `maintenance.ts` — export JSON `version: 2` incluye todas las tablas nuevas (adjuntos solo como metadatos, `event_notifications` como estado de avisos); `importAllData` normaliza estados legacy, `is_favorite` booleano→0/1 y avisa de adjuntos sin archivo; `clearAllData` borra todo incluido `tags`.
-- `seed.ts` — solo corre con `import.meta.env.DEV`; incluye `seedSameDayPair()` (dos ofertas el mismo día para probar el DayPicker) protegido por una clave en `settings`.
 
 ## Integraciones de escritorio (`src/lib/`)
 

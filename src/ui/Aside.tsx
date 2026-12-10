@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, PanelRightClose, Square } from "lucide-react";
 import { useDrawerStore } from "../store/useDrawerStore";
 import { useOpportunitiesStore } from "../store/useOpportunities";
@@ -11,14 +12,7 @@ import {
   type FreelanceJob,
 } from "../db";
 import type { TranslationKey } from "../i18n/translations";
-
-type LogKind = "applied" | "status" | "event" | "created";
-
-interface LogEntry {
-  ts: string;
-  kind: LogKind;
-  text: string;
-}
+import { buildSidebarLog, type LogKind } from "./sidebarLog";
 
 const KIND_LABEL: Record<LogKind, TranslationKey> = {
   applied: "right.logApplied",
@@ -54,56 +48,15 @@ export default function Aside({ onHide }: { onHide: () => void }) {
     void load();
   }, [load, opportunities]);
 
-  const log = useMemo(() => {
-    const byId = new Map(opportunities.map((o) => [o.id, o]));
-    const entries: LogEntry[] = [];
-    const now = Date.now();
-
-    for (const o of opportunities) {
-      entries.push({ ts: o.applied_at, kind: "applied", text: o.company_name });
-      if (
-        o.status_changed_at &&
-        Math.abs(
-          new Date(o.status_changed_at).getTime() -
-            new Date(o.applied_at).getTime(),
-        ) >
-          60_000
-      ) {
-        entries.push({
-          ts: o.status_changed_at,
-          kind: "status",
-          text: `${t(`status.${o.status}` as TranslationKey)} · ${o.company_name}`,
-        });
-      }
-      if (
-        Math.abs(
-          new Date(o.created_at).getTime() - new Date(o.applied_at).getTime(),
-        ) >
-        60_000
-      ) {
-        entries.push({
-          ts: o.created_at,
-          kind: "created",
-          text: o.company_name,
-        });
-      }
-    }
-
-    for (const ev of events) {
-      if (new Date(ev.occurrence_start).getTime() > now) continue;
-      const company = byId.get(ev.opportunity_id)?.company_name;
-      entries.push({
-        ts: ev.occurrence_start,
-        kind: "event",
-        text: company ? `${ev.title} · ${company}` : ev.title,
-      });
-    }
-
-    return entries
-      .filter((e) => Number.isFinite(new Date(e.ts).getTime()))
-      .sort((a, b) => b.ts.localeCompare(a.ts))
-      .slice(0, 16);
-  }, [opportunities, events, t]);
+  const log = useMemo(
+    () =>
+      buildSidebarLog(
+        opportunities,
+        events,
+        (status) => t(`status.${status}` as TranslationKey),
+      ),
+    [opportunities, events, t],
+  );
 
   return (
     <aside className="flex h-full w-[380px] shrink-0 flex-col border-l border-line bg-surface">
@@ -186,22 +139,29 @@ export default function Aside({ onHide }: { onHide: () => void }) {
             {t("right.logEmpty")}
           </p>
         )}
-        {log.map((entry, i) => (
-          <div
-            key={`${entry.ts}-${entry.kind}-${i}`}
-            className="flex items-baseline gap-2.5 whitespace-nowrap py-[2px]"
-          >
-            <span className="w-[42px] shrink-0 text-neutral-400">
-              {shortDate(entry.ts, locale)}
-            </span>
-            <span className={`w-[64px] shrink-0 ${KIND_CLASS[entry.kind]}`}>
-              {t(KIND_LABEL[entry.kind])}
-            </span>
-            <span className="min-w-0 flex-1 truncate text-neutral-500">
-              {entry.text}
-            </span>
-          </div>
-        ))}
+        <AnimatePresence initial={false}>
+          {log.map((entry) => (
+            <motion.div
+              layout="position"
+              key={`${entry.ts}-${entry.kind}-${entry.text}`}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="flex items-baseline gap-2.5 whitespace-nowrap py-[2px]"
+            >
+              <span className="w-[42px] shrink-0 text-neutral-400">
+                {shortDate(entry.ts, locale)}
+              </span>
+              <span className={`w-[64px] shrink-0 ${KIND_CLASS[entry.kind]}`}>
+                {t(KIND_LABEL[entry.kind])}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-neutral-500">
+                {entry.text}
+              </span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </aside>
   );

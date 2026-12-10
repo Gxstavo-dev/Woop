@@ -36,9 +36,7 @@ export default function FreelancePanel({ opportunityId }: { opportunityId: strin
 
   if (!details) {
     return (
-      <p className="pl-6 text-[13px] text-neutral-400 lg:pl-24">
-        {t("freelance.empty")}
-      </p>
+      <p className="text-[13px] text-neutral-400">{t("freelance.empty")}</p>
     );
   }
 
@@ -64,7 +62,7 @@ export default function FreelancePanel({ opportunityId }: { opportunityId: strin
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 p-4 pl-6 lg:pl-24">
+    <div className="flex flex-col gap-3 rounded-xl border border-line bg-neutral-50/40 p-4">
       <div className="flex flex-wrap gap-x-8 gap-y-1 text-[13px]">
         {details.client_name && (
           <span>

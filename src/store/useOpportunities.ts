@@ -29,7 +29,6 @@ import {
   parseFollowUpStatuses,
   type FollowUpCandidate,
 } from "../db";
-import { seedDevData, seedSameDayPair } from "../db/seed";
 
 interface OpportunitiesState {
   opportunities: Opportunity[];
@@ -110,10 +109,6 @@ export const useOpportunitiesStore = create<OpportunitiesState>((set, get) => ({
     if (get().status === "loading" || get().status === "ready") return;
     set({ status: "loading" });
     try {
-      if (import.meta.env.DEV) {
-        await seedDevData();
-        await seedSameDayPair();
-      }
       const settings = await getAllSettings();
       const trashDays = parseInt(settings.trashDays, 10) || 30;
       await purgeExpiredTrash(trashDays);

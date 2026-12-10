@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 export interface DropdownOption {
@@ -35,6 +35,8 @@ export default function DropdownSelect({
   ariaLabel,
 }: DropdownSelectProps) {
   const [open, setOpen] = useState(false);
+  const [dropUp, setDropUp] = useState(false);
+  const [menuMax, setMenuMax] = useState(224);
   const [active, setActive] = useState(-1);
   const wrapRef = useRef<HTMLSpanElement>(null);
 
@@ -49,6 +51,20 @@ export default function DropdownSelect({
     window.addEventListener("mousedown", onDown);
     return () => window.removeEventListener("mousedown", onDown);
   }, [open, options, value]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const menuHeight = Math.min(224, options.length * 30 + 8);
+    const spaceBelow = window.innerHeight - rect.bottom - 8;
+    const spaceAbove = rect.top - 8;
+    const up = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+    setDropUp(up);
+    const available = up ? spaceAbove : spaceBelow;
+    const preferred = up ? options.length * 30 + 8 : menuHeight;
+    setMenuMax(Math.max(96, Math.min(preferred, available)));
+  }, [open, options.length]);
 
   const choose = (opt: DropdownOption) => {
     onChange(opt.value);
@@ -90,7 +106,10 @@ export default function DropdownSelect({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1 max-h-56 min-w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg"
+          style={{ maxHeight: menuMax }}
+          className={`absolute left-0 z-50 min-w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-lg ${
+            dropUp ? "bottom-full mb-1" : "top-full mt-1"
+          }`}
         >
           {options.map((opt, i) => (
             <li key={opt.value} role="option" aria-selected={opt.value === value}>

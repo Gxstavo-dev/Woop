@@ -254,7 +254,7 @@
 }
 
 @theme {
-    --font-sans: "Noto Sans JP Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-sans: "Noto Sans JP Variable", "Noto Sans KR Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-display: var(--font-sans);
     --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 

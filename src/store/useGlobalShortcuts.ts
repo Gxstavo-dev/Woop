@@ -26,9 +26,19 @@ export function useGlobalShortcuts() {
   const duplicate = useOpportunitiesStore((s) => s.duplicate);
 
   useEffect(() => {
+    const toggleFullscreen = async () => {
+      const { getCurrentWindow } = await import("@tauri-apps/api/window");
+      const win = getCurrentWindow();
+      await win.setFullscreen(!(await win.isFullscreen()));
+    };
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       const key = normalizeKey(e);
+      if (key === "f11") {
+        e.preventDefault();
+        void toggleFullscreen().catch(console.error);
+        return;
+      }
       const toggleFavorite = () => {
         const opp = opportunities.find((o) => o.id === selectedOpportunityId);
         if (opp) void update({ id: opp.id, is_favorite: !opp.is_favorite });

@@ -1,36 +1,47 @@
 import { useT } from "../i18n/useT";
+import { useSettingsStore } from "../store/useSettings";
+import {
+  controlsForOs,
+  detectOs,
+  type WindowAction,
+} from "./windowControls";
 
-type Action = "close" | "minimize" | "maximize";
-
-async function runWindowAction(action: Action) {
+async function runWindowAction(action: WindowAction) {
   try {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     const win = getCurrentWindow();
-    if (action === "close") await win.close();
-    else if (action === "minimize") await win.minimize();
+    if (action === "close") {
+      const closeToTray =
+        useSettingsStore.getState().settings?.closeToTray === true;
+      if (closeToTray) {
+        await win.close();
+      } else {
+        const { exit } = await import("@tauri-apps/plugin-process");
+        await exit(0);
+      }
+    } else if (action === "minimize") await win.minimize();
     else await win.toggleMaximize();
   } catch {
     // Fuera de Tauri (preview web) no hay ventana que controlar.
   }
 }
 
-const DOTS: { action: Action; className: string; labelKey: `window.${Action}` }[] = [
-  { action: "close", className: "bg-[#ff5f57]", labelKey: "window.close" },
-  { action: "minimize", className: "bg-[#febc2e]", labelKey: "window.minimize" },
-  { action: "maximize", className: "bg-[#28c840]", labelKey: "window.maximize" },
-];
-
 export default function TrafficLights() {
   const t = useT();
+  const os = detectOs(navigator.userAgent);
+  const controls = controlsForOs(os);
   return (
-    <div className="flex shrink-0 items-center gap-[7px]">
-      {DOTS.map((dot) => (
+    <div
+      data-os={os}
+      className="flex shrink-0 items-center gap-[7px]"
+    >
+      {controls.map((control) => (
         <button
-          key={dot.action}
-          onClick={() => void runWindowAction(dot.action)}
-          aria-label={t(dot.labelKey)}
-          title={t(dot.labelKey)}
-          className={`size-[11px] cursor-pointer rounded-full ${dot.className} shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.12)] transition-opacity hover:opacity-80`}
+          key={control.action}
+          onClick={() => void runWindowAction(control.action)}
+          aria-label={t(control.labelKey)}
+          title={t(control.labelKey)}
+          className={`size-[11px] cursor-pointer rounded-full ${control.colorClass} shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.12)] transition-opacity hover:opacity-80`}
         />
       ))}
     </div>

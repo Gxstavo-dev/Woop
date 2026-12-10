@@ -11,7 +11,6 @@ migraciones se registran desde Rust en `src-tauri/src/lib.rs`.
   `Requirement`, `AppEvent`, `Settings`, inputs).
 - `opportunities.ts`, `events.ts`, `benefits.ts`, `settings.ts` — repositorios
   con funciones async tipadas.
-- `seed.ts` — datos de desarrollo (solo `import.meta.env.DEV`).
 
 ## Agregar una migración
 

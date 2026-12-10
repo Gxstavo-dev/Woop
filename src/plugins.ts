@@ -390,7 +390,7 @@ export function fontCss(
   const parts: string[] = [];
   if (sans)
     parts.push(
-      `body{font-family:${sans},"Noto Sans JP Variable",system-ui,-apple-system,"Segoe UI",sans-serif;}`,
+      `body{font-family:${sans},"Noto Sans JP Variable","Noto Sans KR Variable",system-ui,-apple-system,"Segoe UI",sans-serif;}`,
     );
   if (mono)
     parts.push(

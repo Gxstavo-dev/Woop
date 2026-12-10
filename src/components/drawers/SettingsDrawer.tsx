@@ -67,7 +67,7 @@ import {
 } from "../../lib/backup";
 import CsvImportPanel from "../CsvImportPanel";
 
-const REPO_URL = "https://github.com/ale/woop";
+const REPO_URL = "https://github.com/gxstavo-dev/woop";
 const DB_FILE = "woop.db";
 // Envía la página actual a woop://new (deep link). Documentado en docs/deep-links.md.
 const BOOKMARKLET =

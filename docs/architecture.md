@@ -34,7 +34,6 @@ src/
     benefits.ts            # catálogo de beneficios
     settings.ts            # get/set/getAll con defaults y coerción
     maintenance.ts         # export JSON/CSV, import, clearAll
-    seed.ts                # datos de desarrollo (solo import.meta.env.DEV)
   store/
     useOpportunities.ts    # ofertas, eventos, actividad, búsqueda
     useSettings.ts         # settings tipados + update()

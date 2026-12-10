@@ -290,6 +290,7 @@ const es = {
   "payments.noPayments": "Aún no hay cobros registrados.",
   "payments.empty": "No hay proyectos freelance pendientes.",
   "right.pendingChip": "{count} pendientes",
+  "right.store": "Tienda",
   "right.log": "Registro",
   "right.logEmpty": "Sin actividad reciente.",
   "right.logApplied": "postulada",
@@ -405,6 +406,8 @@ const es = {
   "plugins.openFolder": "Abrir carpeta",
   "plugins.installFailed":
     "No se pudo instalar: {error}",
+  "store.install": "Instalar",
+  "store.installed": "Instalado",
 
   "salary.currency": "Moneda por defecto",
   "salary.currencyDesc": "Se usa en nuevos sueldos.",
@@ -903,6 +906,7 @@ const en: Record<TranslationKey, string> = {
   "payments.noPayments": "No payments recorded yet.",
   "payments.empty": "No pending freelance projects.",
   "right.pendingChip": "{count} pending",
+  "right.store": "Store",
   "right.log": "Log",
   "right.logEmpty": "No recent activity.",
   "right.logApplied": "applied",
@@ -1018,6 +1022,8 @@ const en: Record<TranslationKey, string> = {
   "plugins.openFolder": "Open folder",
   "plugins.installFailed":
     "Could not install: {error}",
+  "store.install": "Install",
+  "store.installed": "Installed",
 
   "salary.currency": "Default currency",
   "salary.currencyDesc": "Used in new salaries.",

@@ -11,6 +11,7 @@ export type DrawerView =
   | "stats"
   | "compare"
   | "payments"
+  | "store"
   | "trash";
 
 /** Datos iniciales para el formulario "Nueva oferta" (deep links, etc.). */
@@ -33,6 +34,7 @@ interface DrawerState {
   openStats: () => void;
   openCompare: () => void;
   openPayments: () => void;
+  openStore: () => void;
   openTrash: () => void;
   close: () => void;
 }
@@ -56,6 +58,7 @@ export const useDrawerStore = create<DrawerState>((set) => ({
   openStats: () => set({ view: "stats", selectedOpportunityId: null, createPrefill: null }),
   openCompare: () => set({ view: "compare", selectedOpportunityId: null, createPrefill: null }),
   openPayments: () => set({ view: "payments", selectedOpportunityId: null, createPrefill: null }),
+  openStore: () => set({ view: "store", selectedOpportunityId: null, createPrefill: null }),
   openTrash: () => set({ view: "trash", selectedOpportunityId: null, createPrefill: null }),
   close: () => set({ view: "none", selectedOpportunityId: null, createPrefill: null }),
 }));

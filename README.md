@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/assets/logo.svg" width="64" alt="woop logo" />
+  <img src="src/assets/logo-badge.svg" width="64" alt="woop logo" />
 </p>
 
 <h1 align="center">woop</h1>

@@ -4,6 +4,8 @@
 
 <h1 align="center">woop</h1>
 
+<p align="center"><strong>Job &amp; Freelance Tracker</strong></p>
+
 <p align="center">
   App de escritorio para dar seguimiento a <strong>oportunidades laborales y freelance</strong>.<br />
   Registra ofertas, controla su estado, anota eventos y visualiza tu actividad — todo local, sin nube ni cuentas.
